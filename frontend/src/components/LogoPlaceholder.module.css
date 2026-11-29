@@ -1,0 +1,90 @@
+.container {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-card);
+  color: var(--color-brown-dark);
+  text-align: center;
+  overflow: hidden;
+}
+
+.dashed {
+  border: 2px dashed var(--color-brown-medium);
+}
+
+.solid {
+  border: 2px solid var(--color-border);
+}
+
+.sm {
+  width: 48px;
+  height: 48px;
+  font-size: 9px;
+}
+
+.md {
+  width: 56px;
+  height: 56px;
+  font-size: 10px;
+}
+
+.lg {
+  width: 72px;
+  height: 72px;
+  font-size: 12px;
+}
+
+.placeholderText {
+  padding: 4px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.brandMeta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.textDark .brandName {
+  color: var(--color-brown-dark);
+}
+
+.textDark .brandSub {
+  color: var(--color-brown-medium);
+}
+
+.textLight .brandName {
+  color: var(--color-card);
+}
+
+.textLight .brandSub {
+  color: var(--color-cream-dark);
+}
+
+.brandName {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.brandSub {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

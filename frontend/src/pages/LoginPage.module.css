@@ -1,0 +1,107 @@
+.page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.heroSide {
+  background-color: var(--color-honey);
+  padding: var(--space-12) var(--space-16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heroContent {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.heroTitle {
+  font-size: var(--text-hero);
+  font-weight: 900;
+  line-height: 1.08;
+  color: var(--color-brown-dark);
+}
+
+.heroSubtitle {
+  font-size: var(--text-lg);
+  color: var(--color-brown-dark);
+}
+
+.formSide {
+  background-color: var(--color-cream);
+  padding: var(--space-10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.formCard {
+  width: 100%;
+  max-width: 460px;
+}
+
+.formTitle {
+  font-size: var(--text-h2);
+  font-weight: 900;
+  margin-bottom: var(--space-6);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.authError {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-error);
+}
+
+.backRow {
+  text-align: center;
+  margin-top: var(--space-1);
+}
+
+.backLink {
+  display: inline-block;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-base);
+  font-weight: 800;
+  color: var(--color-brown-dark);
+  border-radius: var(--radius-sm);
+}
+
+.backLink:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+
+  .heroSide {
+    padding: var(--space-8) var(--space-6);
+  }
+
+  .formSide {
+    padding: var(--space-6);
+  }
+}
+
+@media (max-width: 480px) {
+  .heroSide {
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .formSide {
+    padding: var(--space-5) var(--space-4);
+  }
+}

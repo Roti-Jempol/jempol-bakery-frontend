@@ -1,0 +1,68 @@
+import api from './api';
+import { DUMMY_REVIEWS } from '../mocks/reviews';
+import { getTodayISO } from '../utils/format';
+
+const USE_MOCK_REVIEW = import.meta.env.VITE_USE_MOCK_API !== 'false';
+
+// Penyimpanan sementara ulasan di memori (bukan localStorage)
+let mockReviewStore = [...DUMMY_REVIEWS];
+
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function shouldUseMockFallback(error) {
+  return USE_MOCK_REVIEW && !error?.response;
+}
+
+function normalizeReview(item) {
+  return {
+    id: String(item.id ?? item._id ?? Date.now()),
+    name: item.name?.trim() || item.nama?.trim() || 'Anonim',
+    email: item.email?.trim() || '',
+    rating: Number(item.rating ?? item.penilaian ?? 5),
+    comment: item.comment ?? item.ulasan ?? '',
+    createdAt: String(item.createdAt ?? item.tanggal ?? getTodayISO()).slice(0, 10),
+  };
+}
+
+/**
+ * Mengambil seluruh daftar ulasan dari GET /api/v1/ulasan.
+ */
+export async function getReviews() {
+  try {
+    const response = await api.get('/api/v1/ulasan');
+    const rawList = Array.isArray(response.data)
+      ? response.data
+      : response.data?.data ?? [];
+    return rawList.map(normalizeReview);
+  } catch (error) {
+    if (shouldUseMockFallback(error)) {
+      return [...mockReviewStore].map(normalizeReview);
+    }
+    throw error;
+  }
+}
+
+/**
+ * Mengirim ulasan pelanggan ke backend POST /api/v1/ulasan.
+ * @param {{ name?: string, email?: string, rating: number, comment: string }} payload
+ */
+export async function submitReview(payload) {
+  try {
+    const response = await api.post('/api/v1/ulasan', payload);
+    return response.data;
+  } catch (error) {
+    if (shouldUseMockFallback(error)) {
+      await delay(500);
+      const created = normalizeReview({
+        id: `rev-${Date.now()}`,
+        ...payload,
+        createdAt: getTodayISO(),
+      });
+      mockReviewStore = [created, ...mockReviewStore];
+      return { ok: true, isMock: true, data: created };
+    }
+    throw error;
+  }
+}

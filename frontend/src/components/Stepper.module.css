@@ -1,0 +1,45 @@
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.circleBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--btn-min-height);
+  height: var(--btn-min-height);
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-border);
+  background-color: var(--color-honey-light);
+  color: var(--color-brown-dark);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.circleBtn:hover:not(:disabled) {
+  background-color: var(--color-honey);
+  border-color: var(--color-brown-dark);
+}
+
+.circleBtn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.circleBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.value {
+  min-width: 28px;
+  text-align: center;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--color-brown-dark);
+}

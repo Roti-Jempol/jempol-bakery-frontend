@@ -1,0 +1,97 @@
+:root {
+  /* Warna Utama & Sekunder */
+  --color-honey: #F4B93A;
+  --color-honey-hover: #EAA924;
+  --color-honey-deep: #DF9B24;
+  --color-honey-light: #FFD97A;
+  --color-honey-pale: #FFF0C2;
+
+  --color-brown-dark: #4B2A16;
+  --color-brown-darker: #371D0E;
+  --color-brown-medium: #7B4A2A;
+  --color-brown-soft: rgba(75, 42, 22, 0.12);
+
+  /* Latar & Permukaan */
+  --color-cream: #FFF7E6;
+  --color-cream-dark: #FBEBCB;
+  --color-card: #FFFBF1;
+  --color-border: #EAD3A8;
+  --color-backdrop: rgba(75, 42, 22, 0.48);
+
+  /* Status */
+  --color-error: #B43C32;
+  --color-error-bg: #FDECEA;
+  --color-success: #2D6B48;
+  --color-success-bg: #EAF6EE;
+
+  /* Tipografi */
+  --font-sans: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-base: 17px;
+  --text-lg: 20px;
+  --text-h3: 24px;
+  --text-h2: 32px;
+  --text-h1: 44px;
+  --text-hero: clamp(48px, 4vw, 62px);
+  --line-height-base: 1.5;
+  --line-height-tight: 1.15;
+
+  /* Ukuran Komponen */
+  --btn-min-height: 48px;
+  --input-min-height: 52px;
+  --sidebar-width: 260px;
+  --container-max: 1280px;
+
+  /* Radius */
+  --radius-sm: 10px;
+  --radius-input: 14px;
+  --radius-md: 18px;
+  --radius-card: 24px;
+  --radius-pill: 9999px;
+
+  /* Bayangan */
+  --shadow-btn: 0 4px 0 var(--color-brown-dark);
+  --shadow-btn-hover: 0 6px 0 var(--color-brown-dark);
+  --shadow-btn-active: 0 2px 0 var(--color-brown-dark);
+  --shadow-card: 0 6px 0 var(--color-border);
+  --shadow-card-sm: 0 4px 0 var(--color-border);
+  --shadow-float: 0 12px 28px rgba(75, 42, 22, 0.18);
+
+  /* Spasi */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Transisi & Z-index */
+  --transition-fast: 150ms ease;
+  --z-sticky: 20;
+  --z-float: 30;
+  --z-modal: 50;
+  --z-toast: 60;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --text-hero: clamp(34px, 7vw, 44px);
+    --text-h1: 32px;
+    --text-h2: 26px;
+    --text-h3: 21px;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --text-hero: 32px;
+    --text-h1: 28px;
+    --text-h2: 24px;
+    --text-h3: 20px;
+  }
+}
