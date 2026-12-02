@@ -4,8 +4,8 @@
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-md);
-  border: 2px solid var(--color-brown-dark);
-  box-shadow: var(--shadow-btn);
+  border: var(--border-width) solid var(--color-brown-dark);
+  box-shadow: var(--shadow-float);
   font-size: var(--text-base);
   font-weight: 700;
   max-width: 460px;
@@ -44,9 +44,9 @@
   width: 30px;
   height: 30px;
   flex-shrink: 0;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   background-color: rgba(255, 251, 241, 0.22);
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .message {
@@ -57,14 +57,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   background: transparent;
   color: inherit;
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 

@@ -1,8 +1,8 @@
 import styles from './Button.module.css';
 
 /**
- * Tombol utama Jempol Bakery berbentuk pil dengan tinggi minimal 48px.
- * Varian: 'primary' (kuning madu), 'dark' (cokelat tua), 'outline', 'danger' (bahaya).
+ * Tombol standar Jempol Bakery dengan ukuran, padding, dan tinggi seragam (min. 48px).
+ * Varian: 'primary' (utama kuning madu), 'secondary' / 'outline' (sekunder), 'dark' (gelap), 'danger' (bahaya).
  */
 export default function Button({
   children,
@@ -11,14 +11,19 @@ export default function Button({
   fullWidth = false,
   type = 'button',
   disabled = false,
+  loading = false,
   className = '',
   ...props
 }) {
+  const normalizedVariant =
+    variant === 'secondary' ? 'outline' : variant;
+
   const classes = [
     styles.button,
-    styles[variant] || styles.primary,
+    styles[normalizedVariant] || styles.primary,
     styles[size] || styles.md,
     fullWidth ? styles.fullWidth : '',
+    loading ? styles.loading : '',
     className,
   ]
     .filter(Boolean)
@@ -27,11 +32,13 @@ export default function Button({
   return (
     <button
       type={type}
-      disabled={disabled}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={classes}
       {...props}
     >
-      {children}
+      {loading && <span className={styles.spinner} aria-hidden="true" />}
+      <span>{children}</span>
     </button>
   );
 }

@@ -10,23 +10,23 @@
 }
 
 .circle {
-  width: 176px;
-  height: 176px;
-  border-radius: var(--radius-pill);
+  width: 148px;
+  height: 148px;
+  border-radius: var(--radius-modal);
   background-color: var(--color-honey);
-  border: 2px solid var(--color-border);
+  border: var(--border-width) solid var(--color-honey-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 46px;
-  font-weight: 900;
+  font-size: 40px;
+  font-weight: 800;
   color: var(--color-brown-dark);
   margin-bottom: var(--space-2);
 }
 
 .title {
   font-size: var(--text-h1);
-  font-weight: 900;
+  font-weight: 800;
   color: var(--color-brown-dark);
 }
 

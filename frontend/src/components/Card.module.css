@@ -1,6 +1,6 @@
 .card {
   border-radius: var(--radius-card);
-  border: 2px solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
   box-shadow: var(--shadow-card);
 }
 

@@ -3,23 +3,25 @@
   --color-honey: #F4B93A;
   --color-honey-hover: #EAA924;
   --color-honey-deep: #DF9B24;
+  --color-honey-border: #D99B1C;
   --color-honey-light: #FFD97A;
   --color-honey-pale: #FFF0C2;
 
   --color-brown-dark: #4B2A16;
   --color-brown-darker: #371D0E;
   --color-brown-medium: #7B4A2A;
-  --color-brown-soft: rgba(75, 42, 22, 0.12);
+  --color-brown-soft: rgba(75, 42, 22, 0.1);
 
   /* Latar & Permukaan */
   --color-cream: #FFF7E6;
   --color-cream-dark: #FBEBCB;
   --color-card: #FFFBF1;
   --color-border: #EAD3A8;
-  --color-backdrop: rgba(75, 42, 22, 0.48);
+  --color-backdrop: rgba(75, 42, 22, 0.45);
 
   /* Status */
   --color-error: #B43C32;
+  --color-error-border: #962E25;
   --color-error-bg: #FDECEA;
   --color-success: #2D6B48;
   --color-success-bg: #EAF6EE;
@@ -29,34 +31,38 @@
   --text-xs: 13px;
   --text-sm: 15px;
   --text-base: 17px;
-  --text-lg: 20px;
-  --text-h3: 24px;
-  --text-h2: 32px;
-  --text-h1: 44px;
-  --text-hero: clamp(48px, 4vw, 62px);
-  --line-height-base: 1.5;
-  --line-height-tight: 1.15;
+  --text-lg: 19px;
+  --text-h3: 21px;
+  --text-h2: 28px;
+  --text-h1: 38px;
+  --text-hero: clamp(38px, 3.6vw, 52px);
+  --line-height-base: 1.55;
+  --line-height-tight: 1.2;
 
   /* Ukuran Komponen */
   --btn-min-height: 48px;
   --input-min-height: 52px;
-  --sidebar-width: 260px;
-  --container-max: 1280px;
+  --sidebar-width: 256px;
+  --container-max: 1240px;
 
-  /* Radius */
+  /* Border & Radius (lingkaran penuh hanya untuk logo & tombol chatbot) */
+  --border-width: 1.5px;
+  --radius-xs: 8px;
   --radius-sm: 10px;
-  --radius-input: 14px;
-  --radius-md: 18px;
-  --radius-card: 24px;
+  --radius-btn: 12px;
+  --radius-input: 12px;
+  --radius-md: 14px;
+  --radius-card: 18px;
+  --radius-modal: 20px;
   --radius-pill: 9999px;
 
-  /* Bayangan */
-  --shadow-btn: 0 4px 0 var(--color-brown-dark);
-  --shadow-btn-hover: 0 6px 0 var(--color-brown-dark);
-  --shadow-btn-active: 0 2px 0 var(--color-brown-dark);
-  --shadow-card: 0 6px 0 var(--color-border);
-  --shadow-card-sm: 0 4px 0 var(--color-border);
-  --shadow-float: 0 12px 28px rgba(75, 42, 22, 0.18);
+  /* Bayangan Halus */
+  --shadow-btn: 0 2px 0 rgba(75, 42, 22, 0.16);
+  --shadow-btn-hover: 0 4px 12px rgba(75, 42, 22, 0.14);
+  --shadow-btn-active: 0 1px 0 rgba(75, 42, 22, 0.16);
+  --shadow-card: 0 2px 10px rgba(75, 42, 22, 0.06);
+  --shadow-card-sm: 0 2px 6px rgba(75, 42, 22, 0.05);
+  --shadow-float: 0 14px 32px rgba(75, 42, 22, 0.16);
 
   /* Spasi */
   --space-1: 4px;
@@ -80,18 +86,18 @@
 
 @media (max-width: 768px) {
   :root {
-    --text-hero: clamp(34px, 7vw, 44px);
-    --text-h1: 32px;
-    --text-h2: 26px;
-    --text-h3: 21px;
+    --text-hero: clamp(32px, 6.2vw, 40px);
+    --text-h1: 30px;
+    --text-h2: 24px;
+    --text-h3: 19px;
   }
 }
 
 @media (max-width: 480px) {
   :root {
-    --text-hero: 32px;
-    --text-h1: 28px;
-    --text-h2: 24px;
-    --text-h3: 20px;
+    --text-hero: 30px;
+    --text-h1: 26px;
+    --text-h2: 22px;
+    --text-h3: 18px;
   }
 }

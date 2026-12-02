@@ -3,19 +3,21 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
+  width: auto;
   min-height: var(--btn-min-height);
-  padding: var(--space-3) var(--space-6);
-  border: 2px solid var(--color-brown-dark);
-  border-radius: var(--radius-pill);
+  padding: var(--space-3) var(--space-5);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-btn);
   box-shadow: var(--shadow-btn);
   font-family: var(--font-sans);
   font-size: var(--text-base);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
   cursor: pointer;
   white-space: nowrap;
   transition: transform var(--transition-fast), box-shadow var(--transition-fast),
-    background-color var(--transition-fast), opacity var(--transition-fast);
+    background-color var(--transition-fast), border-color var(--transition-fast),
+    opacity var(--transition-fast);
 }
 
 .button:hover:not(:disabled) {
@@ -24,7 +26,7 @@
 }
 
 .button:active:not(:disabled) {
-  transform: translateY(2px);
+  transform: translateY(1px);
   box-shadow: var(--shadow-btn-active);
 }
 
@@ -37,6 +39,7 @@
 
 .primary {
   background-color: var(--color-honey);
+  border-color: var(--color-honey-border);
   color: var(--color-brown-dark);
 }
 
@@ -46,6 +49,7 @@
 
 .dark {
   background-color: var(--color-brown-dark);
+  border-color: var(--color-brown-dark);
   color: var(--color-card);
 }
 
@@ -55,15 +59,18 @@
 
 .outline {
   background-color: var(--color-card);
+  border-color: var(--color-border);
   color: var(--color-brown-dark);
 }
 
 .outline:hover:not(:disabled) {
   background-color: var(--color-honey-pale);
+  border-color: var(--color-brown-medium);
 }
 
 .danger {
   background-color: var(--color-error);
+  border-color: var(--color-error-border);
   color: var(--color-card);
 }
 
@@ -71,20 +78,33 @@
   filter: brightness(0.94);
 }
 
-.sm {
-  padding: var(--space-2) var(--space-5);
-  font-size: var(--text-sm);
-}
-
-.md {
-  padding: var(--space-3) var(--space-6);
-}
-
+.sm,
+.md,
 .lg {
-  padding: var(--space-4) var(--space-8);
-  font-size: var(--text-lg);
+  min-height: var(--btn-min-height);
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--text-base);
 }
 
 .fullWidth {
   width: 100%;
+}
+
+.loading {
+  cursor: wait;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: btnSpin 0.7s linear infinite;
+}
+
+@keyframes btnSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }

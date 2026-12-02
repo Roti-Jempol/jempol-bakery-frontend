@@ -1,7 +1,7 @@
 .placeholder {
   min-height: 280px;
   border-radius: var(--radius-card);
-  border: 2px solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
   background: linear-gradient(135deg, var(--color-honey-light) 0%, var(--color-honey) 100%);
   display: flex;
   flex-direction: column;
@@ -28,7 +28,7 @@
   position: relative;
   min-height: 440px;
   border-radius: var(--radius-card);
-  border: 2px solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
   background-color: var(--color-card);
   box-shadow: var(--shadow-card);
   overflow: hidden;

@@ -15,8 +15,8 @@
   overflow-y: auto;
   padding: var(--space-8);
   background-color: var(--color-card);
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-card);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-modal);
   box-shadow: var(--shadow-float);
 }
 

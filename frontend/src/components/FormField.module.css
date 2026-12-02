@@ -21,7 +21,7 @@
   padding: var(--space-3) var(--space-4);
   background-color: var(--color-card);
   color: var(--color-brown-dark);
-  border: 2px solid var(--color-brown-medium);
+  border: var(--border-width) solid var(--color-brown-medium);
   border-radius: var(--radius-input);
   font-size: var(--text-base);
   font-weight: 500;
@@ -66,4 +66,48 @@
 .helperText {
   font-size: var(--text-sm);
   color: var(--color-brown-medium);
+}
+
+.inputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.prefix {
+  position: absolute;
+  left: var(--space-4);
+  font-size: var(--text-base);
+  font-weight: 800;
+  color: var(--color-brown-dark);
+  pointer-events: none;
+  user-select: none;
+}
+
+.controlWithPrefix {
+  padding-left: 50px;
+}
+
+.controlWithToggle {
+  padding-right: 56px;
+}
+
+.toggleBtn {
+  position: absolute;
+  right: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-brown-dark);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.toggleBtn:hover {
+  background-color: var(--color-honey-pale);
 }

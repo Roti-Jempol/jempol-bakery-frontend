@@ -12,21 +12,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 96px;
-  height: 96px;
+  min-width: 88px;
+  height: 88px;
   padding: 0 var(--space-4);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-modal);
   background-color: var(--color-honey-light);
-  border: 2px solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
   font-size: var(--text-h2);
-  font-weight: 900;
+  font-weight: 800;
   color: var(--color-brown-dark);
   margin-bottom: var(--space-2);
 }
 
 .title {
   font-size: var(--text-h2);
-  font-weight: 900;
+  font-weight: 800;
   color: var(--color-brown-dark);
 }
 

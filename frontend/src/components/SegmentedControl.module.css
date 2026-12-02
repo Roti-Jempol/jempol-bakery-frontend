@@ -21,10 +21,10 @@
   min-height: var(--input-min-height);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-input);
-  border: 2px solid var(--color-border);
+  border: var(--border-width) solid var(--color-border);
   font-family: var(--font-sans);
   font-size: var(--text-base);
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
