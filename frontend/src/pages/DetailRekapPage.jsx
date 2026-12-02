@@ -127,7 +127,8 @@ export default function DetailRekapPage() {
 
         <Button
           variant="primary"
-          disabled={!hasData || isExporting}
+          loading={isExporting}
+          disabled={!hasData}
           onClick={handleExportDay}
         >
           {isExporting ? 'Mengekspor...' : 'Ekspor PDF'}

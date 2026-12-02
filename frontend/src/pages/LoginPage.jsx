@@ -13,7 +13,7 @@ export default function LoginPage() {
   const location = useLocation();
   const targetPath = location.state?.from?.pathname || '/admin';
 
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [authError, setAuthError] = useState('');
@@ -24,8 +24,8 @@ export default function LoginPage() {
 
   const validate = () => {
     const nextErrors = {};
-    if (!email.trim()) {
-      nextErrors.email = 'Email wajib diisi.';
+    if (!identifier.trim()) {
+      nextErrors.identifier = 'Email atau username wajib diisi.';
     }
     if (!password) {
       nextErrors.password = 'Kata sandi wajib diisi.';
@@ -41,7 +41,7 @@ export default function LoginPage() {
     if (!validate()) return;
 
     try {
-      await login({ email: email.trim(), password });
+      await login({ identifier: identifier.trim(), password });
       navigate(targetPath, { replace: true });
     } catch (err) {
       setAuthError(err?.message || 'Email atau kata sandi salah. Coba lagi.');
@@ -67,16 +67,16 @@ export default function LoginPage() {
 
           <form className={styles.form} onSubmit={handleSubmit} noValidate>
             <Input
-              label="Email"
-              type="email"
-              autoComplete="email"
-              placeholder="admin@jempolbakery.id"
-              value={email}
-              error={fieldErrors.email}
+              label="Email atau Username"
+              type="text"
+              autoComplete="username"
+              placeholder="admin atau admin@jempolbakery.id"
+              value={identifier}
+              error={fieldErrors.identifier}
               onChange={(e) => {
-                setEmail(e.target.value);
-                if (fieldErrors.email) {
-                  setFieldErrors((prev) => ({ ...prev, email: '' }));
+                setIdentifier(e.target.value);
+                if (fieldErrors.identifier) {
+                  setFieldErrors((prev) => ({ ...prev, identifier: '' }));
                 }
                 if (authError) setAuthError('');
               }}
@@ -108,7 +108,7 @@ export default function LoginPage() {
               type="submit"
               variant="dark"
               fullWidth
-              disabled={isLoading}
+              loading={isLoading}
             >
               {isLoading ? 'Memproses...' : 'Masuk'}
             </Button>

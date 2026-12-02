@@ -23,8 +23,8 @@
 
 .heroTitle {
   font-size: var(--text-hero);
-  font-weight: 900;
-  line-height: 1.08;
+  font-weight: 800;
+  line-height: 1.12;
   color: var(--color-brown-dark);
 }
 
@@ -48,7 +48,7 @@
 
 .formTitle {
   font-size: var(--text-h2);
-  font-weight: 900;
+  font-weight: 800;
   margin-bottom: var(--space-6);
 }
 
@@ -73,7 +73,7 @@
   display: inline-block;
   padding: var(--space-2) var(--space-3);
   font-size: var(--text-base);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--color-brown-dark);
   border-radius: var(--radius-sm);
 }

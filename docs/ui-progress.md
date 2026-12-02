@@ -13,5 +13,6 @@
 - **Beranda (`BerandaPage`)**: badge hero, kotak foto utama/samping, dan ubin ikon kategori diubah dari lingkaran penuh ke sudut membulat kalem (`10px–20px`); spasi hero dirapikan.
 - **Katalog, FAQ, Ulasan**: judul diselaraskan ke bobot `800`, ikon sukses ulasan memakai radius `20px`, dan tombol kirim ulasan memakai state `loading`.
 
-## Tahap 3: Halaman Admin — MENUNGGU
-- Menyesuaikan `AdminLayout`, `LoginPage`, `DashboardPage`, `CatatTransaksiPage`, `RekapBulananPage`, `DetailRekapPage`, `KelolaProdukPage`, dan `DaftarUlasanPage`.
+## Tahap 3: Halaman Admin — SELESAI
+- **AdminLayout**: menu sidebar & tombol keluar diseragamkan memakai `--radius-btn` (`12px`), border `--border-width` (`1.5px`), dan bobot aktif `800`.
+- **Login, Dashboard, Catat Transaksi, Rekap, Detail Rekap, Kelola Produk, Daftar Ulasan**: judul/angka ringkasan diselaraskan ke bobot `800`, bar proporsi jalur memakai `--radius-xs`, serta tombol submit/ekspor PDF memakai prop `loading` bawaan `Button`.

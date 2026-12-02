@@ -292,7 +292,8 @@ export default function CatatTransaksiPage() {
             type="submit"
             variant="dark"
             fullWidth
-            disabled={isSubmitting || productsLoading}
+            loading={isSubmitting}
+            disabled={productsLoading}
           >
             {isSubmitting ? 'Menyimpan...' : 'Simpan Transaksi'}
           </Button>

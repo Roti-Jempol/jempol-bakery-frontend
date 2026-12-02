@@ -71,8 +71,8 @@
   align-items: center;
   min-height: var(--btn-min-height);
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  border: 2px solid transparent;
+  border-radius: var(--radius-btn);
+  border: var(--border-width) solid transparent;
   font-size: var(--text-base);
   font-weight: 700;
   color: var(--color-cream-dark);
@@ -88,7 +88,7 @@
   background-color: var(--color-honey);
   color: var(--color-brown-dark);
   border-color: var(--color-honey-pale);
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .menuItemActive:hover {
@@ -104,8 +104,8 @@
   width: 100%;
   min-height: var(--btn-min-height);
   padding: var(--space-3) var(--space-4);
-  border: 2px solid transparent;
-  border-radius: var(--radius-md);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-btn);
   background: transparent;
   color: var(--color-cream-dark);
   font-size: var(--text-base);

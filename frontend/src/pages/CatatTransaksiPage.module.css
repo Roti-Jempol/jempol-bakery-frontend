@@ -12,7 +12,7 @@
 
 .title {
   font-size: var(--text-h1);
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .subtitle {
@@ -113,7 +113,7 @@
 
 .summaryTitle {
   font-size: var(--text-h3);
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .summaryItems {
@@ -151,7 +151,7 @@
 
 .totalValue {
   font-size: var(--text-h2);
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .errorText {
@@ -175,7 +175,7 @@
 
 .historyTitle {
   font-size: var(--text-h3);
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .stateText {

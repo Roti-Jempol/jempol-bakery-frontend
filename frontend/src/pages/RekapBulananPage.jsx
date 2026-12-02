@@ -144,7 +144,8 @@ export default function RekapBulananPage() {
           </div>
           <Button
             variant="primary"
-            disabled={isLoading || isExporting || isEmpty || Boolean(error)}
+            loading={isExporting}
+            disabled={isLoading || isEmpty || Boolean(error)}
             onClick={handleExportPdf}
           >
             {isExporting ? 'Mengekspor...' : 'Ekspor PDF'}
