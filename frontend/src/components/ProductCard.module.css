@@ -42,7 +42,7 @@
 
 .name {
   font-size: var(--text-lg);
-  font-weight: 900;
+  font-weight: 800;
   color: var(--color-brown-dark);
 }
 
@@ -54,6 +54,6 @@
 .price {
   margin-top: var(--space-1);
   font-size: var(--text-base);
-  font-weight: 900;
+  font-weight: 800;
   color: var(--color-brown-dark);
 }

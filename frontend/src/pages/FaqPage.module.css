@@ -19,7 +19,7 @@
 
 .title {
   font-size: var(--text-h1);
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .subtitle {
@@ -39,7 +39,7 @@
 
 .closingTitle {
   font-size: var(--text-h3);
-  font-weight: 900;
+  font-weight: 800;
   color: var(--color-card);
   margin-bottom: var(--space-1);
 }

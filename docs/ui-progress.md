@@ -8,8 +8,10 @@
   - `Button`: ukuran & padding seragam (`min-height: 48px`, `padding: 12px 20px`), varian `primary`, `secondary`/`outline`, `dark`, `danger`, plus dukungan prop `loading` dengan spinner serta state `hover`, `focus`, dan `disabled`.
   - `Card`, `Input`/`Select`/`Textarea`, `Chip`, `Stepper`, `SegmentedControl`, `Modal`, `Toast`, `Accordion`, `EmptyState`, `StatusNotice`, `ChatWidget`, `LookerEmbed`: diselaraskan dengan token radius, border `1.5px`, dan bayangan baru.
 
-## Tahap 2: Halaman Customer — MENUNGGU
-- Menyesuaikan `PublicLayout`, `BerandaPage`, `KatalogPage`, `FaqPage`, `UlasanPage`, dan status `404`/`AksesDitolak` bila masih ada jarak/radius/tombol khusus halaman.
+## Tahap 2: Halaman Customer — SELESAI
+- **PublicLayout & ProductCard**: tautan menu aktif diberi sorotan krem madu lembut (`--radius-btn`), bobot judul & harga produk diturunkan ke `800`.
+- **Beranda (`BerandaPage`)**: badge hero, kotak foto utama/samping, dan ubin ikon kategori diubah dari lingkaran penuh ke sudut membulat kalem (`10px–20px`); spasi hero dirapikan.
+- **Katalog, FAQ, Ulasan**: judul diselaraskan ke bobot `800`, ikon sukses ulasan memakai radius `20px`, dan tombol kirim ulasan memakai state `loading`.
 
 ## Tahap 3: Halaman Admin — MENUNGGU
 - Menyesuaikan `AdminLayout`, `LoginPage`, `DashboardPage`, `CatatTransaksiPage`, `RekapBulananPage`, `DetailRekapPage`, `KelolaProdukPage`, dan `DaftarUlasanPage`.

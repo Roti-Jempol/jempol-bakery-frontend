@@ -19,7 +19,7 @@
 
 .title {
   font-size: var(--text-h1);
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .subtitle {
@@ -77,21 +77,21 @@
 }
 
 .successIcon {
-  width: 96px;
-  height: 96px;
-  border-radius: var(--radius-pill);
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-modal);
   background-color: var(--color-success);
   color: var(--color-card);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 42px;
-  font-weight: 900;
+  font-size: 40px;
+  font-weight: 800;
 }
 
 .successTitle {
   font-size: var(--text-h1);
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .successDesc {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card, Input, StarRating, Textarea } from '../components';
 import { submitReview } from '../services/reviewService';
+import { stripDigits } from '../utils/format';
 import styles from './UlasanPage.module.css';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -32,6 +33,8 @@ export default function UlasanPage() {
     }
     if (!trimmedComment) {
       nextErrors.comment = 'Kolom ulasan wajib diisi.';
+    } else if (trimmedComment.length < 3) {
+      nextErrors.comment = 'Ulasan minimal 3 karakter.';
     }
 
     setErrors(nextErrors);
@@ -105,7 +108,7 @@ export default function UlasanPage() {
                 label="Nama (boleh dikosongkan)"
                 placeholder="Nama kamu"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => setName(stripDigits(e.target.value))}
               />
               <Input
                 label="Email (boleh dikosongkan)"
@@ -153,7 +156,7 @@ export default function UlasanPage() {
               </p>
             )}
 
-            <Button type="submit" variant="dark" fullWidth disabled={isSubmitting}>
+            <Button type="submit" variant="dark" fullWidth loading={isSubmitting}>
               {isSubmitting ? 'Mengirim Ulasan...' : 'Kirim Ulasan'}
             </Button>
 
