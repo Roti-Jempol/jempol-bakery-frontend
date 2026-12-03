@@ -173,6 +173,7 @@ export default function ManageProductsPage() {
         <div className={styles.searchWrap}>
           <Input
             id="admin-produk-search"
+            compact
             aria-label="Cari roti"
             placeholder="Cari roti..."
             value={searchQuery}

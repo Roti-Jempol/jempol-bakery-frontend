@@ -50,6 +50,7 @@ export default function Input({
   prefix = '',
   error = '',
   helper = '',
+  compact = false,
   id,
   className = '',
   required = false,
@@ -92,6 +93,7 @@ export default function Input({
           aria-describedby={describedBy}
           className={[
             styles.control,
+            compact ? styles.controlCompact : '',
             prefix ? styles.controlWithPrefix : '',
             isPassword ? styles.controlWithToggle : '',
             error ? styles.controlError : '',

@@ -63,6 +63,7 @@ export default function CatalogPage() {
         <div className={styles.searchWrap}>
           <Input
             id="katalog-search"
+            compact
             aria-label="Cari roti"
             placeholder="Cari roti..."
             value={searchQuery}

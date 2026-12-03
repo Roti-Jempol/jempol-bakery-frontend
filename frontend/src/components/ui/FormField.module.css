@@ -48,6 +48,17 @@
   border-color: var(--color-error);
 }
 
+.controlCompact {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-width: 1px;
+  border-color: rgba(123, 74, 42, 0.24);
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
 .select {
   cursor: pointer;
 }

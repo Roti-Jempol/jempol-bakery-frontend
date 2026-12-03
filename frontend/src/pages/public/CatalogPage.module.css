@@ -28,12 +28,13 @@
 
 .searchWrap {
   flex: 1;
+  min-width: 0;
 }
 
 .chipsWrap {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .grid {
