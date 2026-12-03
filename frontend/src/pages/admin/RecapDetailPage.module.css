@@ -23,15 +23,42 @@
 }
 
 .filterBar {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: 8px;
+  width: fit-content;
+  padding: 4px 6px 4px 12px;
+  background-color: var(--color-card);
+  border: 1px solid rgba(123, 74, 42, 0.16);
+  border-radius: 11px;
+  box-shadow: var(--shadow-card-sm);
 }
 
 .filterLabel {
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 700;
   color: var(--color-brown-medium);
+  padding-right: 4px;
+}
+
+.channelChips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.channelChips .channelChip {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.channelChips .channelChip[aria-pressed='false'] {
+  border-color: transparent;
 }
 
 .summaryGrid {

@@ -137,16 +137,19 @@ export default function RecapDetailPage() {
       </header>
 
       <div className={styles.filterBar} role="group" aria-label="Filter jalur penjualan">
-        <span className={styles.filterLabel}>Jalur:</span>
-        {CHANNEL_FILTERS.map((channel) => (
-          <Chip
-            key={channel}
-            active={selectedChannel === channel}
-            onClick={() => setSelectedChannel(channel)}
-          >
-            {channel}
-          </Chip>
-        ))}
+        <span className={styles.filterLabel}>Jalur</span>
+        <div className={styles.channelChips}>
+          {CHANNEL_FILTERS.map((channel) => (
+            <Chip
+              key={channel}
+              active={selectedChannel === channel}
+              className={styles.channelChip}
+              onClick={() => setSelectedChannel(channel)}
+            >
+              {channel}
+            </Chip>
+          ))}
+        </div>
       </div>
 
       {isLoading && (
