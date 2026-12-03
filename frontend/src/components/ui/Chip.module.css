@@ -2,32 +2,34 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--btn-min-height);
-  padding: var(--space-2) var(--space-5);
-  border-radius: var(--radius-btn);
-  border: var(--border-width) solid var(--color-border);
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 9px;
+  border: 1px solid rgba(123, 74, 42, 0.22);
   font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color var(--transition-fast), color var(--transition-fast),
-    border-color var(--transition-fast);
+    border-color var(--transition-fast), box-shadow var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .inactive {
   background-color: var(--color-card);
   color: var(--color-brown-dark);
-  border-color: var(--color-border);
+  border-color: rgba(123, 74, 42, 0.22);
 }
 
 .inactive:hover {
   background-color: var(--color-honey-pale);
-  border-color: var(--color-brown-medium);
+  border-color: rgba(123, 74, 42, 0.42);
 }
 
 .active {
   background-color: var(--color-brown-dark);
   color: var(--color-card);
-  border-color: var(--color-brown-dark);
+  border-color: var(--color-brown-darker);
+  box-shadow: 0 2px 6px rgba(55, 29, 14, 0.14);
 }

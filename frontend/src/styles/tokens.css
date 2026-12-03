@@ -40,16 +40,16 @@
   --line-height-tight: 1.2;
 
   /* Ukuran Komponen */
-  --btn-min-height: 48px;
-  --input-min-height: 52px;
+  --btn-min-height: 40px;
+  --input-min-height: 48px;
   --sidebar-width: 256px;
   --container-max: 1240px;
 
   /* Border & Radius (lingkaran penuh hanya untuk logo & tombol chatbot) */
   --border-width: 1.5px;
   --radius-xs: 8px;
-  --radius-sm: 10px;
-  --radius-btn: 12px;
+  --radius-sm: 9px;
+  --radius-btn: 10px;
   --radius-input: 12px;
   --radius-md: 14px;
   --radius-card: 18px;
@@ -57,9 +57,9 @@
   --radius-pill: 9999px;
 
   /* Bayangan Halus */
-  --shadow-btn: 0 2px 0 rgba(75, 42, 22, 0.16);
-  --shadow-btn-hover: 0 4px 12px rgba(75, 42, 22, 0.14);
-  --shadow-btn-active: 0 1px 0 rgba(75, 42, 22, 0.16);
+  --shadow-btn: 0 1px 3px rgba(55, 29, 14, 0.09);
+  --shadow-btn-hover: 0 6px 14px rgba(55, 29, 14, 0.13);
+  --shadow-btn-active: 0 1px 2px rgba(55, 29, 14, 0.1);
   --shadow-card: 0 2px 10px rgba(75, 42, 22, 0.06);
   --shadow-card-sm: 0 2px 6px rgba(75, 42, 22, 0.05);
   --shadow-float: 0 14px 32px rgba(75, 42, 22, 0.16);

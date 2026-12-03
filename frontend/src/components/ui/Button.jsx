@@ -1,7 +1,7 @@
 import styles from './Button.module.css';
 
 /**
- * Tombol standar Jempol Bakery dengan ukuran, padding, dan tinggi seragam (min. 48px).
+ * Tombol standar Jempol Bakery dengan proporsi modern, ramping, dan konsisten.
  * Varian: 'primary' (utama kuning madu), 'secondary' / 'outline' (sekunder), 'dark' (gelap), 'danger' (bahaya).
  */
 export default function Button({
