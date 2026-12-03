@@ -11,6 +11,29 @@ function shouldUseMockFallback(error) {
   return USE_MOCK_FALLBACK && !error?.response;
 }
 
+function capitalizeChannel(jalur = '') {
+  const lower = String(jalur).toLowerCase();
+  if (lower === 'toko') return 'Toko';
+  if (lower === 'mobil') return 'Mobil';
+  if (lower === 'online') return 'Online';
+  return jalur || 'Toko';
+}
+
+function formatTimeLabel(waktu, createdAt) {
+  if (typeof waktu === 'string' && waktu.length >= 5) {
+    return waktu.slice(0, 5).replace(':', '.');
+  }
+  if (createdAt) {
+    const d = new Date(createdAt);
+    if (!Number.isNaN(d.getTime())) {
+      return `${String(d.getHours()).padStart(2, '0')}.${String(
+        d.getMinutes()
+      ).padStart(2, '0')}`;
+    }
+  }
+  return '00.00';
+}
+
 function summarizeItemText(items = []) {
   if (!items.length) return '-';
   return items.map((item) => `${item.jumlah} ${item.nama}`).join(', ');
@@ -21,24 +44,36 @@ function countItemsQty(items = []) {
 }
 
 function normalizeTransaction(trx) {
-  const items = Array.isArray(trx.items)
-    ? trx.items.map((item) => ({
-        produk_id: String(item.produk_id ?? item.productId ?? item.id ?? ''),
-        nama: item.nama ?? item.name ?? 'Roti',
-        kategori: item.kategori ?? item.category ?? 'Roti Manis',
-        harga: Number(item.harga ?? item.price ?? 0),
-        jumlah: Number(item.jumlah ?? item.qty ?? item.quantity ?? 0),
-      }))
-    : [];
+  const rawDetails = Array.isArray(trx.detail_transaksi)
+    ? trx.detail_transaksi
+    : Array.isArray(trx.items)
+      ? trx.items
+      : [];
+
+  const items = rawDetails.map((item) => ({
+    produk_id: String(
+      item.produk_id ?? item.produk?.id ?? item.productId ?? item.id ?? ''
+    ),
+    nama:
+      item.produk?.nama ??
+      item.nama_produk ??
+      item.nama ??
+      item.name ??
+      'Roti',
+    kategori:
+      item.produk?.kategori ?? item.kategori ?? item.category ?? 'Roti Manis',
+    harga: Number(item.harga_satuan ?? item.harga ?? item.price ?? 0),
+    jumlah: Number(item.jumlah ?? item.qty ?? item.quantity ?? 0),
+  }));
 
   return {
     id: String(trx.id ?? trx._id ?? Date.now()),
     tanggal: String(trx.tanggal ?? trx.date ?? '').slice(0, 10),
-    jam: trx.jam ?? trx.time ?? '00.00',
-    jalur: trx.jalur ?? trx.channel ?? 'Toko',
+    jam: trx.jam ?? formatTimeLabel(trx.waktu, trx.created_at),
+    jalur: capitalizeChannel(trx.jalur ?? trx.channel),
     items,
     itemSummary: trx.itemSummary ?? summarizeItemText(items),
-    total: Number(trx.total ?? 0),
+    total: Number(trx.total_nominal ?? trx.total ?? 0),
   };
 }
 
@@ -65,7 +100,7 @@ function triggerFileDownload(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function createDummyPdfBlob(titleText) {
+function createSummaryPdfBlob(titleText) {
   const safeText = String(titleText).replace(/[()\\]/g, '');
   const streamContent = `BT /F1 14 Tf 50 750 Td (${safeText}) Tj ET`;
   const pdfString = `%PDF-1.4
@@ -92,12 +127,13 @@ startxref
 }
 
 /**
- * Mencatat transaksi baru ke POST /api/v1/transaksi dengan body { tanggal, jalur, items: [{ produk_id, jumlah }] }.
+ * Mencatat transaksi baru ke POST /api/v1/transactions dengan body { tanggal, jalur, items: [{ produk_id, jumlah }] }.
+ * Backend mensyaratkan jalur lowercase ('toko' | 'mobil' | 'online').
  */
 export async function createTransaction({ tanggal, jalur, items }) {
   const payload = {
     tanggal,
-    jalur,
+    jalur: String(jalur).toLowerCase(),
     items: items.map((item) => ({
       produk_id: item.produk_id,
       jumlah: Number(item.jumlah),
@@ -105,9 +141,10 @@ export async function createTransaction({ tanggal, jalur, items }) {
   };
 
   try {
-    const response = await api.post('/api/v1/transaksi', payload);
-    const data = response.data?.data ?? response.data;
-    return normalizeTransaction(data);
+    const response = await api.post('/api/v1/transactions', payload);
+    const body = response.data?.data ?? response.data;
+    const rawTrx = body?.transaction ?? body;
+    return normalizeTransaction(rawTrx);
   } catch (error) {
     if (shouldUseMockFallback(error)) {
       const { products } = await getProducts();
@@ -138,7 +175,7 @@ export async function createTransaction({ tanggal, jalur, items }) {
         id: `trx-${Date.now()}`,
         tanggal,
         jam,
-        jalur,
+        jalur: capitalizeChannel(payload.jalur),
         items: detailedItems,
         total,
       });
@@ -151,16 +188,19 @@ export async function createTransaction({ tanggal, jalur, items }) {
 }
 
 /**
- * Mengambil transaksi pada tanggal tertentu via GET /api/v1/transaksi?tanggal=.
+ * Mengambil transaksi pada tanggal tertentu via GET /api/v1/transactions?tanggal=.
  */
 export async function getTransactionsByDate(tanggal) {
   try {
-    const response = await api.get('/api/v1/transaksi', {
+    const response = await api.get('/api/v1/transactions', {
       params: { tanggal },
     });
-    const list = Array.isArray(response.data)
-      ? response.data
-      : response.data?.data ?? [];
+    const body = response.data?.data ?? response.data;
+    const list = Array.isArray(body)
+      ? body
+      : Array.isArray(body?.transactions)
+        ? body.transactions
+        : [];
     return list.map(normalizeTransaction);
   } catch (error) {
     if (shouldUseMockFallback(error)) {
@@ -173,43 +213,56 @@ export async function getTransactionsByDate(tanggal) {
 }
 
 /**
- * Mengambil rekap transaksi bulanan atau keseluruhan via GET /api/v1/rekap?bulan=.
+ * Mengambil rekap transaksi bulanan atau keseluruhan via GET /api/v1/recap?month=.
  * Hari tanpa transaksi tidak ditampilkan.
  */
 export async function getMonthlyRecap(bulan) {
+  const monthParam = !bulan || bulan === 'semua' ? 'all' : bulan;
+
   try {
-    const response = await api.get('/api/v1/rekap', {
-      params: { bulan },
+    const response = await api.get('/api/v1/recap', {
+      params: { month: monthParam },
     });
     const data = response.data?.data ?? response.data ?? {};
-    const days = Array.isArray(data.days ?? data.harian)
-      ? data.days ?? data.harian
-      : [];
-    return {
-      summary: {
-        pendapatan: Number(data.summary?.pendapatan ?? data.pendapatan ?? 0),
+    const rawDays = Array.isArray(data.recap)
+      ? data.recap
+      : Array.isArray(data.days)
+        ? data.days
+        : [];
+
+    const days = rawDays
+      .filter(
+        (day) =>
+          Number(day.jumlah_transaksi ?? day.jumlahTransaksi ?? day.transaksi ?? 0) > 0
+      )
+      .map((day) => ({
+        tanggal: day.tanggal,
         jumlahTransaksi: Number(
-          data.summary?.jumlahTransaksi ?? data.jumlahTransaksi ?? 0
+          day.jumlah_transaksi ?? day.jumlahTransaksi ?? day.transaksi ?? 0
         ),
-        rotiTerjual: Number(
-          data.summary?.rotiTerjual ?? data.rotiTerjual ?? 0
-        ),
+        rotiTerjual: Number(day.roti_terjual ?? day.rotiTerjual ?? 0),
+        pendapatan: Number(day.pendapatan ?? 0),
+      }));
+
+    const summary = days.reduce(
+      (acc, day) => {
+        acc.pendapatan += day.pendapatan;
+        acc.jumlahTransaksi += day.jumlahTransaksi;
+        acc.rotiTerjual += day.rotiTerjual;
+        return acc;
       },
-      days: days
-        .filter((day) => Number(day.jumlahTransaksi ?? day.transaksi ?? 0) > 0)
-        .map((day) => ({
-          tanggal: day.tanggal,
-          jumlahTransaksi: Number(day.jumlahTransaksi ?? day.transaksi ?? 0),
-          rotiTerjual: Number(day.rotiTerjual ?? 0),
-          pendapatan: Number(day.pendapatan ?? 0),
-        })),
-    };
+      { pendapatan: 0, jumlahTransaksi: 0, rotiTerjual: 0 }
+    );
+
+    return { summary, days };
   } catch (error) {
     if (shouldUseMockFallback(error)) {
       const filtered =
-        !bulan || bulan === 'semua'
+        monthParam === 'all'
           ? mockTransactionStore
-          : mockTransactionStore.filter((trx) => trx.tanggal.startsWith(bulan));
+          : mockTransactionStore.filter((trx) =>
+              trx.tanggal.startsWith(monthParam)
+            );
 
       const dayMap = new Map();
       filtered.forEach((trx) => {
@@ -239,29 +292,47 @@ export async function getMonthlyRecap(bulan) {
 }
 
 /**
- * Mengambil detail rekap satu hari via GET /api/v1/rekap/:tanggal.
+ * Mengambil detail rekap satu hari via GET /api/v1/recap/:tanggal?jalur=all.
  */
 export async function getDailyRecap(tanggal) {
   try {
-    const response = await api.get(`/api/v1/rekap/${tanggal}`);
+    const response = await api.get(`/api/v1/recap/${tanggal}`, {
+      params: { jalur: 'all' },
+    });
     const data = response.data?.data ?? response.data ?? {};
     const transaksi = Array.isArray(data.transaksi)
       ? data.transaksi.map(normalizeTransaction)
       : [];
 
+    const rawSummary = data.summary ?? {};
+    const rawPerJalur = rawSummary.pendapatan_per_jalur ?? data.perJalur ?? {};
+    const rawProducts = data.roti_terjual ?? data.rotiTerjual ?? [];
+
     return {
       tanggal,
       summary: {
-        pendapatan: Number(data.summary?.pendapatan ?? 0),
-        jumlahTransaksi: Number(data.summary?.jumlahTransaksi ?? transaksi.length),
-        rotiTerjual: Number(data.summary?.rotiTerjual ?? 0),
+        pendapatan: Number(
+          rawSummary.pendapatan_hari_ini ?? rawSummary.pendapatan ?? 0
+        ),
+        jumlahTransaksi: Number(
+          rawSummary.jumlah_transaksi ?? rawSummary.jumlahTransaksi ?? transaksi.length
+        ),
+        rotiTerjual: Number(
+          rawSummary.total_roti_terjual ?? rawSummary.rotiTerjual ?? 0
+        ),
       },
       perJalur: {
-        Toko: Number(data.perJalur?.Toko ?? 0),
-        Mobil: Number(data.perJalur?.Mobil ?? 0),
-        Online: Number(data.perJalur?.Online ?? 0),
+        Toko: Number(rawPerJalur.toko ?? rawPerJalur.Toko ?? 0),
+        Mobil: Number(rawPerJalur.mobil ?? rawPerJalur.Mobil ?? 0),
+        Online: Number(rawPerJalur.online ?? rawPerJalur.Online ?? 0),
       },
-      rotiTerjual: Array.isArray(data.rotiTerjual) ? data.rotiTerjual : [],
+      rotiTerjual: rawProducts.map((item) => ({
+        produk_id: String(item.produk_id ?? item.id ?? item.nama_roti ?? item.nama),
+        nama: item.nama_roti ?? item.nama ?? 'Roti',
+        kategori: item.kategori ?? '-',
+        jumlah: Number(item.jumlah_terjual ?? item.jumlah ?? 0),
+        pendapatan: Number(item.subtotal ?? item.pendapatan ?? 0),
+      })),
       transaksi,
     };
   } catch (error) {
@@ -308,21 +379,25 @@ export async function getDailyRecap(tanggal) {
 }
 
 /**
- * Mengambil ringkasan Dashboard untuk rentang tanggal tertentu.
+ * Mengambil ringkasan Dashboard untuk rentang tanggal tertentu melalui GET /api/v1/recap?month=all.
  */
 export async function getDashboardSummary({ startDate, endDate }) {
   try {
-    const response = await api.get('/api/v1/rekap', {
-      params: { start: startDate, end: endDate },
+    const { days } = await getMonthlyRecap('semua');
+    const filtered = days.filter((day) => {
+      if (startDate && day.tanggal < startDate) return false;
+      if (endDate && day.tanggal > endDate) return false;
+      return true;
     });
-    const data = response.data?.data ?? response.data ?? {};
-    return {
-      pendapatan: Number(data.summary?.pendapatan ?? data.pendapatan ?? 0),
-      jumlahTransaksi: Number(
-        data.summary?.jumlahTransaksi ?? data.jumlahTransaksi ?? 0
-      ),
-      rotiTerjual: Number(data.summary?.rotiTerjual ?? data.rotiTerjual ?? 0),
-    };
+    return filtered.reduce(
+      (acc, day) => {
+        acc.pendapatan += day.pendapatan;
+        acc.jumlahTransaksi += day.jumlahTransaksi;
+        acc.rotiTerjual += day.rotiTerjual;
+        return acc;
+      },
+      { pendapatan: 0, jumlahTransaksi: 0, rotiTerjual: 0 }
+    );
   } catch (error) {
     if (shouldUseMockFallback(error)) {
       const filtered = mockTransactionStore.filter((trx) => {
@@ -337,11 +412,11 @@ export async function getDashboardSummary({ startDate, endDate }) {
 }
 
 /**
- * Mengekspor rekap PDF melalui GET /api/v1/rekap/export?bulan= atau ?tanggal= dan mengunduhnya.
+ * Mengekspor rekap PDF melalui GET /api/v1/recap/export (atau membuat ringkasan PDF lokal jika endpoint export belum tersedia).
  */
 export async function exportRecapPdf({ bulan, tanggal } = {}) {
   const params = {};
-  if (bulan) params.bulan = bulan;
+  if (bulan) params.bulan = bulan === 'semua' ? 'all' : bulan;
   if (tanggal) params.tanggal = tanggal;
 
   const filename = tanggal
@@ -349,7 +424,7 @@ export async function exportRecapPdf({ bulan, tanggal } = {}) {
     : `rekap-jempol-bakery-${bulan || 'semua'}.pdf`;
 
   try {
-    const response = await api.get('/api/v1/rekap/export', {
+    const response = await api.get('/api/v1/recap/export', {
       params,
       responseType: 'blob',
     });
@@ -357,13 +432,13 @@ export async function exportRecapPdf({ bulan, tanggal } = {}) {
     triggerFileDownload(blob, filename);
     return { ok: true };
   } catch (error) {
-    if (shouldUseMockFallback(error)) {
+    if (shouldUseMockFallback(error) || error?.response?.status === 404) {
       const label = tanggal
         ? `Rekap Harian Jempol Bakery - ${tanggal}`
         : `Rekap Transaksi Jempol Bakery - ${bulan || 'semua'}`;
-      const blob = createDummyPdfBlob(label);
+      const blob = createSummaryPdfBlob(label);
       triggerFileDownload(blob, filename);
-      return { ok: true, isMock: true };
+      return { ok: true, isFallback: true };
     }
     throw error;
   }

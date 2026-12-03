@@ -5,13 +5,13 @@ const USE_MOCK_FALLBACK = import.meta.env.VITE_USE_MOCK_API !== 'false';
 
 function normalizeProduct(item) {
   return {
-    id: String(item.id ?? item._id ?? item.name),
-    name: item.name ?? item.nama ?? 'Produk Roti',
-    category: item.category ?? item.kategori ?? 'Roti Manis',
-    price: Number(item.price ?? item.harga ?? 0),
+    id: String(item.id ?? item._id ?? item.nama ?? item.name),
+    name: item.nama ?? item.name ?? 'Produk Roti',
+    category: item.kategori ?? item.category ?? 'Roti Manis',
+    price: Number(item.harga ?? item.price ?? 0),
     isFavorite: Boolean(item.isFavorite ?? item.favorit ?? false),
-    imageUrl: item.imageUrl ?? item.foto ?? '',
-    description: item.description ?? item.deskripsi ?? '',
+    imageUrl: item.foto_url ?? item.imageUrl ?? item.foto ?? '',
+    description: item.deskripsi ?? item.description ?? '',
   };
 }
 
@@ -23,15 +23,18 @@ function shouldUseMockFallback(error) {
 }
 
 /**
- * Mengambil daftar produk roti dari GET /api/v1/produk.
+ * Mengambil daftar produk roti dari GET /api/v1/products.
  * @returns {Promise<{ products: Array, isMock: boolean }>}
  */
 export async function getProducts() {
   try {
-    const response = await api.get('/api/v1/produk');
-    const rawList = Array.isArray(response.data)
-      ? response.data
-      : response.data?.data ?? [];
+    const response = await api.get('/api/v1/products');
+    const payload = response.data?.data ?? response.data;
+    const rawList = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload?.products)
+        ? payload.products
+        : [];
     return {
       products: rawList.map(normalizeProduct),
       isMock: false,
@@ -48,29 +51,31 @@ export async function getProducts() {
 }
 
 /**
- * Menambahkan produk baru ke POST /api/v1/produk menggunakan multipart/form-data.
+ * Menambahkan produk baru ke POST /api/v1/products menggunakan multipart/form-data.
+ * Field sesuai backend: nama, kategori, harga, foto.
  * @param {FormData} formData
  */
 export async function createProduct(formData) {
   try {
-    const response = await api.post('/api/v1/produk', formData, {
+    const response = await api.post('/api/v1/products', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
-    const raw = response.data?.data ?? response.data;
+    const payload = response.data?.data ?? response.data;
+    const raw = payload?.product ?? payload;
     return normalizeProduct(raw);
   } catch (error) {
     if (shouldUseMockFallback(error)) {
-      const imageFile = formData.get('image');
+      const imageFile = formData.get('foto');
       const previewUrl =
         imageFile instanceof File && imageFile.size > 0
           ? URL.createObjectURL(imageFile)
           : '';
       const created = normalizeProduct({
         id: `roti-${Date.now()}`,
-        name: String(formData.get('name') || ''),
-        category: String(formData.get('category') || 'Roti Manis'),
-        price: Number(formData.get('price') || 0),
-        imageUrl: previewUrl,
+        nama: String(formData.get('nama') || ''),
+        kategori: String(formData.get('kategori') || 'Roti Manis'),
+        harga: Number(formData.get('harga') || 0),
+        foto_url: previewUrl,
         isFavorite: false,
       });
       mockProductStore = [created, ...mockProductStore];
@@ -81,20 +86,21 @@ export async function createProduct(formData) {
 }
 
 /**
- * Memperbarui produk ke PUT /api/v1/produk/:id menggunakan multipart/form-data.
+ * Memperbarui produk ke PUT /api/v1/products/:id menggunakan multipart/form-data.
  * @param {string} id
  * @param {FormData} formData
  */
 export async function updateProduct(id, formData) {
   try {
-    const response = await api.put(`/api/v1/produk/${id}`, formData, {
+    const response = await api.put(`/api/v1/products/${id}`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
-    const raw = response.data?.data ?? response.data;
+    const payload = response.data?.data ?? response.data;
+    const raw = payload?.product ?? payload;
     return normalizeProduct(raw);
   } catch (error) {
     if (shouldUseMockFallback(error)) {
-      const imageFile = formData.get('image');
+      const imageFile = formData.get('foto');
       const hasNewImage = imageFile instanceof File && imageFile.size > 0;
       const newPreviewUrl = hasNewImage ? URL.createObjectURL(imageFile) : null;
 
@@ -103,9 +109,9 @@ export async function updateProduct(id, formData) {
         if (item.id !== String(id)) return item;
         updatedItem = {
           ...item,
-          name: String(formData.get('name') || item.name),
-          category: String(formData.get('category') || item.category),
-          price: Number(formData.get('price') || item.price),
+          name: String(formData.get('nama') || item.name),
+          category: String(formData.get('kategori') || item.category),
+          price: Number(formData.get('harga') || item.price),
           imageUrl: newPreviewUrl ?? item.imageUrl,
         };
         return updatedItem;
@@ -117,12 +123,12 @@ export async function updateProduct(id, formData) {
 }
 
 /**
- * Menghapus produk melalui DELETE /api/v1/produk/:id.
+ * Menghapus produk melalui DELETE /api/v1/products/:id.
  * @param {string} id
  */
 export async function deleteProduct(id) {
   try {
-    await api.delete(`/api/v1/produk/${id}`);
+    await api.delete(`/api/v1/products/${id}`);
     return { ok: true };
   } catch (error) {
     if (shouldUseMockFallback(error)) {

@@ -4,6 +4,7 @@ import { Button, Card, Chip, EmptyState, Input, ProductCard } from '../component
 import { PRODUCT_CATEGORIES } from '../mocks/products';
 import { useProducts } from '../hooks/useProducts';
 import { useChat } from '../hooks/useChat';
+import { stripDigits } from '../utils/format';
 import styles from './KatalogPage.module.css';
 
 /**
@@ -64,7 +65,7 @@ export default function KatalogPage() {
             aria-label="Cari roti"
             placeholder="Cari roti..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => setSearchQuery(stripDigits(e.target.value))}
           />
         </div>
         <div className={styles.chipsWrap} role="group" aria-label="Filter kategori roti">

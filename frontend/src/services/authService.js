@@ -2,8 +2,8 @@ import api from './api';
 import {
   DUMMY_ADMIN_USER,
   DUMMY_AUTH_TOKEN,
-  DUMMY_VALID_EMAILS,
-  DUMMY_VALID_PASSWORD,
+  DUMMY_VALID_IDENTIFIERS,
+  DUMMY_VALID_PASSWORDS,
 } from '../mocks/authMock';
 
 const USE_MOCK_AUTH = import.meta.env.VITE_USE_MOCK_API !== 'false';
@@ -14,21 +14,33 @@ function delay(ms) {
 }
 
 /**
- * Mengirim kredensial login ke POST /api/v1/auth/login dengan cadangan mock saat backend belum siap.
- * @param {{ email: string, password: string }} credentials
+ * Mengirim kredensial login ke POST /api/v1/auth/login dengan body { identifier, password }.
+ * @param {{ identifier?: string, email?: string, password: string }} credentials
  * @returns {Promise<{ user: object, token: string, isMock: boolean }>}
  */
-export async function loginAdmin({ email, password }) {
+export async function loginAdmin({ identifier, email, password }) {
+  const loginIdentifier = (identifier ?? email ?? '').trim();
+
   try {
-    const response = await api.post('/api/v1/auth/login', { email, password });
+    const response = await api.post('/api/v1/auth/login', {
+      identifier: loginIdentifier,
+      password,
+    });
     const data = response.data?.data ?? response.data ?? {};
+    const admin = data.admin ?? data.user ?? {
+      username: loginIdentifier,
+      email: loginIdentifier,
+      role: 'admin',
+    };
     return {
-      user: data.user ?? { email, role: 'admin', name: 'Admin Jempol Bakery' },
+      user: {
+        ...admin,
+        name: admin.name ?? admin.username ?? 'Admin Jempol Bakery',
+      },
       token: data.token ?? data.accessToken ?? null,
       isMock: false,
     };
   } catch (error) {
-    // Jika server merespons 400/401/403, tampilkan pesan kredensial salah sesuai desain.
     if (error?.response) {
       const status = error.response.status;
       if (status === 400 || status === 401 || status === 403) {
@@ -39,13 +51,13 @@ export async function loginAdmin({ email, password }) {
 
     if (USE_MOCK_AUTH) {
       await delay(500);
-      const normalizedEmail = email.trim().toLowerCase();
+      const normalized = loginIdentifier.toLowerCase();
       if (
-        DUMMY_VALID_EMAILS.includes(normalizedEmail) &&
-        password === DUMMY_VALID_PASSWORD
+        DUMMY_VALID_IDENTIFIERS.includes(normalized) &&
+        DUMMY_VALID_PASSWORDS.includes(password)
       ) {
         return {
-          user: { ...DUMMY_ADMIN_USER, email: normalizedEmail },
+          user: { ...DUMMY_ADMIN_USER, email: normalized },
           token: DUMMY_AUTH_TOKEN,
           isMock: true,
         };
@@ -57,6 +69,15 @@ export async function loginAdmin({ email, password }) {
       error?.friendlyMessage || 'Gagal menghubungi server. Silakan coba lagi.'
     );
   }
+}
+
+/**
+ * Memeriksa sesi admin aktif via GET /api/v1/auth/me.
+ */
+export async function getCurrentAdmin() {
+  const response = await api.get('/api/v1/auth/me');
+  const data = response.data?.data ?? response.data ?? {};
+  return data.admin ?? data.user ?? null;
 }
 
 /**

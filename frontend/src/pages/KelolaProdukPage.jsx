@@ -17,7 +17,7 @@ import {
   deleteProduct,
   updateProduct,
 } from '../services/productService';
-import { formatRupiah } from '../utils/format';
+import { formatRupiah, stripDigits } from '../utils/format';
 import styles from './KelolaProdukPage.module.css';
 
 /**
@@ -176,7 +176,7 @@ export default function KelolaProdukPage() {
             aria-label="Cari roti"
             placeholder="Cari roti..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => setSearchQuery(stripDigits(e.target.value))}
           />
         </div>
         <div className={styles.chipsWrap} role="group" aria-label="Filter kategori">

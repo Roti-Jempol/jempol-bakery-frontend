@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Button, Input, Modal, Select } from '../components';
-import { formatRupiah } from '../utils/format';
+import { formatRibuan, onlyDigits, stripDigits } from '../utils/format';
 import styles from './ProductFormModal.module.css';
 
 const CATEGORY_OPTIONS = ['Roti Manis', 'Roti Gurih', 'Roti Tawar'];
@@ -9,7 +9,7 @@ const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png'];
 const ALLOWED_EXTENSIONS = /\.(jpe?g|png)$/i;
 
 /**
- * Modal Tambah atau Ubah Produk dengan validasi foto (JPG/PNG, maks 5 MB), nama wajib, dan harga angka positif.
+ * Modal Tambah atau Ubah Produk dengan validasi foto (JPG/PNG, maks 5 MB), nama tanpa angka, dan harga angka berformat Rupiah.
  */
 export default function ProductFormModal({
   isOpen,
@@ -23,7 +23,7 @@ export default function ProductFormModal({
 
   const [name, setName] = useState('');
   const [category, setCategory] = useState('Roti Manis');
-  const [priceText, setPriceText] = useState('');
+  const [priceDigits, setPriceDigits] = useState('');
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [errors, setErrors] = useState({});
@@ -31,9 +31,9 @@ export default function ProductFormModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    setName(initialProduct?.name || '');
+    setName(stripDigits(initialProduct?.name || ''));
     setCategory(initialProduct?.category || 'Roti Manis');
-    setPriceText(initialProduct?.price ? String(initialProduct.price) : '');
+    setPriceDigits(initialProduct?.price ? onlyDigits(initialProduct.price) : '');
     setSelectedFile(null);
     setPreviewUrl(initialProduct?.imageUrl || '');
     setErrors({});
@@ -86,14 +86,13 @@ export default function ProductFormModal({
     }
     if (!name.trim()) {
       nextErrors.name = 'Nama roti wajib diisi.';
+    } else if (name.trim().length < 3) {
+      nextErrors.name = 'Nama roti minimal 3 karakter.';
     }
 
-    const trimmedPrice = priceText.trim();
-    if (!trimmedPrice) {
+    if (!priceDigits) {
       nextErrors.price = 'Harga wajib diisi.';
-    } else if (!/^-?\d+$/.test(trimmedPrice)) {
-      nextErrors.price = 'Harga harus berupa angka.';
-    } else if (Number(trimmedPrice) <= 0) {
+    } else if (Number(priceDigits) <= 0) {
       nextErrors.price = 'Harga harus lebih dari Rp0.';
     }
 
@@ -108,11 +107,11 @@ export default function ProductFormModal({
     if (!validate()) return;
 
     const formData = new FormData();
-    formData.append('name', name.trim());
-    formData.append('category', category);
-    formData.append('price', String(Number(priceText.trim())));
+    formData.append('nama', name.trim());
+    formData.append('kategori', category);
+    formData.append('harga', String(Number(priceDigits)));
     if (selectedFile) {
-      formData.append('image', selectedFile);
+      formData.append('foto', selectedFile);
     }
 
     try {
@@ -123,11 +122,6 @@ export default function ProductFormModal({
       );
     }
   };
-
-  const numericPreview =
-    /^\d+$/.test(priceText.trim()) && Number(priceText.trim()) > 0
-      ? Number(priceText.trim())
-      : null;
 
   return (
     <Modal
@@ -189,7 +183,7 @@ export default function ProductFormModal({
           value={name}
           error={errors.name}
           onChange={(e) => {
-            setName(e.target.value);
+            setName(stripDigits(e.target.value));
             if (errors.name) setErrors((prev) => ({ ...prev, name: '' }));
           }}
         />
@@ -202,19 +196,16 @@ export default function ProductFormModal({
             onChange={(e) => setCategory(e.target.value)}
           />
           <Input
-            label="Harga (Rp)"
+            label="Harga"
             type="text"
             inputMode="numeric"
-            placeholder="8000"
-            value={priceText}
+            prefix="Rp"
+            placeholder="8.000"
+            value={formatRibuan(priceDigits)}
             error={errors.price}
-            helper={
-              numericPreview
-                ? `Format tampil: ${formatRupiah(numericPreview)}`
-                : 'Isi angka saja, misalnya 8000'
-            }
+            helper="Hanya angka, titik ribuan otomatis."
             onChange={(e) => {
-              setPriceText(e.target.value);
+              setPriceDigits(onlyDigits(e.target.value));
               if (errors.price) setErrors((prev) => ({ ...prev, price: '' }));
             }}
           />

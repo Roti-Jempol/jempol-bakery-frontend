@@ -11,10 +11,10 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  const login = useCallback(async ({ email, password }) => {
+  const login = useCallback(async ({ identifier, email, password }) => {
     setIsLoading(true);
     try {
-      const result = await loginAdmin({ email, password });
+      const result = await loginAdmin({ identifier, email, password });
       setAuthToken(result.token);
       setUser(result.user);
       return result.user;

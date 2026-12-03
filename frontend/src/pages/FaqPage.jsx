@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { Accordion, Button, Card } from '../components';
 import { useChat } from '../hooks/useChat';
 import { DUMMY_FAQ_ITEMS } from '../mocks/faq';
+import { getFaqs } from '../services/faqService';
 import styles from './FaqPage.module.css';
 
 /**
@@ -8,6 +10,23 @@ import styles from './FaqPage.module.css';
  */
 export default function FaqPage() {
   const { openChat } = useChat();
+  const [faqItems, setFaqItems] = useState(DUMMY_FAQ_ITEMS);
+
+  useEffect(() => {
+    let mounted = true;
+    getFaqs()
+      .then((items) => {
+        if (mounted && items.length > 0) {
+          setFaqItems(items);
+        }
+      })
+      .catch(() => {
+        // Tetap tampilkan daftar FAQ cadangan jika gagal memuat.
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   return (
     <div className={styles.page}>
@@ -19,7 +38,7 @@ export default function FaqPage() {
           </p>
         </header>
 
-        <Accordion items={DUMMY_FAQ_ITEMS} defaultOpenIndex={0} />
+        <Accordion items={faqItems} defaultOpenIndex={0} />
 
         <Card variant="dark" padding="md" className={styles.closingCard}>
           <div className={styles.closingInner}>

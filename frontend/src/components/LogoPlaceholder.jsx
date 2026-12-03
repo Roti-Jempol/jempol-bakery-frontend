@@ -1,11 +1,12 @@
+import logoJempol from '../assets/logo-jempol.jpg';
 import styles from './LogoPlaceholder.module.css';
 
 /**
- * Placeholder logo berbentuk lingkaran bertuliskan "LOGO JEMPOL".
- * Mudah diganti gambar asli dengan mengirimkan prop `src`.
+ * Komponen logo Jempol Bakery berbentuk lingkaran.
+ * Secara bawaan menampilkan logo asli (`logo-jempol.jpg`) dan tetap dapat diganti lewat prop `src`.
  */
 export default function LogoPlaceholder({
-  src = '',
+  src = logoJempol,
   alt = 'Logo Jempol Bakery',
   size = 'md',
   variant = 'dashed',
@@ -18,7 +19,7 @@ export default function LogoPlaceholder({
         className={[
           styles.circle,
           styles[size] || styles.md,
-          styles[variant] || styles.dashed,
+          src ? styles.imageCircle : styles[variant] || styles.dashed,
         ].join(' ')}
       >
         {src ? (

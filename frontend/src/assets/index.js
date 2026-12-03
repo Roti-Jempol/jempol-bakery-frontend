@@ -1,2 +1,3 @@
-// Folder aset statis (gambar roti, ikon, logo asli nantinya)
-export {};
+import logoJempol from './logo-jempol.jpg';
+
+export { logoJempol };

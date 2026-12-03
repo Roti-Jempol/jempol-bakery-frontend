@@ -24,21 +24,26 @@
   border: 2px solid var(--color-border);
 }
 
+.imageCircle {
+  border: 2px solid var(--color-brown-dark);
+  background-color: var(--color-honey);
+}
+
 .sm {
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   font-size: 9px;
 }
 
 .md {
-  width: 56px;
-  height: 56px;
+  width: 64px;
+  height: 64px;
   font-size: 10px;
 }
 
 .lg {
-  width: 72px;
-  height: 72px;
+  width: 92px;
+  height: 92px;
   font-size: 12px;
 }
 
@@ -53,6 +58,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(1.03);
 }
 
 .brandMeta {
@@ -87,4 +93,24 @@
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+@media (max-width: 480px) {
+  .sm {
+    width: 44px;
+    height: 44px;
+  }
+
+  .lg {
+    width: 76px;
+    height: 76px;
+  }
+
+  .brandName {
+    font-size: 18px;
+  }
+
+  .brandSub {
+    font-size: 10px;
+  }
 }
