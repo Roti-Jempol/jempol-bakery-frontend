@@ -1,11 +1,14 @@
 import {
-  berandaRoti1Img,
+  donatGulaImg,
   rotiAbonImg,
   rotiCokelatImg,
   rotiKejuImg,
   rotiKelapaImg,
+  rotiKopiImg,
+  rotiPisangImg,
   rotiSosisImg,
   rotiSusuImg,
+  rotiTawarImg,
 } from '../assets';
 
 // DUMMY: Data produk cadangan selama endpoint GET /api/v1/produk belum terhubung ke backend.
@@ -43,7 +46,7 @@ export const DUMMY_PRODUCTS = [
     category: 'Roti Tawar',
     price: 22000,
     isFavorite: true,
-    imageUrl: berandaRoti1Img,
+    imageUrl: rotiTawarImg,
     description: 'Roti tawar lembut panggang harian untuk sarapan keluarga.',
   },
   {
@@ -79,7 +82,7 @@ export const DUMMY_PRODUCTS = [
     category: 'Roti Manis',
     price: 8000,
     isFavorite: false,
-    imageUrl: '',
+    imageUrl: rotiPisangImg,
     description: 'Roti manis berisi pisang matang pilihan dengan aroma harum.',
   },
   {
@@ -88,7 +91,7 @@ export const DUMMY_PRODUCTS = [
     category: 'Roti Manis',
     price: 9000,
     isFavorite: false,
-    imageUrl: '',
+    imageUrl: rotiKopiImg,
     description: 'Roti berbalut lapisan kopi renyah di luar dan lembut di dalam.',
   },
   {
@@ -97,7 +100,7 @@ export const DUMMY_PRODUCTS = [
     category: 'Roti Manis',
     price: 6000,
     isFavorite: false,
-    imageUrl: '',
+    imageUrl: donatGulaImg,
     description: 'Donat rumahan empuk dengan taburan gula halus.',
   },
 ];

@@ -8,6 +8,7 @@ import {
   rotiKelapaImg,
   rotiSosisImg,
   rotiSusuImg,
+  rotiTawarImg,
 } from '../../assets';
 import { Button, Card, EmptyState } from '../../components/ui';
 import ProductCard from '../../features/products/ProductCard';
@@ -19,7 +20,13 @@ const CATEGORY_TILES = [
   { label: 'Semua Roti', category: 'Semua', image: berandaRoti3Img },
   { label: 'Roti Manis', category: 'Roti Manis', image: rotiSusuImg },
   { label: 'Roti Gurih', category: 'Roti Gurih', image: rotiSosisImg },
-  { label: 'Roti Tawar', category: 'Roti Tawar', image: berandaRoti1Img },
+  { label: 'Roti Tawar', category: 'Roti Tawar', image: rotiTawarImg },
+];
+
+const HERO_HIGHLIGHTS = [
+  'Dipanggang Setiap Pagi',
+  'Lembut Tanpa Pengawet',
+  '10+ Varian Rumahan',
 ];
 
 const GALLERY_PHOTOS = [
@@ -64,7 +71,10 @@ export default function HomePage() {
       {/* Hero Kuning */}
       <section className={styles.hero} aria-labelledby="hero-heading">
         <div className={styles.heroContent}>
-          <span className={styles.heroBadge}>DARI DAPUR RUMAHAN DI SAMARINDA</span>
+          <span className={styles.heroBadge}>
+            <span className={styles.heroBadgeDot} aria-hidden="true" />
+            DARI DAPUR RUMAHAN · SAMARINDA
+          </span>
           <h1 id="hero-heading" className={styles.heroTitle}>
             Roti hangat, cerita manis setiap hari.
           </h1>
@@ -81,30 +91,46 @@ export default function HomePage() {
               Tanya Chatbot
             </Button>
           </div>
+          <ul className={styles.heroHighlights} aria-label="Keunggulan roti Jempol Bakery">
+            {HERO_HIGHLIGHTS.map((item) => (
+              <li key={item} className={styles.heroHighlightItem}>
+                <span className={styles.heroHighlightDot} aria-hidden="true" />
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className={styles.heroVisual}>
-          <div className={styles.mainPhotoCircle}>
+          <div className={styles.heroMainFrame}>
             <img
               src={berandaRoti1Img}
               alt="Aneka roti hangat dan kotak kemasan Jempol Bakery"
-              className={styles.coverImg}
+              className={styles.heroCoverImg}
             />
+            <div className={styles.heroFrameScrim} aria-hidden="true" />
+            <div className={styles.heroFrameCaption}>
+              <span className={styles.heroCaptionEyebrow}>Hangat dari Oven</span>
+              <span className={styles.heroCaptionTitle}>Kemasan Khas Jempol Bakery</span>
+            </div>
           </div>
-          <div className={styles.sidePhotoCol}>
-            <div className={styles.smallPhotoCircle}>
+
+          <div className={styles.heroSideStack}>
+            <div className={styles.heroSubFrame}>
               <img
                 src={rotiCokelatImg}
                 alt="Roti Cokelat tabur meses khas Jempol Bakery"
-                className={styles.coverImg}
+                className={styles.heroCoverImg}
               />
+              <span className={styles.heroMiniTag}>Roti Cokelat</span>
             </div>
-            <div className={styles.smallPhotoCircle}>
+            <div className={styles.heroSubFrame}>
               <img
                 src={rotiKejuImg}
                 alt="Roti Keju parut gurih manis Jempol Bakery"
-                className={styles.coverImg}
+                className={styles.heroCoverImg}
               />
+              <span className={styles.heroMiniTag}>Roti Keju</span>
             </div>
           </div>
         </div>

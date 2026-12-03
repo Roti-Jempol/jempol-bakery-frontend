@@ -1,12 +1,15 @@
 import api from '../../services/api';
 import {
-  berandaRoti1Img,
+  donatGulaImg,
   rotiAbonImg,
   rotiCokelatImg,
   rotiKejuImg,
   rotiKelapaImg,
+  rotiKopiImg,
+  rotiPisangImg,
   rotiSosisImg,
   rotiSusuImg,
+  rotiTawarImg,
 } from '../../assets';
 import { DUMMY_PRODUCTS } from '../../mocks/products';
 
@@ -19,7 +22,10 @@ const PRODUCT_IMAGE_FALLBACKS = [
   { keywords: ['keju'], src: rotiKejuImg },
   { keywords: ['cokelat', 'coklat'], src: rotiCokelatImg },
   { keywords: ['abon'], src: rotiAbonImg },
-  { keywords: ['tawar'], src: berandaRoti1Img },
+  { keywords: ['tawar'], src: rotiTawarImg },
+  { keywords: ['pisang'], src: rotiPisangImg },
+  { keywords: ['kopi'], src: rotiKopiImg },
+  { keywords: ['donat'], src: donatGulaImg },
 ];
 
 function resolveProductImage(rawImage, name) {

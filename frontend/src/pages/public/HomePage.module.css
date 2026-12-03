@@ -5,16 +5,27 @@
 }
 
 .hero {
-  background-color: var(--color-honey);
-  border-radius: var(--radius-card);
-  padding: var(--space-10);
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-modal);
+  padding: clamp(28px, 4vw, 48px);
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: 1.15fr 1fr;
   align-items: center;
-  gap: var(--space-8);
+  gap: var(--space-10);
+  background:
+    radial-gradient(circle at 86% 18%, rgba(255, 251, 241, 0.48) 0%, transparent 46%),
+    radial-gradient(circle at 12% 90%, rgba(255, 217, 122, 0.5) 0%, transparent 44%),
+    linear-gradient(135deg, #F8CA56 0%, var(--color-honey) 52%, #E8A623 100%);
+  border: 1.5px solid rgba(217, 155, 28, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 18px 40px rgba(75, 42, 22, 0.11);
 }
 
 .heroContent {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -22,78 +33,183 @@
 }
 
 .heroBadge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-sm);
-  background-color: var(--color-brown-dark);
+  background-color: var(--color-brown-darker);
   color: var(--color-card);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
+  box-shadow: 0 4px 12px rgba(55, 29, 14, 0.16);
+}
+
+.heroBadgeDot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-honey);
+  flex-shrink: 0;
 }
 
 .heroTitle {
-  font-size: var(--text-hero);
+  font-size: clamp(34px, 3.7vw, 52px);
   font-weight: 800;
-  line-height: 1.12;
-  color: var(--color-brown-dark);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--color-brown-darker);
 }
 
 .heroSubtitle {
   font-size: var(--text-lg);
+  line-height: 1.6;
   color: var(--color-brown-dark);
-  max-width: 500px;
+  max-width: 490px;
 }
 
 .heroActions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin-top: var(--space-2);
 }
 
-.heroVisual {
+.heroHighlights {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-5);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  list-style: none;
+  margin-top: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(75, 42, 22, 0.16);
+  width: 100%;
+  max-width: 500px;
 }
 
-.mainPhotoCircle {
-  width: 260px;
-  height: 260px;
-  border-radius: var(--radius-modal);
-  border: 2px solid var(--color-card);
-  background: linear-gradient(135deg, var(--color-honey-light) 0%, var(--color-honey-deep) 100%);
-  overflow: hidden;
-  display: flex;
+.heroHighlightItem {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  text-align: center;
-  font-size: var(--text-sm);
+  gap: var(--space-2);
+  font-size: var(--text-xs);
   font-weight: 700;
-  color: var(--color-brown-dark);
+  color: var(--color-brown-darker);
 }
 
-.sidePhotoCol {
+.heroHighlightDot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-brown-dark);
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+
+.heroVisual {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.32fr 1fr;
+  gap: var(--space-4);
+  height: 360px;
+}
+
+.heroMainFrame {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  border-radius: var(--radius-modal);
+  border: 3px solid var(--color-card);
+  background-color: var(--color-cream);
+  overflow: hidden;
+  box-shadow: 0 18px 34px rgba(55, 29, 14, 0.18);
+}
+
+.heroSideStack {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+.heroSubFrame {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  border-radius: var(--radius-card);
+  border: 3px solid var(--color-card);
+  background-color: var(--color-cream);
+  overflow: hidden;
+  box-shadow: 0 12px 24px rgba(55, 29, 14, 0.14);
+}
+
+.heroCoverImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 360ms ease;
+}
+
+.heroMainFrame:hover .heroCoverImg,
+.heroSubFrame:hover .heroCoverImg {
+  transform: scale(1.04);
+}
+
+.heroFrameScrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 46%;
+  background: linear-gradient(180deg, transparent 0%, rgba(39, 20, 9, 0.72) 100%);
+  pointer-events: none;
+}
+
+.heroFrameCaption {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 251, 241, 0.92);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(55, 29, 14, 0.14);
 }
 
-.smallPhotoCircle {
-  width: 112px;
-  height: 112px;
-  border-radius: var(--radius-card);
-  border: 2px solid var(--color-card);
-  background: linear-gradient(135deg, var(--color-honey-light) 0%, var(--color-honey-deep) 100%);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--text-sm);
+.heroCaptionEyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-brown-medium);
+}
+
+.heroCaptionTitle {
+  font-size: var(--text-xs);
+  font-weight: 800;
+  color: var(--color-brown-darker);
+}
+
+.heroMiniTag {
+  position: absolute;
+  left: var(--space-2);
+  bottom: var(--space-2);
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  background-color: rgba(255, 251, 241, 0.92);
+  backdrop-filter: blur(6px);
+  color: var(--color-brown-darker);
+  font-size: 12px;
   font-weight: 700;
-  color: var(--color-brown-dark);
+  box-shadow: 0 2px 8px rgba(55, 29, 14, 0.14);
 }
 
 .coverImg {
@@ -263,6 +379,11 @@
   .hero {
     grid-template-columns: 1fr;
     padding: var(--space-8);
+    gap: var(--space-8);
+  }
+
+  .heroVisual {
+    height: 320px;
   }
 
   .categoryGrid,
@@ -278,16 +399,22 @@
 @media (max-width: 600px) {
   .hero {
     padding: var(--space-6);
+    gap: var(--space-6);
   }
 
-  .mainPhotoCircle {
-    width: 180px;
-    height: 180px;
+  .heroVisual {
+    grid-template-columns: 1fr;
+    height: auto;
   }
 
-  .smallPhotoCircle {
-    width: 84px;
-    height: 84px;
+  .heroMainFrame {
+    height: 230px;
+  }
+
+  .heroSideStack {
+    grid-template-rows: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: 140px;
   }
 
   .sectionHeaderRow {
