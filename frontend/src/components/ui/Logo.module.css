@@ -4,6 +4,26 @@
   gap: var(--space-3);
 }
 
+.compact {
+  gap: 10px;
+}
+
+.compact .sm {
+  width: 42px;
+  height: 42px;
+}
+
+.compact .brandName {
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.compact .brandSub {
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
 .circle {
   display: inline-flex;
   align-items: center;

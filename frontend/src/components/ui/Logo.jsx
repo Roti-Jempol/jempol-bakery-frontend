@@ -12,9 +12,10 @@ export default function Logo({
   variant = 'dashed',
   showText = false,
   textTheme = 'dark',
+  compact = false,
 }) {
   return (
-    <div className={styles.container}>
+    <div className={[styles.container, compact ? styles.compact : ''].filter(Boolean).join(' ')}>
       <div
         className={[
           styles.circle,

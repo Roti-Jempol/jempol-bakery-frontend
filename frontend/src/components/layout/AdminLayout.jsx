@@ -77,7 +77,7 @@ export default function AdminLayout() {
         aria-label="Navigasi admin"
       >
         <div className={styles.sidebarTop}>
-          <Logo size="sm" variant="solid" showText textTheme="light" />
+          <Logo size="sm" variant="solid" showText textTheme="light" compact />
           <button
             type="button"
             className={styles.drawerClose}
