@@ -1,6 +1,6 @@
 # Frontend Website Jempol Bakery
 
-Aplikasi frontend **Jempol Bakery** (sistem pencatatan penjualan harian, katalog roti, ulasan pelanggan, dan chatbot AI) untuk UMKM roti rumahan di Samarinda. Dibangun dengan React 18, Vite, JavaScript, React Router v6, Axios, dan CSS Modules.
+Aplikasi frontend **Jempol Bakery** (sistem pencatatan penjualan harian, katalog roti, ulasan pelanggan, dan chatbot AI) untuk UMKM roti rumahan di Samarinda. Dibangun dengan React 18, Vite, JavaScript, React Router v6, Axios, Tailwind CSS v3, dan CSS Modules.
 
 ---
 
@@ -43,21 +43,39 @@ Variabel opsional untuk mematikan cadangan mock saat menguji langsung ke backend
 
 ---
 
-## 3. Struktur Folder (`frontend/src/`)
+## 3. Struktur Folder & Aturan Penamaan (`frontend/src/`)
 
 ```text
 frontend/src/
-├── assets/        # Aset gambar statis (logo-jempol.jpg terpasang; foto roti menyusul)
-├── components/    # Komponen UI reusable + CSS Modules (Button, Card, Input, Modal, dll.)
-├── hooks/         # AuthContext/AuthProvider/useAuth, ChatContext/ChatProvider/useChat, useProducts
-├── layouts/       # PublicLayout (navbar, footer, ChatWidget) & AdminLayout (sidebar + drawer mobile)
-├── mocks/         # Data cadangan bertanda DUMMY (authMock, products, faq, chat, transactions, reviews)
-├── pages/         # Seluruh halaman publik dan admin
-├── routes/        # AppRoutes.jsx dan ProtectedRoute.jsx
-├── services/      # Lapisan Axios terpusat (api.js + service per resource)
-├── styles/        # Design tokens (tokens.css) dan gaya global (global.css)
-└── utils/         # Utilitas formatRupiah, formatTanggal, formatBulan, getTodayISO, getYearMonthISO
+├── app/                   # Titik masuk aplikasi & router (App.jsx, AppRoutes.jsx, ProtectedRoute.jsx)
+├── assets/
+│   ├── images/            # Aset gambar statis (logo-jempol.jpg)
+│   └── index.js
+├── components/
+│   ├── layout/            # Tata letak halaman (PublicLayout.jsx, AdminLayout.jsx + .module.css)
+│   └── ui/                # Komponen dasar reusable (Button, Card, Input, Logo, Modal, Table, dll.) + index.js
+├── features/
+│   ├── auth/              # AuthContext, AuthProvider, useAuth, authService
+│   ├── chatbot/           # ChatWidget, ChatContext, ChatProvider, useChat, chatService
+│   ├── dashboard/         # LookerEmbed
+│   └── products/          # ProductCard, ProductFormModal, useProducts, productService
+├── mocks/                 # Data cadangan bertanda DUMMY (authMock, chat, faq, products, reviews, transactions)
+├── pages/
+│   ├── admin/             # LoginPage, DashboardPage, RecordTransactionPage, RecapPage, RecapDetailPage, ManageProductsPage, ReviewsListPage
+│   └── public/            # HomePage, CatalogPage, FaqPage, ReviewPage, NotFoundPage, AccessDeniedPage
+├── services/              # Konfigurasi Axios bersama (api.js) & layanan bersama (transactionService, reviewService, faqService)
+├── styles/                # Design tokens (tokens.css) & CSS global + direktif Tailwind (global.css)
+├── utils/                 # Utilitas bersama (format.js)
+└── main.jsx               # Entry point Vite
 ```
+
+### Aturan Penamaan
+- **Komponen & halaman**: `PascalCase` dalam Bahasa Inggris (`ProductCard.jsx`, `RecapPage.jsx`, `ManageProductsPage.jsx`).
+- **Hook**: `camelCase` diawali `use` (`useAuth.js`, `useChat.js`, `useProducts.js`).
+- **Util & service**: `camelCase` (`format.js`, `productService.js`, `transactionService.js`).
+- **Folder**: huruf kecil (`kebab-case` bila >1 kata).
+- **Bahasa**: nama kode & file berbahasa Inggris secara konsisten, sedangkan seluruh teks tampilan ke pengguna berbahasa Indonesia.
+- **Konfigurasi Tailwind**: `tailwind.config.js` memindai `./index.html` serta `./src/app`, `./src/components`, `./src/features`, `./src/pages`, dan `./src/**/*.{js,jsx}`; seluruh file `.module.css` tetap dipasangkan bersama komponennya.
 
 ---
 

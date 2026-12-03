@@ -1,6 +1,6 @@
 import api from './api';
 import { createInitialDummyTransactions } from '../mocks/transactions';
-import { getProducts } from './productService';
+import { getProducts } from '../features/products/productService';
 
 const USE_MOCK_FALLBACK = import.meta.env.VITE_USE_MOCK_API !== 'false';
 

@@ -1,3 +1,3 @@
-import logoJempol from './logo-jempol.jpg';
+import logoJempol from './images/logo-jempol.jpg';
 
 export { logoJempol };
