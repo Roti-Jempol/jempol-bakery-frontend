@@ -1,3 +1,13 @@
+import {
+  berandaRoti1Img,
+  rotiAbonImg,
+  rotiCokelatImg,
+  rotiKejuImg,
+  rotiKelapaImg,
+  rotiSosisImg,
+  rotiSusuImg,
+} from '../assets';
+
 // DUMMY: Data produk cadangan selama endpoint GET /api/v1/produk belum terhubung ke backend.
 export const DUMMY_PRODUCTS = [
   {
@@ -6,7 +16,7 @@ export const DUMMY_PRODUCTS = [
     category: 'Roti Manis',
     price: 8000,
     isFavorite: true,
-    imageUrl: '',
+    imageUrl: rotiCokelatImg,
     description: 'Roti lembut dengan isian cokelat lumer untuk teman minum teh.',
   },
   {
@@ -15,7 +25,7 @@ export const DUMMY_PRODUCTS = [
     category: 'Roti Manis',
     price: 9000,
     isFavorite: true,
-    imageUrl: '',
+    imageUrl: rotiKejuImg,
     description: 'Roti empuk dengan taburan dan isian keju gurih manis.',
   },
   {
@@ -24,7 +34,7 @@ export const DUMMY_PRODUCTS = [
     category: 'Roti Gurih',
     price: 10000,
     isFavorite: true,
-    imageUrl: '',
+    imageUrl: rotiAbonImg,
     description: 'Roti gurih dengan olesan lembut dan abon sapi melimpah.',
   },
   {
@@ -33,7 +43,7 @@ export const DUMMY_PRODUCTS = [
     category: 'Roti Tawar',
     price: 22000,
     isFavorite: true,
-    imageUrl: '',
+    imageUrl: berandaRoti1Img,
     description: 'Roti tawar lembut panggang harian untuk sarapan keluarga.',
   },
   {
@@ -42,8 +52,26 @@ export const DUMMY_PRODUCTS = [
     category: 'Roti Gurih',
     price: 9000,
     isFavorite: false,
-    imageUrl: '',
+    imageUrl: rotiSosisImg,
     description: 'Roti panggang gurih dengan sosis pilihan dan saus spesial.',
+  },
+  {
+    id: 'roti-kelapa',
+    name: 'Roti Kelapa',
+    category: 'Roti Manis',
+    price: 8500,
+    isFavorite: false,
+    imageUrl: rotiKelapaImg,
+    description: 'Roti lembut dengan isian kelapa parut manis gurih khas rumahan.',
+  },
+  {
+    id: 'roti-susu',
+    name: 'Roti Susu',
+    category: 'Roti Manis',
+    price: 8500,
+    isFavorite: false,
+    imageUrl: rotiSusuImg,
+    description: 'Roti panggang keemasan yang empuk dengan aroma susu hangat.',
   },
   {
     id: 'roti-pisang',

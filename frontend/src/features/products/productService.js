@@ -1,16 +1,48 @@
 import api from '../../services/api';
+import {
+  berandaRoti1Img,
+  rotiAbonImg,
+  rotiCokelatImg,
+  rotiKejuImg,
+  rotiKelapaImg,
+  rotiSosisImg,
+  rotiSusuImg,
+} from '../../assets';
 import { DUMMY_PRODUCTS } from '../../mocks/products';
 
 const USE_MOCK_FALLBACK = import.meta.env.VITE_USE_MOCK_API !== 'false';
 
+const PRODUCT_IMAGE_FALLBACKS = [
+  { keywords: ['kelapa'], src: rotiKelapaImg },
+  { keywords: ['susu'], src: rotiSusuImg },
+  { keywords: ['sosis'], src: rotiSosisImg },
+  { keywords: ['keju'], src: rotiKejuImg },
+  { keywords: ['cokelat', 'coklat'], src: rotiCokelatImg },
+  { keywords: ['abon'], src: rotiAbonImg },
+  { keywords: ['tawar'], src: berandaRoti1Img },
+];
+
+function resolveProductImage(rawImage, name) {
+  if (rawImage) {
+    return rawImage;
+  }
+  const normalizedName = String(name || '').toLowerCase();
+  const matched = PRODUCT_IMAGE_FALLBACKS.find((entry) =>
+    entry.keywords.some((keyword) => normalizedName.includes(keyword))
+  );
+  return matched ? matched.src : '';
+}
+
 function normalizeProduct(item) {
+  const name = item.nama ?? item.name ?? 'Produk Roti';
+  const rawImage = item.foto_url ?? item.imageUrl ?? item.foto ?? '';
   return {
     id: String(item.id ?? item._id ?? item.nama ?? item.name),
-    name: item.nama ?? item.name ?? 'Produk Roti',
+    name,
     category: item.kategori ?? item.category ?? 'Roti Manis',
     price: Number(item.harga ?? item.price ?? 0),
     isFavorite: Boolean(item.isFavorite ?? item.favorit ?? false),
-    imageUrl: item.foto_url ?? item.imageUrl ?? item.foto ?? '',
+    imageUrl: resolveProductImage(rawImage, name),
     description: item.deskripsi ?? item.description ?? '',
   };
 }

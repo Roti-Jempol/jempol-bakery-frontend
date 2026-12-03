@@ -1,4 +1,14 @@
 import { Link } from 'react-router-dom';
+import {
+  berandaRoti1Img,
+  berandaRoti2Img,
+  berandaRoti3Img,
+  rotiCokelatImg,
+  rotiKejuImg,
+  rotiKelapaImg,
+  rotiSosisImg,
+  rotiSusuImg,
+} from '../../assets';
 import { Button, Card, EmptyState } from '../../components/ui';
 import ProductCard from '../../features/products/ProductCard';
 import { useChat } from '../../features/chatbot/useChat';
@@ -6,10 +16,29 @@ import { useProducts } from '../../features/products/useProducts';
 import styles from './HomePage.module.css';
 
 const CATEGORY_TILES = [
-  { label: 'Semua Roti', category: 'Semua' },
-  { label: 'Roti Manis', category: 'Roti Manis' },
-  { label: 'Roti Gurih', category: 'Roti Gurih' },
-  { label: 'Roti Tawar', category: 'Roti Tawar' },
+  { label: 'Semua Roti', category: 'Semua', image: berandaRoti3Img },
+  { label: 'Roti Manis', category: 'Roti Manis', image: rotiSusuImg },
+  { label: 'Roti Gurih', category: 'Roti Gurih', image: rotiSosisImg },
+  { label: 'Roti Tawar', category: 'Roti Tawar', image: berandaRoti1Img },
+];
+
+const GALLERY_PHOTOS = [
+  {
+    src: berandaRoti3Img,
+    alt: 'Aneka roti Jempol Bakery yang baru dikemas dari dapur',
+  },
+  {
+    src: rotiKelapaImg,
+    alt: 'Roti Kelapa hangat panggang harian Jempol Bakery',
+  },
+  {
+    src: rotiSusuImg,
+    alt: 'Roti Susu lembut buatan rumahan Jempol Bakery',
+  },
+  {
+    src: berandaRoti2Img,
+    alt: 'Mobil roti keliling Jempol Bakery di Samarinda',
+  },
 ];
 
 const PROMISE_ITEMS = [
@@ -54,16 +83,28 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className={styles.heroVisual} aria-hidden="true">
+        <div className={styles.heroVisual}>
           <div className={styles.mainPhotoCircle}>
-            <span>Foto roti andalan</span>
+            <img
+              src={berandaRoti1Img}
+              alt="Aneka roti hangat dan kotak kemasan Jempol Bakery"
+              className={styles.coverImg}
+            />
           </div>
           <div className={styles.sidePhotoCol}>
             <div className={styles.smallPhotoCircle}>
-              <span>Foto</span>
+              <img
+                src={rotiCokelatImg}
+                alt="Roti Cokelat tabur meses khas Jempol Bakery"
+                className={styles.coverImg}
+              />
             </div>
             <div className={styles.smallPhotoCircle}>
-              <span>Foto</span>
+              <img
+                src={rotiKejuImg}
+                alt="Roti Keju parut gurih manis Jempol Bakery"
+                className={styles.coverImg}
+              />
             </div>
           </div>
         </div>
@@ -89,7 +130,9 @@ export default function HomePage() {
             return (
               <Link key={tile.label} to={target} className={styles.categoryLink}>
                 <Card padding="md" className={styles.categoryCard}>
-                  <span className={styles.categoryDot} aria-hidden="true" />
+                  <span className={styles.categoryDot} aria-hidden="true">
+                    <img src={tile.image} alt="" className={styles.coverImg} />
+                  </span>
                   <span className={styles.categoryLabel}>{tile.label}</span>
                 </Card>
               </Link>
@@ -185,9 +228,14 @@ export default function HomePage() {
           </div>
 
           <div className={styles.galleryGrid} aria-label="Galeri dapur dan roti">
-            {[1, 2, 3, 4].map((num) => (
-              <div key={num} className={styles.galleryBox}>
-                <span>Foto dapur / roti</span>
+            {GALLERY_PHOTOS.map((photo) => (
+              <div key={photo.alt} className={styles.galleryBox}>
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  className={styles.coverImg}
+                  loading="lazy"
+                />
               </div>
             ))}
           </div>

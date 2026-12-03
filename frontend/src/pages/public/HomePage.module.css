@@ -65,11 +65,11 @@
   border-radius: var(--radius-modal);
   border: 2px solid var(--color-card);
   background: linear-gradient(135deg, var(--color-honey-light) 0%, var(--color-honey-deep) 100%);
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: var(--space-4);
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--color-brown-dark);
@@ -87,12 +87,20 @@
   border-radius: var(--radius-card);
   border: 2px solid var(--color-card);
   background: linear-gradient(135deg, var(--color-honey-light) 0%, var(--color-honey-deep) 100%);
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--color-brown-dark);
+}
+
+.coverImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .section {
@@ -155,6 +163,7 @@
   height: 52px;
   border-radius: var(--radius-md);
   background-color: var(--color-honey-light);
+  overflow: hidden;
 }
 
 .categoryLabel {
@@ -238,16 +247,16 @@
 }
 
 .galleryBox {
-  min-height: 170px;
+  height: 180px;
   border-radius: var(--radius-card);
   background: linear-gradient(135deg, var(--color-honey-light) 0%, var(--color-honey-deep) 100%);
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--color-brown-dark);
-  padding: var(--space-4);
 }
 
 @media (max-width: 960px) {
