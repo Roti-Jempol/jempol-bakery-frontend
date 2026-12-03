@@ -22,7 +22,8 @@
 }
 
 .sortBox {
-  min-width: 220px;
+  width: 176px;
+  min-width: 165px;
 }
 
 .list {
@@ -84,6 +85,8 @@
   }
 
   .sortBox {
+    width: 100%;
+    max-width: 220px;
     min-width: 0;
   }
 

@@ -65,12 +65,14 @@ export default function DashboardPage() {
           <Input
             label="Dari tanggal"
             type="date"
+            compact
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
           />
           <Input
             label="Sampai tanggal"
             type="date"
+            compact
             value={endDate}
             error={dateError}
             onChange={(e) => setEndDate(e.target.value)}

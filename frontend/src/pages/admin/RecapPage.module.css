@@ -28,7 +28,8 @@
 }
 
 .monthSelect {
-  min-width: 220px;
+  width: 185px;
+  min-width: 170px;
 }
 
 .summaryGrid {
@@ -59,8 +60,9 @@
   }
 
   .monthSelect {
+    width: auto;
     flex: 1;
-    min-width: 180px;
+    min-width: 160px;
   }
 
   .summaryGrid {

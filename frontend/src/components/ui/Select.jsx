@@ -10,6 +10,7 @@ export default function Select({
   placeholder = '',
   error = '',
   helper = '',
+  compact = false,
   id,
   className = '',
   required = false,
@@ -39,7 +40,12 @@ export default function Select({
         required={required}
         aria-invalid={Boolean(error)}
         aria-describedby={describedBy}
-        className={[styles.control, styles.select, error ? styles.controlError : '']
+        className={[
+          styles.control,
+          styles.select,
+          compact ? styles.controlCompact : '',
+          error ? styles.controlError : '',
+        ]
           .filter(Boolean)
           .join(' ')}
         {...props}

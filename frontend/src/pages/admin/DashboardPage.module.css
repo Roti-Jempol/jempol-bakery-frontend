@@ -23,8 +23,13 @@
 
 .dateFilter {
   display: grid;
-  grid-template-columns: repeat(2, minmax(170px, 1fr));
+  grid-template-columns: repeat(2, 168px);
   gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+.dateFilter label {
+  font-size: 13px;
 }
 
 .summaryGrid {

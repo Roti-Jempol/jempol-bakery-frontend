@@ -127,6 +127,7 @@ export default function RecapDetailPage() {
 
         <Button
           variant="primary"
+          size="sm"
           loading={isExporting}
           disabled={!hasData}
           onClick={handleExportDay}

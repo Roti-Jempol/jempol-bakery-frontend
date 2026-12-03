@@ -65,6 +65,7 @@ export default function ReviewsListPage() {
         <div className={styles.sortBox}>
           <Select
             aria-label="Urutkan daftar ulasan"
+            compact
             value={sortOrder}
             options={SORT_OPTIONS}
             onChange={(e) => setSortOrder(e.target.value)}

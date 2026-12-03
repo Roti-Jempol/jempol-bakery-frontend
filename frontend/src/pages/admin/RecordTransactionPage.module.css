@@ -36,6 +36,10 @@
   gap: var(--space-5);
 }
 
+.dateInput {
+  max-width: 210px;
+}
+
 .productSection {
   display: flex;
   flex-direction: column;

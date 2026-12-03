@@ -176,6 +176,8 @@ export default function RecordTransactionPage() {
             <Input
               label="Tanggal"
               type="date"
+              compact
+              className={styles.dateInput}
               value={tanggal}
               helper={dateHelperText}
               onChange={(e) => setTanggal(e.target.value)}

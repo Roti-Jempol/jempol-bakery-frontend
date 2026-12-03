@@ -137,6 +137,7 @@ export default function RecapPage() {
           <div className={styles.monthSelect}>
             <Select
               aria-label="Filter bulan rekap"
+              compact
               value={selectedMonth}
               options={monthOptions}
               onChange={(e) => setSelectedMonth(e.target.value)}
@@ -144,6 +145,7 @@ export default function RecapPage() {
           </div>
           <Button
             variant="primary"
+            size="sm"
             loading={isExporting}
             disabled={isLoading || isEmpty || Boolean(error)}
             onClick={handleExportPdf}
