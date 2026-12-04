@@ -1,5 +1,9 @@
 @import './tokens.css';
 
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 *,
 *::before,
 *::after {
@@ -33,7 +37,7 @@ p {
 h1,
 h2,
 h3 {
-  font-weight: 900;
+  font-weight: 800;
   line-height: var(--line-height-tight);
   color: var(--color-brown-dark);
 }
@@ -69,11 +73,11 @@ img {
   top: var(--space-3);
   z-index: var(--z-toast);
   padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-pill);
-  border: 2px solid var(--color-brown-dark);
+  border-radius: var(--radius-btn);
+  border: var(--border-width) solid var(--color-brown-dark);
   background-color: var(--color-honey);
   color: var(--color-brown-dark);
-  font-weight: 900;
+  font-weight: 800;
 }
 
 .skipLink:focus {

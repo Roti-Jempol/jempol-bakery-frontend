@@ -1,0 +1,159 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.title {
+  font-size: var(--text-h1);
+  font-weight: 800;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+.datePickerWrap {
+  width: 162px;
+}
+
+.filterBar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 4px 6px 4px 12px;
+  background-color: var(--color-card);
+  border: 1px solid rgba(123, 74, 42, 0.16);
+  border-radius: 11px;
+  box-shadow: var(--shadow-card-sm);
+}
+
+.filterLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-brown-medium);
+  padding-right: 4px;
+}
+
+.channelChips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.channelChips .channelChip {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.channelChips .channelChip[aria-pressed='false'] {
+  border-color: transparent;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sectionTitle {
+  font-size: var(--text-h3);
+  font-weight: 800;
+}
+
+.channelCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.channelLabel {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-brown-medium);
+}
+
+.channelValue {
+  font-size: var(--text-h3);
+  font-weight: 800;
+}
+
+.barTrack {
+  width: 100%;
+  height: 12px;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-cream-dark);
+  overflow: hidden;
+  margin-top: var(--space-1);
+}
+
+.barFill {
+  height: 100%;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-honey);
+}
+
+.tableCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.stateText {
+  text-align: center;
+  font-weight: 700;
+  color: var(--color-brown-medium);
+}
+
+@media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .titleRow {
+    flex-wrap: wrap;
+  }
+
+  .headerActions {
+    flex-wrap: wrap;
+  }
+
+  .summaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .summaryGrid {
+    grid-template-columns: 1fr;
+  }
+}

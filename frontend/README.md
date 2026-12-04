@@ -1,6 +1,6 @@
 # Frontend Website Jempol Bakery
 
-Aplikasi frontend **Jempol Bakery** (sistem pencatatan penjualan harian, katalog roti, ulasan pelanggan, dan chatbot AI) untuk UMKM roti rumahan di Samarinda. Dibangun dengan React 18, Vite, JavaScript, React Router v6, Axios, dan CSS Modules.
+Aplikasi frontend **Jempol Bakery** (sistem pencatatan penjualan harian, katalog roti, ulasan pelanggan, dan chatbot AI) untuk UMKM roti rumahan di Samarinda. Dibangun dengan React 18, Vite, JavaScript, React Router v6, Axios, Tailwind CSS v3, dan CSS Modules.
 
 ---
 
@@ -43,21 +43,39 @@ Variabel opsional untuk mematikan cadangan mock saat menguji langsung ke backend
 
 ---
 
-## 3. Struktur Folder (`frontend/src/`)
+## 3. Struktur Folder & Aturan Penamaan (`frontend/src/`)
 
 ```text
 frontend/src/
-├── assets/        # Placeholder folder aset gambar statis (foto roti, logo asli)
-├── components/    # Komponen UI reusable + CSS Modules (Button, Card, Input, Modal, dll.)
-├── hooks/         # AuthContext/AuthProvider/useAuth, ChatContext/ChatProvider/useChat, useProducts
-├── layouts/       # PublicLayout (navbar, footer, ChatWidget) & AdminLayout (sidebar + drawer mobile)
-├── mocks/         # Data cadangan bertanda DUMMY (authMock, products, faq, chat, transactions, reviews)
-├── pages/         # Seluruh halaman publik dan admin
-├── routes/        # AppRoutes.jsx dan ProtectedRoute.jsx
-├── services/      # Lapisan Axios terpusat (api.js + service per resource)
-├── styles/        # Design tokens (tokens.css) dan gaya global (global.css)
-└── utils/         # Utilitas formatRupiah, formatTanggal, formatBulan, getTodayISO, getYearMonthISO
+├── app/                   # Titik masuk aplikasi & router (App.jsx, AppRoutes.jsx, ProtectedRoute.jsx)
+├── assets/
+│   ├── images/            # Aset gambar statis (logo-jempol.jpg)
+│   └── index.js
+├── components/
+│   ├── layout/            # Tata letak halaman (PublicLayout.jsx, AdminLayout.jsx + .module.css)
+│   └── ui/                # Komponen dasar reusable (Button, Card, Input, Logo, Modal, Table, dll.) + index.js
+├── features/
+│   ├── auth/              # AuthContext, AuthProvider, useAuth, authService
+│   ├── chatbot/           # ChatWidget, ChatContext, ChatProvider, useChat, chatService
+│   ├── dashboard/         # LookerEmbed
+│   └── products/          # ProductCard, ProductFormModal, useProducts, productService
+├── mocks/                 # Data cadangan bertanda DUMMY (authMock, chat, faq, products, reviews, transactions)
+├── pages/
+│   ├── admin/             # LoginPage, DashboardPage, RecordTransactionPage, RecapPage, RecapDetailPage, ManageProductsPage, ReviewsListPage
+│   └── public/            # HomePage, CatalogPage, FaqPage, ReviewPage, NotFoundPage, AccessDeniedPage
+├── services/              # Konfigurasi Axios bersama (api.js) & layanan bersama (transactionService, reviewService, faqService)
+├── styles/                # Design tokens (tokens.css) & CSS global + direktif Tailwind (global.css)
+├── utils/                 # Utilitas bersama (format.js)
+└── main.jsx               # Entry point Vite
 ```
+
+### Aturan Penamaan
+- **Komponen & halaman**: `PascalCase` dalam Bahasa Inggris (`ProductCard.jsx`, `RecapPage.jsx`, `ManageProductsPage.jsx`).
+- **Hook**: `camelCase` diawali `use` (`useAuth.js`, `useChat.js`, `useProducts.js`).
+- **Util & service**: `camelCase` (`format.js`, `productService.js`, `transactionService.js`).
+- **Folder**: huruf kecil (`kebab-case` bila >1 kata).
+- **Bahasa**: nama kode & file berbahasa Inggris secara konsisten, sedangkan seluruh teks tampilan ke pengguna berbahasa Indonesia.
+- **Konfigurasi Tailwind**: `tailwind.config.js` memindai `./index.html` serta `./src/app`, `./src/components`, `./src/features`, `./src/pages`, dan `./src/**/*.{js,jsx}`; seluruh file `.module.css` tetap dipasangkan bersama komponennya.
 
 ---
 
@@ -86,88 +104,66 @@ frontend/src/
 
 ## 5. Daftar Endpoint API & Kontrak Data
 
-Seluruh pemanggilan API melewati `src/services/api.js` (dengan `Authorization: Bearer <token>` dari memori jika tersedia).
+Seluruh pemanggilan API melewati `src/services/api.js` (dengan `Authorization: Bearer <token>` dari memori jika tersedia), disesuaikan dengan kontrak `Jempol-Bakery-BE/jempol-bakery-api.postman_collection.json`.
 
 ### A. Autentikasi (`src/services/authService.js`)
 1. **`POST /api/v1/auth/login`**
-   - Request: `{ "email": "admin@jempolbakery.id", "password": "..." }`
-   - Response diharapkan: `{ "data": { "user": { "id": "...", "name": "...", "email": "...", "role": "admin" }, "token": "..." } }`
+   - Request: `{ "identifier": "admin", "password": "..." }` *(mendukung username atau email)*
+   - Response: `{ "status": "success", "data": { "token": "...", "admin": { "id": "...", "username": "admin", "email": "..." } } }`
    - Error `400/401/403`: frontend menampilkan `"Email atau kata sandi salah. Coba lagi."`
-2. **`POST /api/v1/auth/logout`**
-   - Request: *(tanpa body)*
-   - Response diharapkan: `{ "ok": true }`
+2. **`GET /api/v1/auth/me`**
+   - Response: `{ "status": "success", "data": { "admin": { ... } } }`
+3. **`POST /api/v1/auth/logout`**
+   - Response: `{ "status": "success", "message": "Logout berhasil." }`
 
 ### B. Produk (`src/services/productService.js`)
-1. **`GET /api/v1/produk`**
-   - Response diharapkan: `{ "data": [{ "id": "...", "name": "Roti Cokelat", "category": "Roti Manis", "price": 8000, "isFavorite": true, "imageUrl": "...", "description": "..." }] }` *(juga mendukung field alias `nama`, `kategori`, `harga`, `favorit`, `foto`, `deskripsi`)*.
-2. **`POST /api/v1/produk`** (`multipart/form-data`)
-   - FormData fields: `name`, `category`, `price`, `image` (opsional, JPG/PNG maks. 5 MB)
-   - Response diharapkan: `{ "data": { ...produkBaru } }`
-3. **`PUT /api/v1/produk/:id`** (`multipart/form-data`)
-   - FormData fields: `name`, `category`, `price`, `image` (opsional)
-   - Response diharapkan: `{ "data": { ...produkDiperbarui } }`
-4. **`DELETE /api/v1/produk/:id`**
-   - Response diharapkan: `{ "ok": true }`
+1. **`GET /api/v1/products`**
+   - Response: `{ "status": "success", "data": { "products": [{ "id": "...", "nama": "Roti Cokelat", "kategori": "Roti Manis", "harga": 8000, "foto_url": "..." }] } }`
+2. **`POST /api/v1/products`** (`multipart/form-data`)
+   - FormData fields: `nama`, `kategori`, `harga`, `foto` (opsional, JPG/PNG maks. 5 MB)
+   - Response: `{ "status": "success", "data": { "product": { ... } } }`
+3. **`PUT /api/v1/products/:id`** (`multipart/form-data`)
+   - FormData fields: `nama`, `kategori`, `harga`, `foto` (opsional)
+   - Response: `{ "status": "success", "data": { "product": { ... } } }`
+4. **`DELETE /api/v1/products/:id`**
+   - Response: `{ "status": "success" }`
 
 ### C. Transaksi & Rekap (`src/services/transactionService.js`)
-1. **`POST /api/v1/transaksi`**
-   - Request: `{ "tanggal": "2026-11-25", "jalur": "Toko", "items": [{ "produk_id": "roti-cokelat", "jumlah": 2 }] }`
-   - Response diharapkan: `{ "data": { "id": "...", "tanggal": "...", "jam": "09.15", "jalur": "Toko", "items": [...], "total": 16000 } }` (total dihitung ulang oleh backend).
-2. **`GET /api/v1/transaksi?tanggal=YYYY-MM-DD`**
-   - Response diharapkan: `{ "data": [ ...daftarTransaksi ] }`
-3. **`GET /api/v1/rekap?bulan=YYYY-MM`** (atau `bulan=semua`)
-   - Response diharapkan:
-     ```json
-     {
-       "data": {
-         "summary": { "pendapatan": 2759000, "jumlahTransaksi": 79, "rotiTerjual": 316 },
-         "days": [
-           { "tanggal": "2026-11-25", "jumlahTransaksi": 12, "rotiTerjual": 48, "pendapatan": 412000 }
-         ]
-       }
-     }
-     ```
-4. **`GET /api/v1/rekap?start=YYYY-MM-DD&end=YYYY-MM-DD`** (Dashboard)
-   - Response diharapkan: `{ "data": { "summary": { "pendapatan": 0, "jumlahTransaksi": 0, "rotiTerjual": 0 } } }`
-5. **`GET /api/v1/rekap/:tanggal`** (Detail Rekap Harian)
-   - Response diharapkan:
-     ```json
-     {
-       "data": {
-         "summary": { "pendapatan": 412000, "jumlahTransaksi": 12, "rotiTerjual": 48 },
-         "perJalur": { "Toko": 190000, "Mobil": 142000, "Online": 80000 },
-         "rotiTerjual": [
-           { "produk_id": "roti-cokelat", "nama": "Roti Cokelat", "kategori": "Roti Manis", "jumlah": 20, "pendapatan": 160000 }
-         ],
-         "transaksi": [ ... ]
-       }
-     }
-     ```
-6. **`GET /api/v1/rekap/export`** (query `?bulan=...` atau `?tanggal=...`)
-   - Response diharapkan: file binary PDF (`responseType: 'blob'`, `application/pdf`).
+1. **`POST /api/v1/transactions`**
+   - Request: `{ "tanggal": "2026-11-25", "jalur": "toko", "items": [{ "produk_id": "<uuid>", "jumlah": 2 }] }`
+   - Response: `{ "status": "success", "data": { "transaction": { "id": "...", "tanggal": "...", "jalur": "toko", "total_nominal": 16000, "items": [...] } } }`
+2. **`GET /api/v1/transactions?tanggal=YYYY-MM-DD`**
+   - Response: `{ "status": "success", "data": { "transactions": [ ... ] } }`
+3. **`GET /api/v1/recap?month=YYYY-MM`** (atau `month=all`)
+   - Response: `{ "status": "success", "data": { "recap": [{ "tanggal": "2026-11-25", "jumlah_transaksi": 12, "roti_terjual": 48, "pendapatan": 412000 }] } }`
+4. **`GET /api/v1/recap/:tanggal?jalur=all`** (Detail Rekap Harian)
+   - Response: `{ "status": "success", "data": { "tanggal": "...", "summary": { "pendapatan_hari_ini": ..., "jumlah_transaksi": ..., "total_roti_terjual": ..., "pendapatan_per_jalur": { "toko": ..., "mobil": ..., "online": ... } }, "roti_terjual": [...], "transaksi": [...] } }`
+5. **`GET /api/v1/recap/export`** *(opsional jika disediakan backend; jika belum tersedia `404`, frontend membuat unduhan ringkasan PDF lokal)*.
 
 ### D. Ulasan (`src/services/reviewService.js`)
-1. **`POST /api/v1/ulasan`**
-   - Request: `{ "name": "Anonim", "email": "", "rating": 5, "comment": "..." }`
-   - Response diharapkan: `{ "ok": true, "data": { ... } }`
-2. **`GET /api/v1/ulasan`**
-   - Response diharapkan: `{ "data": [{ "id": "...", "name": "...", "email": "...", "rating": 5, "comment": "...", "createdAt": "2026-11-24" }] }`
+1. **`POST /api/v1/reviews`**
+   - Request: `{ "nama": "", "email": "", "rating": 5, "isi_ulasan": "..." }`
+   - Response: `{ "status": "success", "data": { "id": "...", "created_at": "..." } }`
+2. **`GET /api/v1/reviews`**
+   - Response: `{ "status": "success", "data": { "reviews": [{ "id": "...", "nama": "...", "email": "...", "rating": 5, "isi_ulasan": "...", "created_at": "..." }] } }`
 
-### E. Chatbot (`src/services/chatService.js`)
-1. **`POST /api/v1/chat`**
-   - Request: `{ "message": "Roti manis untuk acara keluarga?" }`
-   - Response diharapkan: `{ "data": { "reply": "...", "recommendations": [ ...produkOpsional ] } }`
+### E. FAQ & Chatbot (`src/services/faqService.js`, `src/services/chatService.js`)
+1. **`GET /api/v1/faq`**
+   - Response: `{ "status": "success", "data": { "faqs": [{ "id": "...", "pertanyaan": "...", "jawaban": "..." }] } }`
+2. **`POST /api/v1/chat`**
+   - Request: `{ "pesan": "Rekomendasi roti manis?" }`
+   - Response: `{ "status": "success", "data": { "intent": "...", "jawaban": "...", "kontak_pengaman": { ... } } }`
 
 ---
 
 ## 6. Bagian yang Masih Memakai Mock (`DUMMY`)
 
-Semua data cadangan diisolasi di `frontend/src/mocks/` (tanpa `localStorage`):
+Semua data cadangan diisolasi di `frontend/src/mocks/` (tanpa `localStorage`) dan hanya aktif jika backend tidak dapat dihubungi (`!error.response`):
 
-1. **`src/mocks/authMock.js`**: Kredensial login mock (`admin@jempolbakery.id` / `admin123`) saat backend `/api/v1/auth/login` belum aktif.
+1. **`src/mocks/authMock.js`**: Kredensial login cadangan (`admin` / `adminJempol2026!` atau `admin@jempolbakery.id` / `admin123`) saat server belum berjalan.
 2. **`src/mocks/products.js`**: 8 produk roti awal disimpan di memori `productService.js` saat backend belum merespons (CRUD di `/admin/produk` tetap tersinkronisasi di memori ke `/katalog` dan `/`).
 3. **`src/mocks/transactions.js`**: Data transaksi awal untuk bulan berjalan dan bulan sebelumnya (dipakai oleh `transactionService.js` saat backend belum merespons).
 4. **`src/mocks/reviews.js`**: 3 ulasan awal untuk `/admin/ulasan` (ulasan baru dari `/ulasan` otomatis masuk ke store memori).
 5. **`src/mocks/faq.js`**: Daftar pertanyaan & jawaban FAQ (termasuk placeholder `[isi dari klien]` untuk jam operasional dan alamat toko).
 6. **`src/mocks/chat.js`**: Simulasi balasan Asisten Jempol dengan jeda 1 detik, batasan topik di luar roti/toko, dan simulasi error (`"simulasi error"`).
-7. **Aset visual & konten klien**: Foto produk, foto dapur di Beranda, jam operasional, dan alamat lengkap masih menggunakan placeholder kotak/lingkaran madu serta teks `[isi dari klien]` / `[alamat lengkap]`.
+7. **Aset visual & konten klien**: Logo asli (`logo-jempol.jpg`) sudah terpasang di seluruh halaman dan favicon, sedangkan foto produk, foto dapur di Beranda, jam operasional, dan alamat lengkap masih menggunakan placeholder kotak/lingkaran madu serta teks `[isi dari klien]` / `[alamat lengkap]`.

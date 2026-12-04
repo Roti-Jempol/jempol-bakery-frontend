@@ -9,6 +9,36 @@ export function formatRupiah(amount) {
 }
 
 /**
+ * Menyaring string agar hanya menyisakan karakter angka (0-9).
+ * @param {string} value
+ * @returns {string}
+ */
+export function onlyDigits(value = '') {
+  return String(value).replace(/\D/g, '');
+}
+
+/**
+ * Menghapus karakter angka (0-9) untuk kolom teks yang tidak membutuhkan angka.
+ * @param {string} value
+ * @returns {string}
+ */
+export function stripDigits(value = '') {
+  return String(value).replace(/\d/g, '');
+}
+
+/**
+ * Memformat string angka murni menjadi tampilan ribuan bertitik (contoh: '8000' -> '8.000').
+ * @param {string|number} digits
+ * @returns {string}
+ */
+export function formatRibuan(digits) {
+  const cleaned = onlyDigits(digits);
+  if (!cleaned) return '';
+  const normalized = cleaned.replace(/^0+(?=\d)/, '');
+  return Number(normalized).toLocaleString('id-ID');
+}
+
+/**
  * Mengubah string YYYY-MM-DD atau Date menjadi Date lokal tanpa pergeseran zona waktu.
  * @param {string|Date} dateInput
  * @returns {Date|null}

@@ -1,0 +1,36 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(123, 74, 42, 0.22);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast), box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.inactive {
+  background-color: var(--color-card);
+  color: var(--color-brown-dark);
+  border-color: rgba(123, 74, 42, 0.22);
+}
+
+.inactive:hover {
+  background-color: var(--color-honey-pale);
+  border-color: rgba(123, 74, 42, 0.42);
+}
+
+.active {
+  background-color: var(--color-brown-dark);
+  color: var(--color-card);
+  border-color: var(--color-brown-darker);
+  box-shadow: 0 2px 6px rgba(55, 29, 14, 0.14);
+}
