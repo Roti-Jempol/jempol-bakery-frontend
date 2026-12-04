@@ -22,6 +22,17 @@
   font-weight: 800;
 }
 
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+.datePickerWrap {
+  width: 162px;
+}
+
 .filterBar {
   display: inline-flex;
   flex-wrap: wrap;
@@ -129,6 +140,10 @@
   }
 
   .titleRow {
+    flex-wrap: wrap;
+  }
+
+  .headerActions {
     flex-wrap: wrap;
   }
 

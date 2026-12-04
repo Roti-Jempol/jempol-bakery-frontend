@@ -17,6 +17,7 @@ import {
   formatBulan,
   formatRupiah,
   formatTanggal,
+  getTodayISO,
   getYearMonthISO,
 } from '../../utils/format';
 import styles from './RecapPage.module.css';
@@ -143,6 +144,11 @@ export default function RecapPage() {
               onChange={(e) => setSelectedMonth(e.target.value)}
             />
           </div>
+          <Link to={`/admin/rekap/${getTodayISO()}`}>
+            <Button variant="outline" size="sm">
+              Detail Harian
+            </Button>
+          </Link>
           <Button
             variant="primary"
             size="sm"

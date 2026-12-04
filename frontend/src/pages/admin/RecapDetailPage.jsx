@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Button,
   Card,
   Chip,
   EmptyState,
+  Input,
   SummaryCard,
   Table,
   Toast,
@@ -48,6 +49,7 @@ const TRANSACTION_COLUMNS = [
  */
 export default function RecapDetailPage() {
   const { tanggal } = useParams();
+  const navigate = useNavigate();
   const [selectedChannel, setSelectedChannel] = useState('Semua');
   const [recap, setRecap] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -125,15 +127,31 @@ export default function RecapDetailPage() {
           <h1 className={styles.title}>Rekap {formatTanggal(tanggal)}</h1>
         </div>
 
-        <Button
-          variant="primary"
-          size="sm"
-          loading={isExporting}
-          disabled={!hasData}
-          onClick={handleExportDay}
-        >
-          {isExporting ? 'Mengekspor...' : 'Ekspor PDF'}
-        </Button>
+        <div className={styles.headerActions}>
+          <div className={styles.datePickerWrap}>
+            <Input
+              aria-label="Pilih tanggal rekap"
+              type="date"
+              compact
+              value={tanggal}
+              onChange={(e) => {
+                const nextDate = e.target.value;
+                if (nextDate && nextDate !== tanggal) {
+                  navigate(`/admin/rekap/${nextDate}`);
+                }
+              }}
+            />
+          </div>
+          <Button
+            variant="primary"
+            size="sm"
+            loading={isExporting}
+            disabled={!hasData}
+            onClick={handleExportDay}
+          >
+            {isExporting ? 'Mengekspor...' : 'Ekspor PDF'}
+          </Button>
+        </div>
       </header>
 
       <div className={styles.filterBar} role="group" aria-label="Filter jalur penjualan">
@@ -174,8 +192,8 @@ export default function RecapDetailPage() {
       {!isLoading && !error && (!recap || recap.transaksi.length === 0) && (
         <EmptyState
           badge="0"
-          title="Belum ada transaksi pada tanggal ini"
-          description="Catat transaksi baru atau kembali ke daftar rekap bulanan."
+          title="Belum ada data transaksi pada tanggal ini"
+          description="Pilih tanggal lain, catat transaksi baru, atau kembali ke daftar rekap bulanan."
           action={
             <Link to="/admin/rekap">
               <Button variant="outline">Kembali ke Rekap</Button>
