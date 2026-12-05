@@ -33,6 +33,36 @@ const ABOUT_PHOTOS = [
   },
 ];
 
+const STORE_LOCATIONS = [
+  {
+    name: 'Cabang 1',
+    hours: '09.00 – 21.00 WITA',
+    address: 'Jln. Gunung Lingai (dekat Kantor Kelurahan Gn. Lingai)',
+    featured: true,
+  },
+  {
+    name: 'Cabang 2',
+    hours: '06.30 – 21.00 WITA',
+    address: 'Jln. Mas Penghulu (arah ke Masjid Tua Samarinda, Mangkupalas)',
+    featured: true,
+  },
+  {
+    name: 'Mobil Jempol',
+    hours: '07.00 – 09.00 WITA',
+    address: "Samping kiri Masjid Al Ma'ruf Vorvoo (depan Mall Lembuswana)",
+  },
+  {
+    name: 'Outlet Jempol',
+    hours: '11.00 – 20.00 WITA',
+    address: 'Jln. Wijaya Kusuma (Warkop Ngopiboss)',
+  },
+  {
+    name: 'Lapak Jempol',
+    hours: '06.30 – 08.30 WITA',
+    address: 'Jln. Wijaya Kusuma (Warkop Ngopiboss)',
+  },
+];
+
 /**
  * Halaman Beranda (/) sesuai acuan 01-beranda.
  */
@@ -188,6 +218,73 @@ export default function HomePage() {
               className={styles.aboutImage}
               loading="lazy"
             />
+          ))}
+        </div>
+      </section>
+
+      {/* Lokasi & Jam Buka */}
+      <section className={styles.section} aria-labelledby="locations-heading">
+        <div className={styles.sectionHeader}>
+          <h2 id="locations-heading" className={styles.sectionTitle}>
+            Lokasi &amp; Jam Buka
+          </h2>
+          <p className={styles.sectionSubtitle}>
+            Kunjungi cabang, outlet, lapak pagi, atau mobil roti Jempol Bakery di Samarinda.
+          </p>
+        </div>
+
+        <div className={styles.locationGrid}>
+          {STORE_LOCATIONS.map((loc) => (
+            <Card
+              key={loc.name}
+              padding="md"
+              className={[
+                styles.locationCard,
+                loc.featured ? styles.locationCardFeatured : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            >
+              <div className={styles.locationHead}>
+                <h3 className={styles.locationName}>{loc.name}</h3>
+                <span className={styles.locationHours}>
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                  {loc.hours}
+                </span>
+              </div>
+
+              <p className={styles.locationAddress}>
+                <svg
+                  className={styles.locationPin}
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                <span>{loc.address}</span>
+              </p>
+            </Card>
           ))}
         </div>
       </section>

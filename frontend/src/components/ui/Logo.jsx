@@ -1,9 +1,9 @@
-import logoJempol from '../../assets/images/logo-jempol.jpg';
+import logoJempol from '../../assets/images/logo-jempol.png';
 import styles from './Logo.module.css';
 
 /**
  * Komponen logo Jempol Bakery berbentuk lingkaran.
- * Secara bawaan menampilkan logo asli (`logo-jempol.jpg`) dan tetap dapat diganti lewat prop `src`.
+ * Secara bawaan menampilkan logo asli (`logo-jempol.png`) dan tetap dapat diganti lewat prop `src`.
  */
 export default function Logo({
   src = logoJempol,

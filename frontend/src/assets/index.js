@@ -1,4 +1,4 @@
-import logoJempol from './images/logo-jempol.jpg';
+import logoJempol from './images/logo-jempol.png';
 import rotiCokelatImg from './images/roti-cokelat.png';
 import rotiKejuImg from './images/roti-keju.png';
 import rotiAbonImg from './images/roti-abon.png';
