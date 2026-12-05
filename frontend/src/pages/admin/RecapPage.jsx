@@ -198,11 +198,23 @@ export default function RecapPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <div>
-          <h1 className={styles.title}>Rekap Transaksi</h1>
-          <p className={styles.subtitle}>
-            Satu baris untuk setiap hari yang ada transaksinya.
-          </p>
+        <div className={styles.headerTop}>
+          <div>
+            <h1 className={styles.title}>Rekap Transaksi</h1>
+            <p className={styles.subtitle}>
+              Satu baris untuk setiap hari yang ada transaksinya.
+            </p>
+          </div>
+
+          <Button
+            variant="primary"
+            size="sm"
+            loading={isExporting}
+            disabled={isLoading || isEmpty || Boolean(error) || Boolean(rangeError)}
+            onClick={handleExportPdf}
+          >
+            {isExporting ? 'Mengekspor...' : 'Ekspor PDF'}
+          </Button>
         </div>
 
         <div className={styles.controls}>
@@ -244,16 +256,6 @@ export default function RecapPage() {
               />
             </>
           )}
-
-          <Button
-            variant="primary"
-            size="sm"
-            loading={isExporting}
-            disabled={isLoading || isEmpty || Boolean(error) || Boolean(rangeError)}
-            onClick={handleExportPdf}
-          >
-            {isExporting ? 'Mengekspor...' : 'Ekspor PDF'}
-          </Button>
         </div>
       </header>
 

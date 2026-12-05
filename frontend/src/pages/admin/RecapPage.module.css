@@ -11,6 +11,13 @@
   gap: var(--space-4);
 }
 
+.headerTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
 .title {
   font-size: var(--text-h1);
   font-weight: 800;
@@ -26,6 +33,8 @@
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--space-4);
+  width: fit-content;
+  max-width: 100%;
   padding: var(--space-3) var(--space-4);
   background-color: var(--color-card);
   border: 1px solid rgba(123, 74, 42, 0.16);
@@ -77,10 +86,6 @@
   width: 90px;
 }
 
-.controls > button:last-child {
-  margin-left: auto;
-}
-
 .rangeError {
   padding: 10px 14px;
   border-radius: 9px;
@@ -109,12 +114,14 @@
 }
 
 @media (max-width: 768px) {
-  .controls {
-    align-items: stretch;
+  .headerTop {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
-  .controls > button:last-child {
-    margin-left: 0;
+  .controls {
+    width: 100%;
+    align-items: stretch;
   }
 
   .summaryGrid {
