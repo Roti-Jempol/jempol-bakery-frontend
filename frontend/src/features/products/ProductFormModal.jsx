@@ -203,7 +203,6 @@ export default function ProductFormModal({
             placeholder="8.000"
             value={formatRibuan(priceDigits)}
             error={errors.price}
-            helper="Hanya angka, titik ribuan otomatis."
             onChange={(e) => {
               setPriceDigits(onlyDigits(e.target.value));
               if (errors.price) setErrors((prev) => ({ ...prev, price: '' }));
