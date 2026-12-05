@@ -224,14 +224,42 @@ export default function ChatWidget() {
 
       <button
         type="button"
-        className={styles.fab}
+        className={[styles.fab, isOpen ? styles.fabOpen : ''].filter(Boolean).join(' ')}
         onClick={toggleChat}
         aria-label={isOpen ? 'Tutup Asisten Jempol' : 'Buka Tanya Asisten'}
         aria-expanded={isOpen}
       >
-        Tanya
-        <br />
-        Asisten
+        <span className={styles.fabIcon} aria-hidden="true">
+          {isOpen ? (
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          ) : (
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.4-.7L3 21l1.8-5.1A8.4 8.4 0 1 1 21 11.5z" />
+            </svg>
+          )}
+        </span>
+        <span className={styles.fabLabel}>{isOpen ? 'Tutup' : 'Tanya Asisten'}</span>
       </button>
     </>
   );

@@ -292,6 +292,30 @@ export async function getMonthlyRecap(bulan) {
 }
 
 /**
+ * Mengambil rekap untuk rentang bulan (format YYYY-MM, inklusif) dengan menyaring hasil rekap keseluruhan.
+ * Hari tanpa transaksi tidak ditampilkan.
+ */
+export async function getRangeRecap({ startMonth, endMonth }) {
+  const { days } = await getMonthlyRecap('semua');
+  const filteredDays = days.filter((day) => {
+    const monthKey = String(day.tanggal).slice(0, 7);
+    return monthKey >= startMonth && monthKey <= endMonth;
+  });
+
+  const summary = filteredDays.reduce(
+    (acc, day) => {
+      acc.pendapatan += day.pendapatan;
+      acc.jumlahTransaksi += day.jumlahTransaksi;
+      acc.rotiTerjual += day.rotiTerjual;
+      return acc;
+    },
+    { pendapatan: 0, jumlahTransaksi: 0, rotiTerjual: 0 }
+  );
+
+  return { summary, days: filteredDays };
+}
+
+/**
  * Mengambil detail rekap satu hari via GET /api/v1/recap/:tanggal?jalur=all.
  */
 export async function getDailyRecap(tanggal) {
@@ -414,14 +438,19 @@ export async function getDashboardSummary({ startDate, endDate }) {
 /**
  * Mengekspor rekap PDF melalui GET /api/v1/recap/export (atau membuat ringkasan PDF lokal jika endpoint export belum tersedia).
  */
-export async function exportRecapPdf({ bulan, tanggal } = {}) {
+export async function exportRecapPdf({ bulan, tanggal, dari, sampai } = {}) {
   const params = {};
   if (bulan) params.bulan = bulan === 'semua' ? 'all' : bulan;
   if (tanggal) params.tanggal = tanggal;
+  if (dari && sampai) {
+    params.dari = dari;
+    params.sampai = sampai;
+  }
 
+  const rangeLabel = dari && sampai ? `${dari}_sampai_${sampai}` : '';
   const filename = tanggal
     ? `rekap-jempol-bakery-${tanggal}.pdf`
-    : `rekap-jempol-bakery-${bulan || 'semua'}.pdf`;
+    : `rekap-jempol-bakery-${rangeLabel || bulan || 'semua'}.pdf`;
 
   try {
     const response = await api.get('/api/v1/recap/export', {
@@ -435,7 +464,9 @@ export async function exportRecapPdf({ bulan, tanggal } = {}) {
     if (shouldUseMockFallback(error) || error?.response?.status === 404) {
       const label = tanggal
         ? `Rekap Harian Jempol Bakery - ${tanggal}`
-        : `Rekap Transaksi Jempol Bakery - ${bulan || 'semua'}`;
+        : `Rekap Transaksi Jempol Bakery - ${
+            rangeLabel ? `${dari} s/d ${sampai}` : bulan || 'semua'
+          }`;
       const blob = createSummaryPdfBlob(label);
       triggerFileDownload(blob, filename);
       return { ok: true, isFallback: true };
