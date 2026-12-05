@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom';
 import {
-  berandaRoti1Img,
   berandaRoti2Img,
   berandaRoti3Img,
-  rotiCokelatImg,
+  ilustrasiKeranjangRotiImg,
+  ilustrasiRotiMelayangImg,
   rotiKejuImg,
-  rotiKelapaImg,
   rotiSosisImg,
   rotiSusuImg,
   rotiTawarImg,
@@ -17,41 +16,51 @@ import { useProducts } from '../../features/products/useProducts';
 import styles from './HomePage.module.css';
 
 const CATEGORY_TILES = [
-  { label: 'Semua Roti', category: 'Semua', image: berandaRoti3Img },
+  { label: 'Semua Roti', category: 'Semua', image: rotiKejuImg },
   { label: 'Roti Manis', category: 'Roti Manis', image: rotiSusuImg },
   { label: 'Roti Gurih', category: 'Roti Gurih', image: rotiSosisImg },
   { label: 'Roti Tawar', category: 'Roti Tawar', image: rotiTawarImg },
 ];
 
-const HERO_HIGHLIGHTS = [
-  'Dipanggang Setiap Pagi',
-  'Lembut Tanpa Pengawet',
-  '10+ Varian Rumahan',
-];
-
-const GALLERY_PHOTOS = [
-  {
-    src: berandaRoti3Img,
-    alt: 'Aneka roti Jempol Bakery yang baru dikemas dari dapur',
-  },
-  {
-    src: rotiKelapaImg,
-    alt: 'Roti Kelapa hangat panggang harian Jempol Bakery',
-  },
-  {
-    src: rotiSusuImg,
-    alt: 'Roti Susu lembut buatan rumahan Jempol Bakery',
-  },
+const ABOUT_PHOTOS = [
   {
     src: berandaRoti2Img,
     alt: 'Mobil roti keliling Jempol Bakery di Samarinda',
   },
+  {
+    src: berandaRoti3Img,
+    alt: 'Roti Jempol Bakery yang sudah dikemas dalam nampan',
+  },
 ];
 
-const PROMISE_ITEMS = [
-  { title: 'Segar', desc: 'Dipanggang setiap hari' },
-  { title: 'Rumahan', desc: 'Dibuat dengan hati' },
-  { title: 'Lokal', desc: 'Dari Samarinda' },
+const STORE_LOCATIONS = [
+  {
+    name: 'Cabang 1',
+    hours: '09.00 – 21.00 WITA',
+    address: 'Jln. Gunung Lingai (dekat Kantor Kelurahan Gn. Lingai)',
+    featured: true,
+  },
+  {
+    name: 'Cabang 2',
+    hours: '06.30 – 21.00 WITA',
+    address: 'Jln. Mas Penghulu (arah ke Masjid Tua Samarinda, Mangkupalas)',
+    featured: true,
+  },
+  {
+    name: 'Mobil Jempol',
+    hours: '07.00 – 09.00 WITA',
+    address: "Samping kiri Masjid Al Ma'ruf Vorvoo (depan Mall Lembuswana)",
+  },
+  {
+    name: 'Outlet Jempol',
+    hours: '11.00 – 20.00 WITA',
+    address: 'Jln. Wijaya Kusuma (Warkop Ngopiboss)',
+  },
+  {
+    name: 'Lapak Jempol',
+    hours: '06.30 – 08.30 WITA',
+    address: 'Jln. Wijaya Kusuma (Warkop Ngopiboss)',
+  },
 ];
 
 /**
@@ -68,13 +77,10 @@ export default function HomePage() {
 
   return (
     <div className={styles.page}>
-      {/* Hero Kuning */}
+      {/* Hero */}
       <section className={styles.hero} aria-labelledby="hero-heading">
         <div className={styles.heroContent}>
-          <span className={styles.heroBadge}>
-            <span className={styles.heroBadgeDot} aria-hidden="true" />
-            DARI DAPUR RUMAHAN · SAMARINDA
-          </span>
+          <p className={styles.heroKicker}>Jempol Bakery, Samarinda</p>
           <h1 id="hero-heading" className={styles.heroTitle}>
             Roti hangat, cerita manis setiap hari.
           </h1>
@@ -91,60 +97,29 @@ export default function HomePage() {
               Tanya Chatbot
             </Button>
           </div>
-          <ul className={styles.heroHighlights} aria-label="Keunggulan roti Jempol Bakery">
-            {HERO_HIGHLIGHTS.map((item) => (
-              <li key={item} className={styles.heroHighlightItem}>
-                <span className={styles.heroHighlightDot} aria-hidden="true" />
-                {item}
-              </li>
-            ))}
-          </ul>
         </div>
 
-        <div className={styles.heroVisual}>
-          <div className={styles.heroMainFrame}>
-            <img
-              src={berandaRoti1Img}
-              alt="Aneka roti hangat dan kotak kemasan Jempol Bakery"
-              className={styles.heroCoverImg}
-            />
-            <div className={styles.heroFrameScrim} aria-hidden="true" />
-            <div className={styles.heroFrameCaption}>
-              <span className={styles.heroCaptionEyebrow}>Hangat dari Oven</span>
-              <span className={styles.heroCaptionTitle}>Kemasan Khas Jempol Bakery</span>
-            </div>
-          </div>
-
-          <div className={styles.heroSideStack}>
-            <div className={styles.heroSubFrame}>
-              <img
-                src={rotiCokelatImg}
-                alt="Roti Cokelat tabur meses khas Jempol Bakery"
-                className={styles.heroCoverImg}
-              />
-              <span className={styles.heroMiniTag}>Roti Cokelat</span>
-            </div>
-            <div className={styles.heroSubFrame}>
-              <img
-                src={rotiKejuImg}
-                alt="Roti Keju parut gurih manis Jempol Bakery"
-                className={styles.heroCoverImg}
-              />
-              <span className={styles.heroMiniTag}>Roti Keju</span>
-            </div>
-          </div>
+        <div className={styles.heroVisual} aria-hidden="true">
+          <img
+            src={ilustrasiRotiMelayangImg}
+            alt=""
+            className={styles.heroFloatImg}
+          />
+          <img
+            src={ilustrasiKeranjangRotiImg}
+            alt=""
+            className={styles.heroBasketImg}
+          />
         </div>
       </section>
 
-      {/* Ubin Kategori */}
+      {/* Kategori */}
       <section className={styles.section} aria-labelledby="menu-heading">
         <div className={styles.sectionHeader}>
-          <div>
-            <h2 id="menu-heading" className={styles.sectionTitle}>
-              Menu Kami
-            </h2>
-            <p className={styles.sectionSubtitle}>Mau roti apa hari ini?</p>
-          </div>
+          <h2 id="menu-heading" className={styles.sectionTitle}>
+            Menu Kami
+          </h2>
+          <p className={styles.sectionSubtitle}>Mau roti apa hari ini?</p>
         </div>
 
         <div className={styles.categoryGrid}>
@@ -155,12 +130,8 @@ export default function HomePage() {
                 : `/katalog?kategori=${encodeURIComponent(tile.category)}`;
             return (
               <Link key={tile.label} to={target} className={styles.categoryLink}>
-                <Card padding="md" className={styles.categoryCard}>
-                  <span className={styles.categoryDot} aria-hidden="true">
-                    <img src={tile.image} alt="" className={styles.coverImg} />
-                  </span>
-                  <span className={styles.categoryLabel}>{tile.label}</span>
-                </Card>
+                <img src={tile.image} alt="" className={styles.categoryImage} />
+                <span className={styles.categoryLabel}>{tile.label}</span>
               </Link>
             );
           })}
@@ -216,55 +187,105 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Janji Jempol Bakery & Banner Penutup */}
-      <section className={styles.section} aria-labelledby="promise-heading">
-        <div className={styles.sectionHeader}>
-          <div>
-            <h2 id="promise-heading" className={styles.sectionTitle}>
-              Janji Jempol Bakery
-            </h2>
-            <p className={styles.sectionSubtitle}>
-              Sederhana bahannya, istimewa rasanya.
-            </p>
+      {/* Tentang */}
+      <section className={styles.about} aria-labelledby="about-heading">
+        <div className={styles.aboutText}>
+          <h2 id="about-heading" className={styles.sectionTitle}>
+            Tentang Jempol Bakery
+          </h2>
+          <p className={styles.aboutParagraph}>
+            Jempol Bakery adalah usaha roti rumahan dari Samarinda. Roti kami
+            dibuat sendiri dan bisa dibeli langsung di toko, lewat mobil roti
+            keliling, atau dipesan secara online.
+          </p>
+          <p className={styles.aboutParagraph}>
+            Bingung memilih roti? Tanyakan saja ke asisten kami, nanti dibantu
+            sesuai selera dan budget.
+          </p>
+          <div className={styles.aboutActions}>
+            <Button variant="primary" onClick={openChat}>
+              Tanya Asisten
+            </Button>
           </div>
         </div>
 
-        <div className={styles.promiseGrid}>
-          <div className={styles.promiseLeft}>
-            <Card variant="highlight" padding="md">
-              <div className={styles.promiseColumns}>
-                {PROMISE_ITEMS.map((item) => (
-                  <div key={item.title} className={styles.promiseItem}>
-                    <h3 className={styles.promiseTitle}>{item.title}</h3>
-                    <p className={styles.promiseDesc}>{item.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </Card>
+        <div className={styles.aboutPhotos}>
+          {ABOUT_PHOTOS.map((photo) => (
+            <img
+              key={photo.alt}
+              src={photo.src}
+              alt={photo.alt}
+              className={styles.aboutImage}
+              loading="lazy"
+            />
+          ))}
+        </div>
+      </section>
 
-            <Card variant="dark" padding="lg" className={styles.closingBanner}>
-              <h3 className={styles.closingTitle}>Bingung pilih roti?</h3>
-              <p className={styles.closingDesc}>
-                Tanya asisten kami, dapat rekomendasi sesuai selera dan budget.
+      {/* Lokasi & Jam Buka */}
+      <section className={styles.section} aria-labelledby="locations-heading">
+        <div className={styles.sectionHeader}>
+          <h2 id="locations-heading" className={styles.sectionTitle}>
+            Lokasi &amp; Jam Buka
+          </h2>
+          <p className={styles.sectionSubtitle}>
+            Kunjungi cabang, outlet, lapak pagi, atau mobil roti Jempol Bakery di Samarinda.
+          </p>
+        </div>
+
+        <div className={styles.locationGrid}>
+          {STORE_LOCATIONS.map((loc) => (
+            <Card
+              key={loc.name}
+              padding="md"
+              className={[
+                styles.locationCard,
+                loc.featured ? styles.locationCardFeatured : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+            >
+              <div className={styles.locationHead}>
+                <h3 className={styles.locationName}>{loc.name}</h3>
+                <span className={styles.locationHours}>
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                  {loc.hours}
+                </span>
+              </div>
+
+              <p className={styles.locationAddress}>
+                <svg
+                  className={styles.locationPin}
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                <span>{loc.address}</span>
               </p>
-              <Button variant="primary" onClick={openChat}>
-                Mulai Tanya
-              </Button>
             </Card>
-          </div>
-
-          <div className={styles.galleryGrid} aria-label="Galeri dapur dan roti">
-            {GALLERY_PHOTOS.map((photo) => (
-              <div key={photo.alt} className={styles.galleryBox}>
-                <img
-                  src={photo.src}
-                  alt={photo.alt}
-                  className={styles.coverImg}
-                  loading="lazy"
-                />
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
       </section>
     </div>

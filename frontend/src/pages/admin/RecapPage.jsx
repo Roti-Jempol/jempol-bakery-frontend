@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   Button,
   Card,
+  Chip,
   EmptyState,
   Select,
   SummaryCard,
@@ -12,35 +13,89 @@ import {
 import {
   exportRecapPdf,
   getMonthlyRecap,
+  getRangeRecap,
 } from '../../services/transactionService';
 import {
   formatBulan,
   formatRupiah,
   formatTanggal,
-  getTodayISO,
   getYearMonthISO,
 } from '../../utils/format';
 import styles from './RecapPage.module.css';
 
+const MONTH_NAMES = [
+  'Januari',
+  'Februari',
+  'Maret',
+  'April',
+  'Mei',
+  'Juni',
+  'Juli',
+  'Agustus',
+  'September',
+  'Oktober',
+  'November',
+  'Desember',
+];
+
+const MONTH_OPTIONS = MONTH_NAMES.map((name, index) => ({
+  value: String(index + 1).padStart(2, '0'),
+  label: name,
+}));
+
 /**
- * Halaman Rekap Transaksi Bulanan (/admin/rekap) sesuai acuan 05 & 13.
+ * Pemilih bulan + tahun ringkas. Nilai berformat YYYY-MM.
+ */
+function MonthYearPicker({ label, value, onChange, yearOptions }) {
+  const [year, month] = value.split('-');
+  return (
+    <div className={styles.pickerGroup}>
+      {label && <span className={styles.pickerLabel}>{label}</span>}
+      <div className={styles.pickerFields}>
+        <div className={styles.monthField}>
+          <Select
+            aria-label={`${label || 'Pilih'} bulan`}
+            compact
+            value={month}
+            options={MONTH_OPTIONS}
+            onChange={(e) => onChange(`${year}-${e.target.value}`)}
+          />
+        </div>
+        <div className={styles.yearField}>
+          <Select
+            aria-label={`${label || 'Pilih'} tahun`}
+            compact
+            value={year}
+            options={yearOptions}
+            onChange={(e) => onChange(`${e.target.value}-${month}`)}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Halaman Rekap Transaksi (/admin/rekap): filter satu bulan atau rentang bulan + tahun.
  */
 export default function RecapPage() {
-  const monthOptions = useMemo(() => {
-    const current = getYearMonthISO(0);
-    const prev1 = getYearMonthISO(-1);
-    const prev2 = getYearMonthISO(-2);
-    const next1 = getYearMonthISO(1);
-    return [
-      { value: current, label: formatBulan(current) },
-      { value: prev1, label: formatBulan(prev1) },
-      { value: prev2, label: formatBulan(prev2) },
-      { value: next1, label: `${formatBulan(next1)} (Kosong)` },
-      { value: 'semua', label: 'Semua' },
-    ];
+  const yearOptions = useMemo(() => {
+    const currentYear = new Date().getFullYear();
+    const years = [];
+    for (let y = currentYear - 3; y <= currentYear + 1; y += 1) {
+      years.push({ value: String(y), label: String(y) });
+    }
+    return years;
   }, []);
 
+  const [filterMode, setFilterMode] = useState('bulan');
   const [selectedMonth, setSelectedMonth] = useState(() => getYearMonthISO(0));
+  const [startMonth, setStartMonth] = useState(() => getYearMonthISO(-2));
+  const [endMonth, setEndMonth] = useState(() => getYearMonthISO(0));
+  const rangeError =
+    filterMode === 'rentang' && startMonth > endMonth
+      ? 'Bulan awal tidak boleh melewati bulan akhir.'
+      : '';
   const [recap, setRecap] = useState({
     summary: { pendapatan: 0, jumlahTransaksi: 0, rotiTerjual: 0 },
     days: [],
@@ -54,11 +109,14 @@ export default function RecapPage() {
     message: '',
   });
 
-  const loadRecap = useCallback(async (bulan) => {
+  const loadRecap = useCallback(async (mode, month, start, end) => {
     setIsLoading(true);
     setError('');
     try {
-      const data = await getMonthlyRecap(bulan);
+      const data =
+        mode === 'rentang'
+          ? await getRangeRecap({ startMonth: start, endMonth: end })
+          : await getMonthlyRecap(month);
       setRecap(data);
     } catch (err) {
       setError(
@@ -70,14 +128,27 @@ export default function RecapPage() {
   }, []);
 
   useEffect(() => {
-    loadRecap(selectedMonth);
-  }, [selectedMonth, loadRecap]);
+    if (rangeError) {
+      setRecap({
+        summary: { pendapatan: 0, jumlahTransaksi: 0, rotiTerjual: 0 },
+        days: [],
+      });
+      setError('');
+      setIsLoading(false);
+      return;
+    }
+    loadRecap(filterMode, selectedMonth, startMonth, endMonth);
+  }, [filterMode, selectedMonth, startMonth, endMonth, rangeError, loadRecap]);
 
   const handleExportPdf = async () => {
     if (recap.days.length === 0) return;
     setIsExporting(true);
     try {
-      await exportRecapPdf({ bulan: selectedMonth });
+      await exportRecapPdf(
+        filterMode === 'rentang'
+          ? { dari: startMonth, sampai: endMonth }
+          : { bulan: selectedMonth }
+      );
       setToast({
         visible: true,
         type: 'success',
@@ -122,44 +193,77 @@ export default function RecapPage() {
     },
   ];
 
-  const isEmpty = !isLoading && !error && recap.days.length === 0;
+  const isEmpty = !isLoading && !error && !rangeError && recap.days.length === 0;
 
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <div>
-          <h1 className={styles.title}>Rekap Transaksi</h1>
-          <p className={styles.subtitle}>
-            Satu baris untuk setiap hari yang ada transaksinya.
-          </p>
-        </div>
-
-        <div className={styles.controls}>
-          <div className={styles.monthSelect}>
-            <Select
-              aria-label="Filter bulan rekap"
-              compact
-              value={selectedMonth}
-              options={monthOptions}
-              onChange={(e) => setSelectedMonth(e.target.value)}
-            />
+        <div className={styles.headerTop}>
+          <div>
+            <h1 className={styles.title}>Rekap Transaksi</h1>
+            <p className={styles.subtitle}>
+              Satu baris untuk setiap hari yang ada transaksinya.
+            </p>
           </div>
-          <Link to={`/admin/rekap/${getTodayISO()}`}>
-            <Button variant="outline" size="sm">
-              Detail Harian
-            </Button>
-          </Link>
+
           <Button
             variant="primary"
             size="sm"
             loading={isExporting}
-            disabled={isLoading || isEmpty || Boolean(error)}
+            disabled={isLoading || isEmpty || Boolean(error) || Boolean(rangeError)}
             onClick={handleExportPdf}
           >
             {isExporting ? 'Mengekspor...' : 'Ekspor PDF'}
           </Button>
         </div>
+
+        <div className={styles.controls}>
+          <div className={styles.modeSwitch} role="group" aria-label="Mode filter rekap">
+            <Chip
+              active={filterMode === 'bulan'}
+              onClick={() => setFilterMode('bulan')}
+            >
+              Satu bulan
+            </Chip>
+            <Chip
+              active={filterMode === 'rentang'}
+              onClick={() => setFilterMode('rentang')}
+            >
+              Rentang bulan
+            </Chip>
+          </div>
+
+          {filterMode === 'bulan' ? (
+            <MonthYearPicker
+              label="Bulan"
+              value={selectedMonth}
+              onChange={setSelectedMonth}
+              yearOptions={yearOptions}
+            />
+          ) : (
+            <>
+              <MonthYearPicker
+                label="Dari"
+                value={startMonth}
+                onChange={setStartMonth}
+                yearOptions={yearOptions}
+              />
+              <MonthYearPicker
+                label="Sampai"
+                value={endMonth}
+                onChange={setEndMonth}
+                yearOptions={yearOptions}
+              />
+            </>
+          )}
+        </div>
       </header>
+
+      {rangeError && (
+        <p className={styles.rangeError} role="alert">
+          {rangeError}
+        </p>
+      )}
 
       {isLoading && (
         <Card padding="lg">
@@ -193,9 +297,9 @@ export default function RecapPage() {
           <div className={styles.summaryGrid}>
             <SummaryCard
               label={
-                selectedMonth === 'semua'
-                  ? 'Total pendapatan'
-                  : 'Pendapatan bulan ini'
+                filterMode === 'rentang'
+                  ? `Total pendapatan ${formatBulan(startMonth)} – ${formatBulan(endMonth)}`
+                  : `Pendapatan ${formatBulan(selectedMonth)}`
               }
               value={formatRupiah(recap.summary.pendapatan)}
             />
@@ -214,7 +318,7 @@ export default function RecapPage() {
           </Card>
 
           <p className={styles.footnote}>
-            Ekspor PDF mengikuti filter: pilih satu bulan untuk rekap bulan itu, atau Semua untuk keseluruhan. Hari tanpa transaksi tidak ditampilkan.
+            Ekspor PDF mengikuti filter yang dipilih: satu bulan, atau rentang bulan. Hari tanpa transaksi tidak ditampilkan.
           </p>
         </>
       )}

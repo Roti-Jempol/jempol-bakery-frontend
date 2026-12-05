@@ -1,15 +1,16 @@
-// DUMMY: Daftar pertanyaan umum sementara. Bagian bertanda [isi dari klien] perlu dilengkapi pemilik toko.
+// DUMMY: Daftar pertanyaan umum sementara untuk pelanggan Jempol Bakery.
 export const DUMMY_FAQ_ITEMS = [
   {
     id: 'faq-jam-buka',
     question: 'Jam buka Jempol Bakery?',
-    answer: '[isi dari klien] — Jam operasional toko akan diisi sesuai jadwal resmi Jempol Bakery.',
+    answer:
+      'Jam buka berbeda di tiap lokasi (WITA): Cabang 1 (09.00–21.00), Cabang 2 (06.30–21.00), Mobil Jempol (07.00–09.00), Outlet Jempol (11.00–20.00), dan Lapak Jempol (06.30–08.30).',
   },
   {
     id: 'faq-lokasi',
     question: 'Di mana lokasi toko?',
     answer:
-      'Samarinda, Kalimantan Timur. [isi dari klien: alamat lengkap toko akan ditambahkan di sini].',
+      'Kami hadir di 5 titik di Samarinda: Cabang 1 di Jln. Gunung Lingai (dekat Kantor Kelurahan Gn. Lingai), Cabang 2 di Jln. Mas Penghulu (arah Masjid Tua Mangkupalas), Mobil Jempol di samping kiri Masjid Al Ma\'ruf Vorvoo (depan Mall Lembuswana), serta Outlet & Lapak Jempol di Jln. Wijaya Kusuma (Warkop Ngopiboss).',
   },
   {
     id: 'faq-roti',

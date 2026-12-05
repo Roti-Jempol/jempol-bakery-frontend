@@ -99,13 +99,16 @@ export default function PublicLayout({ children = null }) {
 
             <div className={styles.footerCol}>
               <h3 className={styles.footerHeading}>Jam operasional</h3>
-              <p className={styles.footerText}>[isi dari klien]</p>
+              <p className={styles.footerText}>06.30 – 21.00 WITA</p>
+              <p className={styles.footerText}>Mengikuti jadwal tiap cabang &amp; lapak</p>
             </div>
 
             <div className={styles.footerCol}>
               <h3 className={styles.footerHeading}>Lokasi</h3>
               <p className={styles.footerText}>Samarinda, Kalimantan Timur</p>
-              <p className={styles.footerText}>[alamat lengkap]</p>
+              <p className={styles.footerText}>
+                Gn. Lingai, Mangkupalas, Vorvoo, Wijaya Kusuma
+              </p>
             </div>
 
             <div className={styles.footerCol}>

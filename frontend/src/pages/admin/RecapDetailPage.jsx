@@ -121,7 +121,7 @@ export default function RecapDetailPage() {
         <div className={styles.titleRow}>
           <Link to="/admin/rekap">
             <Button variant="outline" size="sm">
-              ← Kembali
+              Kembali
             </Button>
           </Link>
           <h1 className={styles.title}>Rekap {formatTanggal(tanggal)}</h1>
