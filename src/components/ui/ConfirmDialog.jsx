@@ -1,9 +1,8 @@
 import Modal from './Modal';
 import Button from './Button';
-import styles from './ConfirmDialog.module.css';
 
 /**
- * Dialog konfirmasi untuk tindakan penting atau berbahaya (misalnya hapus atau keluar).
+ * Dialog konfirmasi berbasis shadcn/ui Dialog untuk tindakan penting atau berbahaya.
  */
 export default function ConfirmDialog({
   isOpen,
@@ -37,7 +36,7 @@ export default function ConfirmDialog({
         </>
       }
     >
-      <p className={styles.message}>{message}</p>
+      <p className="text-[17px] leading-[1.55] text-brown-medium">{message}</p>
     </Modal>
   );
 }

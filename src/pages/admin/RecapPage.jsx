@@ -7,7 +7,9 @@ import {
   EmptyState,
   Select,
   SummaryCard,
+  SummaryCardsSkeleton,
   Table,
+  TableSkeleton,
   Toast,
 } from '../../components/ui';
 import {
@@ -21,7 +23,6 @@ import {
   formatTanggal,
   getYearMonthISO,
 } from '../../utils/format';
-import styles from './RecapPage.module.css';
 
 const MONTH_NAMES = [
   'Januari',
@@ -49,10 +50,14 @@ const MONTH_OPTIONS = MONTH_NAMES.map((name, index) => ({
 function MonthYearPicker({ label, value, onChange, yearOptions }) {
   const [year, month] = value.split('-');
   return (
-    <div className={styles.pickerGroup}>
-      {label && <span className={styles.pickerLabel}>{label}</span>}
-      <div className={styles.pickerFields}>
-        <div className={styles.monthField}>
+    <div className="flex flex-col gap-1">
+      {label && (
+        <span className="text-[12px] font-bold text-brown-medium">
+          {label}
+        </span>
+      )}
+      <div className="flex gap-2">
+        <div className="w-[132px]">
           <Select
             aria-label={`${label || 'Pilih'} bulan`}
             compact
@@ -61,7 +66,7 @@ function MonthYearPicker({ label, value, onChange, yearOptions }) {
             onChange={(e) => onChange(`${year}-${e.target.value}`)}
           />
         </div>
-        <div className={styles.yearField}>
+        <div className="w-[90px]">
           <Select
             aria-label={`${label || 'Pilih'} tahun`}
             compact
@@ -196,12 +201,14 @@ export default function RecapPage() {
   const isEmpty = !isLoading && !error && !rangeError && recap.days.length === 0;
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.headerTop}>
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-col items-stretch gap-4">
+        <div className="flex flex-col items-start justify-between gap-4 md:flex-row">
           <div>
-            <h1 className={styles.title}>Rekap Transaksi</h1>
-            <p className={styles.subtitle}>
+            <h1 className="text-[26px] font-extrabold sm:text-[30px] md:text-[38px]">
+              Rekap Transaksi
+            </h1>
+            <p className="mt-1 text-brown-medium">
               Satu baris untuk setiap hari yang ada transaksinya.
             </p>
           </div>
@@ -217,16 +224,22 @@ export default function RecapPage() {
           </Button>
         </div>
 
-        <div className={styles.controls}>
-          <div className={styles.modeSwitch} role="group" aria-label="Mode filter rekap">
+        <div className="flex w-full max-w-full flex-wrap items-stretch gap-4 rounded-[12px] border border-[rgba(123,74,42,0.16)] bg-cream-card px-4 py-3 shadow-card-sm md:w-fit md:items-end">
+          <div
+            className="inline-flex items-center gap-1 rounded-[10px] border border-[rgba(123,74,42,0.14)] bg-cream p-[3px]"
+            role="group"
+            aria-label="Mode filter rekap"
+          >
             <Chip
               active={filterMode === 'bulan'}
+              className="h-[30px] min-h-[30px] rounded-[7px] border-transparent px-3 text-[13px]"
               onClick={() => setFilterMode('bulan')}
             >
               Satu bulan
             </Chip>
             <Chip
               active={filterMode === 'rentang'}
+              className="h-[30px] min-h-[30px] rounded-[7px] border-transparent px-3 text-[13px]"
               onClick={() => setFilterMode('rentang')}
             >
               Rentang bulan
@@ -260,15 +273,20 @@ export default function RecapPage() {
       </header>
 
       {rangeError && (
-        <p className={styles.rangeError} role="alert">
+        <p
+          className="rounded-[9px] border border-[rgba(180,60,50,0.32)] bg-status-error-bg px-[14px] py-[10px] text-[13.5px] font-bold text-status-error"
+          role="alert"
+        >
           {rangeError}
         </p>
       )}
 
       {isLoading && (
-        <Card padding="lg">
-          <p className={styles.stateText}>Memuat rekap transaksi...</p>
-        </Card>
+        <div className="flex flex-col gap-6" role="status" aria-busy="true">
+          <span className="sr-only">Memuat rekap transaksi...</span>
+          <SummaryCardsSkeleton count={3} label="" />
+          <TableSkeleton rows={5} columns={5} label="" />
+        </div>
       )}
 
       {!isLoading && error && (
@@ -277,7 +295,12 @@ export default function RecapPage() {
           title="Gagal memuat rekap"
           description={error}
           action={
-            <Button variant="primary" onClick={() => loadRecap(selectedMonth)}>
+            <Button
+              variant="primary"
+              onClick={() =>
+                loadRecap(filterMode, selectedMonth, startMonth, endMonth)
+              }
+            >
               Coba Lagi
             </Button>
           }
@@ -294,7 +317,7 @@ export default function RecapPage() {
 
       {!isLoading && !error && recap.days.length > 0 && (
         <>
-          <div className={styles.summaryGrid}>
+          <div className="grid grid-cols-1 gap-5 min-[481px]:grid-cols-2 md:grid-cols-3">
             <SummaryCard
               label={
                 filterMode === 'rentang'
@@ -317,7 +340,7 @@ export default function RecapPage() {
             <Table columns={columns} data={recap.days} rowKey="tanggal" />
           </Card>
 
-          <p className={styles.footnote}>
+          <p className="text-[15px] text-brown-medium">
             Ekspor PDF mengikuti filter yang dipilih: satu bulan, atau rentang bulan. Hari tanpa transaksi tidak ditampilkan.
           </p>
         </>

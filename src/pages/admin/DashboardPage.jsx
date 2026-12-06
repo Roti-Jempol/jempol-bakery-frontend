@@ -5,15 +5,14 @@ import {
   EmptyState,
   Input,
   SummaryCard,
+  SummaryCardsSkeleton,
 } from '../../components/ui';
 import LookerEmbed from '../../features/dashboard/LookerEmbed';
 import { getDashboardSummary } from '../../services/transactionService';
 import { formatRupiah, getTodayISO, getYearMonthISO } from '../../utils/format';
-import styles from './DashboardPage.module.css';
 
 /**
- * Halaman Dashboard Admin (/admin) sesuai acuan 07-dashboard.
- * Grafik menggunakan Looker Studio iframe melalui LookerEmbed (tanpa membuat grafik sendiri).
+ * Halaman Dashboard Admin (/admin).
  */
 export default function DashboardPage() {
   const [startDate, setStartDate] = useState(() => `${getYearMonthISO(0)}-01`);
@@ -52,16 +51,18 @@ export default function DashboardPage() {
   }, [startDate, endDate, loadSummary]);
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-col items-stretch justify-between gap-6 min-[961px]:flex-row min-[961px]:items-start">
         <div>
-          <h1 className={styles.title}>Dashboard</h1>
-          <p className={styles.subtitle}>
+          <h1 className="text-[26px] font-extrabold sm:text-[30px] md:text-[38px]">
+            Dashboard
+          </h1>
+          <p className="mt-1 text-brown-medium">
             Pendapatan dan penjualan Jempol Bakery.
           </p>
         </div>
 
-        <div className={styles.dateFilter}>
+        <div className="grid shrink-0 grid-cols-1 gap-3 min-[481px]:grid-cols-[repeat(2,168px)] [&_label]:text-[13px]">
           <Input
             label="Dari tanggal"
             type="date"
@@ -81,9 +82,7 @@ export default function DashboardPage() {
       </header>
 
       {isLoading && (
-        <Card padding="lg">
-          <p className={styles.stateText}>Memuat ringkasan penjualan...</p>
-        </Card>
+        <SummaryCardsSkeleton count={3} label="Memuat ringkasan penjualan..." />
       )}
 
       {!isLoading && error && (
@@ -104,7 +103,7 @@ export default function DashboardPage() {
 
       {!isLoading && !error && (
         <>
-          <div className={styles.summaryGrid}>
+          <div className="grid grid-cols-1 gap-5 min-[481px]:grid-cols-2 md:grid-cols-3">
             <SummaryCard
               label="Pendapatan periode ini"
               value={formatRupiah(summary.pendapatan)}
@@ -121,7 +120,7 @@ export default function DashboardPage() {
 
           {summary.jumlahTransaksi === 0 && (
             <Card padding="md">
-              <p className={styles.emptyNotice}>
+              <p className="text-center font-bold text-brown-medium">
                 Belum ada transaksi tercatat pada rentang tanggal yang dipilih.
               </p>
             </Card>
@@ -129,8 +128,11 @@ export default function DashboardPage() {
         </>
       )}
 
-      <section className={styles.embedSection} aria-labelledby="looker-heading">
-        <h2 id="looker-heading" className={styles.embedHeading}>
+      <section className="flex flex-col gap-4" aria-labelledby="looker-heading">
+        <h2
+          id="looker-heading"
+          className="text-[18px] font-extrabold sm:text-[19px] md:text-[21px]"
+        >
           Embed Looker Studio · Grafik pendapatan
         </h2>
         <LookerEmbed />

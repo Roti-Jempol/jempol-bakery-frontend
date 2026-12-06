@@ -7,6 +7,7 @@ import {
   EmptyState,
   Input,
   Table,
+  TableSkeleton,
   Toast,
 } from '../../components/ui';
 import ProductFormModal from '../../features/products/ProductFormModal';
@@ -18,10 +19,9 @@ import {
   updateProduct,
 } from '../../features/products/productService';
 import { formatRupiah, stripDigits } from '../../utils/format';
-import styles from './ManageProductsPage.module.css';
 
 /**
- * Halaman Kelola Produk (/admin/produk) sesuai acuan 06-kelola-produk-modal.
+ * Halaman Kelola Produk (/admin/produk).
  */
 export default function ManageProductsPage() {
   const { products, isLoading, error, refetch } = useProducts();
@@ -110,9 +110,13 @@ export default function ManageProductsPage() {
       key: 'imageUrl',
       label: 'FOTO',
       render: (row) => (
-        <div className={styles.thumb}>
+        <div className="flex h-[52px] w-[52px] items-center justify-center overflow-hidden rounded-[9px] bg-gradient-to-br from-honey-light to-honey text-[13px] font-extrabold text-brown-dark">
           {row.imageUrl ? (
-            <img src={row.imageUrl} alt={row.name} className={styles.thumbImg} />
+            <img
+              src={row.imageUrl}
+              alt={row.name}
+              className="h-full w-full object-cover"
+            />
           ) : (
             <span>Foto</span>
           )}
@@ -122,7 +126,7 @@ export default function ManageProductsPage() {
     {
       key: 'name',
       label: 'NAMA',
-      render: (row) => <strong className={styles.productName}>{row.name}</strong>,
+      render: (row) => <strong className="font-bold">{row.name}</strong>,
     },
     { key: 'category', label: 'KATEGORI' },
     {
@@ -135,7 +139,7 @@ export default function ManageProductsPage() {
       label: 'AKSI',
       align: 'right',
       render: (row) => (
-        <div className={styles.actionRow}>
+        <div className="inline-flex items-center justify-end gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -156,11 +160,13 @@ export default function ManageProductsPage() {
   ];
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-col items-start justify-between gap-4 md:flex-row">
         <div>
-          <h1 className={styles.title}>Kelola Produk</h1>
-          <p className={styles.subtitle}>
+          <h1 className="text-[26px] font-extrabold sm:text-[30px] md:text-[38px]">
+            Kelola Produk
+          </h1>
+          <p className="mt-1 text-brown-medium">
             Perubahan langsung tampil di katalog.
           </p>
         </div>
@@ -169,8 +175,8 @@ export default function ManageProductsPage() {
         </Button>
       </header>
 
-      <div className={styles.filterBar}>
-        <div className={styles.searchWrap}>
+      <div className="flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-center">
+        <div className="flex-1">
           <Input
             id="admin-produk-search"
             compact
@@ -180,7 +186,11 @@ export default function ManageProductsPage() {
             onChange={(e) => setSearchQuery(stripDigits(e.target.value))}
           />
         </div>
-        <div className={styles.chipsWrap} role="group" aria-label="Filter kategori">
+        <div
+          className="flex flex-wrap gap-2"
+          role="group"
+          aria-label="Filter kategori"
+        >
           {PRODUCT_CATEGORIES.map((category) => (
             <Chip
               key={category}
@@ -194,9 +204,12 @@ export default function ManageProductsPage() {
       </div>
 
       {isLoading && (
-        <Card padding="lg">
-          <p className={styles.stateText}>Memuat daftar produk...</p>
-        </Card>
+        <TableSkeleton
+          rows={6}
+          columns={5}
+          hasThumb
+          label="Memuat daftar produk..."
+        />
       )}
 
       {!isLoading && error && (

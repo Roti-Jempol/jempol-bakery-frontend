@@ -1,75 +1,62 @@
-import { useState, useId, useRef } from 'react';
-import styles from './Accordion.module.css';
+import * as AccordionPrimitive from '@radix-ui/react-accordion';
+import { cn } from '@/lib/utils';
 
 /**
- * Daftar panel lipat (Accordion) untuk FAQ: hanya satu item terbuka pada satu waktu
- * dan mendukung navigasi keyboard (Enter, Space, Panah Atas/Bawah, Home, End).
+ * Daftar panel lipat (Accordion) berbasis shadcn/ui Radix Accordion:
+ * hanya satu item terbuka pada satu waktu dengan tampilan persis acuan (+ / −).
  * @param {{ id?: string|number, question: string, answer: string }[]} items
  */
-export default function Accordion({ items = [], defaultOpenIndex = 0 }) {
-  const [openIndex, setOpenIndex] = useState(defaultOpenIndex);
-  const baseId = useId();
-  const buttonRefs = useRef([]);
-
-  const toggleItem = (index) => {
-    setOpenIndex((prev) => (prev === index ? -1 : index));
-  };
-
-  const handleKeyDown = (event, index) => {
-    const lastIndex = items.length - 1;
-    if (lastIndex < 0) return;
-
-    let nextIndex = null;
-    if (event.key === 'ArrowDown') nextIndex = index === lastIndex ? 0 : index + 1;
-    else if (event.key === 'ArrowUp') nextIndex = index === 0 ? lastIndex : index - 1;
-    else if (event.key === 'Home') nextIndex = 0;
-    else if (event.key === 'End') nextIndex = lastIndex;
-
-    if (nextIndex !== null) {
-      event.preventDefault();
-      buttonRefs.current[nextIndex]?.focus();
-    }
-  };
+export default function Accordion({ items = [], defaultOpenIndex = 0, className = '' }) {
+  const defaultValue =
+    defaultOpenIndex >= 0 && items[defaultOpenIndex]
+      ? String(items[defaultOpenIndex].id ?? defaultOpenIndex)
+      : undefined;
 
   return (
-    <div className={styles.list}>
+    <AccordionPrimitive.Root
+      type="single"
+      collapsible
+      defaultValue={defaultValue}
+      className={cn('flex flex-col gap-4', className)}
+    >
       {items.map((item, idx) => {
-        const isOpen = openIndex === idx;
-        const headingId = `${baseId}-heading-${idx}`;
-        const panelId = `${baseId}-panel-${idx}`;
-
+        const value = String(item.id ?? idx);
         return (
-          <div key={item.id ?? idx} className={styles.item}>
-            <button
-              ref={(el) => {
-                buttonRefs.current[idx] = el;
-              }}
-              id={headingId}
-              type="button"
-              className={styles.trigger}
-              aria-expanded={isOpen}
-              aria-controls={panelId}
-              onClick={() => toggleItem(idx)}
-              onKeyDown={(e) => handleKeyDown(e, idx)}
-            >
-              <span className={styles.question}>{item.question}</span>
-              <span className={styles.icon} aria-hidden="true">
-                {isOpen ? '−' : '+'}
-              </span>
-            </button>
-            {isOpen && (
-              <div
-                id={panelId}
-                role="region"
-                aria-labelledby={headingId}
-                className={styles.panel}
+          <AccordionPrimitive.Item
+            key={value}
+            value={value}
+            className="overflow-hidden rounded-card border-[1.5px] border-cream-border bg-cream-card shadow-card-sm"
+          >
+            <AccordionPrimitive.Header className="flex">
+              <AccordionPrimitive.Trigger
+                className={cn(
+                  'group flex w-full items-center justify-between gap-4 bg-transparent px-6 py-5 text-left text-brown-dark transition-colors',
+                  'hover:bg-honey-pale focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brown-dark cursor-pointer'
+                )}
               >
-                {item.answer}
-              </div>
-            )}
-          </div>
+                <span className="text-[19px] font-extrabold leading-[1.35]">
+                  {item.question}
+                </span>
+                <span
+                  className="shrink-0 text-[26px] font-black leading-none text-brown-dark group-data-[state=open]:hidden"
+                  aria-hidden="true"
+                >
+                  +
+                </span>
+                <span
+                  className="hidden shrink-0 text-[26px] font-black leading-none text-brown-dark group-data-[state=open]:inline"
+                  aria-hidden="true"
+                >
+                  −
+                </span>
+              </AccordionPrimitive.Trigger>
+            </AccordionPrimitive.Header>
+            <AccordionPrimitive.Content className="overflow-hidden text-[17px] text-brown-medium data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
+              <div className="px-6 pb-5 pt-0">{item.answer}</div>
+            </AccordionPrimitive.Content>
+          </AccordionPrimitive.Item>
         );
       })}
-    </div>
+    </AccordionPrimitive.Root>
   );
 }

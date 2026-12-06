@@ -3,11 +3,12 @@ import { DUMMY_FAQ_ITEMS } from '../mocks/faq';
 
 const USE_MOCK_FALLBACK = import.meta.env.VITE_USE_MOCK_API !== 'false';
 
-function normalizeFaq(item) {
+function normalizeFaq(item, index = 0) {
   return {
     id: item.id,
     question: item.pertanyaan ?? item.question ?? '',
     answer: item.jawaban ?? item.answer ?? '',
+    order: Number(item.urutan ?? item.order ?? index + 1),
   };
 }
 
@@ -26,7 +27,9 @@ export async function getFaqs() {
     if (rawList.length === 0 && USE_MOCK_FALLBACK) {
       return DUMMY_FAQ_ITEMS;
     }
-    return rawList.map(normalizeFaq);
+    return rawList
+      .map((item, idx) => normalizeFaq(item, idx))
+      .sort((a, b) => a.order - b.order);
   } catch (error) {
     if (USE_MOCK_FALLBACK && !error?.response) {
       return DUMMY_FAQ_ITEMS;

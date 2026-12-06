@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Clock, MapPin } from 'lucide-react';
 import {
   berandaRoti2Img,
   berandaRoti3Img,
@@ -11,9 +12,10 @@ import {
 } from '../../assets';
 import { Button, Card, EmptyState } from '../../components/ui';
 import ProductCard from '../../features/products/ProductCard';
+import { ProductGridSkeleton } from '../../features/products/ProductCardSkeleton';
 import { useChat } from '../../features/chatbot/useChat';
 import { useProducts } from '../../features/products/useProducts';
-import styles from './HomePage.module.css';
+import { cn } from '@/lib/utils';
 
 const CATEGORY_TILES = [
   { label: 'Semua Roti', category: 'Semua', image: rotiKejuImg },
@@ -64,7 +66,7 @@ const STORE_LOCATIONS = [
 ];
 
 /**
- * Halaman Beranda (/) sesuai acuan 01-beranda.
+ * Halaman Beranda (/) dengan tampilan persis seperti acuan original menggunakan full Tailwind CSS.
  */
 export default function HomePage() {
   const { openChat } = useChat();
@@ -76,18 +78,26 @@ export default function HomePage() {
   ).slice(0, 4);
 
   return (
-    <div className={styles.page}>
-      {/* Hero */}
-      <section className={styles.hero} aria-labelledby="hero-heading">
-        <div className={styles.heroContent}>
-          <p className={styles.heroKicker}>Jempol Bakery, Samarinda</p>
-          <h1 id="hero-heading" className={styles.heroTitle}>
+    <div className="flex flex-col gap-10 sm:gap-12 lg:gap-16">
+      {/* Hero: warna madu rata, ilustrasi roti melayang tanpa latar atau bingkai */}
+      <section
+        className="grid grid-cols-1 items-center gap-6 rounded-modal bg-honey p-6 sm:p-8 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:p-[clamp(28px,4vw,52px)]"
+        aria-labelledby="hero-heading"
+      >
+        <div className="flex flex-col items-start justify-center gap-4">
+          <p className="text-[15px] font-bold text-brown-dark">
+            Jempol Bakery, Samarinda
+          </p>
+          <h1
+            id="hero-heading"
+            className="text-[clamp(34px,3.6vw,50px)] font-extrabold leading-[1.12] tracking-[-0.02em] text-brown-darker"
+          >
             Roti hangat, cerita manis setiap hari.
           </h1>
-          <p className={styles.heroSubtitle}>
+          <p className="max-w-[460px] text-[19px] leading-[1.6] text-brown-dark">
             Roti lembut buatan rumahan, untuk momen sederhana yang terasa istimewa.
           </p>
-          <div className={styles.heroActions}>
+          <div className="mt-3 flex flex-wrap gap-3">
             <Link to="/katalog">
               <Button variant="dark" size="lg">
                 Lihat Katalog
@@ -99,39 +109,52 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className={styles.heroVisual} aria-hidden="true">
+        <div
+          className="relative flex min-h-[210px] items-center justify-center sm:min-h-[250px] lg:min-h-[320px]"
+          aria-hidden="true"
+        >
           <img
             src={ilustrasiRotiMelayangImg}
             alt=""
-            className={styles.heroFloatImg}
+            className="absolute left-0 top-[-8px] z-[1] h-auto w-[118px] animate-float-alt drop-shadow-[0_14px_18px_rgba(55,29,14,0.14)] motion-reduce:animate-none sm:w-[145px] lg:w-[clamp(135px,15vw,185px)]"
           />
           <img
             src={ilustrasiKeranjangRotiImg}
             alt=""
-            className={styles.heroBasketImg}
+            className="relative z-[2] h-auto w-[min(100%,240px)] translate-x-[10px] translate-y-[8px] animate-float-slow drop-shadow-[0_18px_24px_rgba(55,29,14,0.18)] motion-reduce:animate-none sm:w-[min(100%,290px)] lg:w-[min(100%,350px)] lg:translate-x-[16px] lg:translate-y-[14px]"
           />
         </div>
       </section>
 
-      {/* Kategori */}
-      <section className={styles.section} aria-labelledby="menu-heading">
-        <div className={styles.sectionHeader}>
-          <h2 id="menu-heading" className={styles.sectionTitle}>
+      {/* Kategori: foto + label, tanpa kartu */}
+      <section className="flex flex-col gap-6" aria-labelledby="menu-heading">
+        <div className="flex flex-col gap-1">
+          <h2 id="menu-heading" className="text-[24px] font-extrabold text-brown-dark sm:text-[28px]">
             Menu Kami
           </h2>
-          <p className={styles.sectionSubtitle}>Mau roti apa hari ini?</p>
+          <p className="text-brown-medium">Mau roti apa hari ini?</p>
         </div>
 
-        <div className={styles.categoryGrid}>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {CATEGORY_TILES.map((tile) => {
             const target =
               tile.category === 'Semua'
                 ? '/katalog'
                 : `/katalog?kategori=${encodeURIComponent(tile.category)}`;
             return (
-              <Link key={tile.label} to={target} className={styles.categoryLink}>
-                <img src={tile.image} alt="" className={styles.categoryImage} />
-                <span className={styles.categoryLabel}>{tile.label}</span>
+              <Link
+                key={tile.label}
+                to={target}
+                className="group flex flex-col gap-3"
+              >
+                <img
+                  src={tile.image}
+                  alt=""
+                  className="aspect-[4/3] w-full rounded-card bg-honey-pale object-cover"
+                />
+                <span className="text-[17px] font-bold text-brown-dark group-hover:underline group-hover:underline-offset-4">
+                  {tile.label}
+                </span>
               </Link>
             );
           })}
@@ -139,9 +162,9 @@ export default function HomePage() {
       </section>
 
       {/* Roti Favorit Pelanggan */}
-      <section className={styles.section} aria-labelledby="fav-heading">
-        <div className={styles.sectionHeaderRow}>
-          <h2 id="fav-heading" className={styles.sectionTitle}>
+      <section className="flex flex-col gap-6" aria-labelledby="fav-heading">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 id="fav-heading" className="text-[24px] font-extrabold text-brown-dark sm:text-[28px]">
             Roti Favorit Pelanggan
           </h2>
           <Link to="/katalog">
@@ -152,9 +175,7 @@ export default function HomePage() {
         </div>
 
         {isLoading && (
-          <Card padding="lg">
-            <p className={styles.stateText}>Memuat roti favorit...</p>
-          </Card>
+          <ProductGridSkeleton count={4} label="Memuat roti favorit..." />
         )}
 
         {!isLoading && error && (
@@ -179,43 +200,46 @@ export default function HomePage() {
         )}
 
         {!isLoading && !error && displayedFavorites.length > 0 && (
-          <div className={styles.productGrid}>
-            {displayedFavorites.map((product) => (
-              <ProductCard key={product.id} product={product} />
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {displayedFavorites.map((product, idx) => (
+              <ProductCard key={product.id} product={product} index={idx} />
             ))}
           </div>
         )}
       </section>
 
       {/* Tentang */}
-      <section className={styles.about} aria-labelledby="about-heading">
-        <div className={styles.aboutText}>
-          <h2 id="about-heading" className={styles.sectionTitle}>
+      <section
+        className="grid grid-cols-1 items-center gap-8 border-t border-cream-border pt-10 lg:grid-cols-[1fr_1.1fr] lg:gap-10"
+        aria-labelledby="about-heading"
+      >
+        <div className="flex flex-col items-start gap-4">
+          <h2 id="about-heading" className="text-[24px] font-extrabold text-brown-dark sm:text-[28px]">
             Tentang Jempol Bakery
           </h2>
-          <p className={styles.aboutParagraph}>
+          <p className="max-w-[480px] leading-[1.65] text-brown-dark">
             Jempol Bakery adalah usaha roti rumahan dari Samarinda. Roti kami
             dibuat sendiri dan bisa dibeli langsung di toko, lewat mobil roti
             keliling, atau dipesan secara online.
           </p>
-          <p className={styles.aboutParagraph}>
+          <p className="max-w-[480px] leading-[1.65] text-brown-dark">
             Bingung memilih roti? Tanyakan saja ke asisten kami, nanti dibantu
             sesuai selera dan budget.
           </p>
-          <div className={styles.aboutActions}>
+          <div className="mt-2">
             <Button variant="primary" onClick={openChat}>
               Tanya Asisten
             </Button>
           </div>
         </div>
 
-        <div className={styles.aboutPhotos}>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {ABOUT_PHOTOS.map((photo) => (
             <img
               key={photo.alt}
               src={photo.src}
               alt={photo.alt}
-              className={styles.aboutImage}
+              className="aspect-[4/3] w-full rounded-card object-cover sm:aspect-[3/4]"
               loading="lazy"
             />
           ))}
@@ -223,65 +247,41 @@ export default function HomePage() {
       </section>
 
       {/* Lokasi & Jam Buka */}
-      <section className={styles.section} aria-labelledby="locations-heading">
-        <div className={styles.sectionHeader}>
-          <h2 id="locations-heading" className={styles.sectionTitle}>
+      <section className="flex flex-col gap-6" aria-labelledby="locations-heading">
+        <div className="flex flex-col gap-1">
+          <h2 id="locations-heading" className="text-[24px] font-extrabold text-brown-dark sm:text-[28px]">
             Lokasi &amp; Jam Buka
           </h2>
-          <p className={styles.sectionSubtitle}>
+          <p className="text-brown-medium">
             Kunjungi cabang, outlet, lapak pagi, atau mobil roti Jempol Bakery di Samarinda.
           </p>
         </div>
 
-        <div className={styles.locationGrid}>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
           {STORE_LOCATIONS.map((loc) => (
             <Card
               key={loc.name}
               padding="md"
-              className={[
-                styles.locationCard,
-                loc.featured ? styles.locationCardFeatured : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
+              className={cn(
+                'col-span-1 flex flex-col justify-between gap-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-honey-border',
+                loc.featured ? 'lg:col-span-3' : 'lg:col-span-2'
+              )}
             >
-              <div className={styles.locationHead}>
-                <h3 className={styles.locationName}>{loc.name}</h3>
-                <span className={styles.locationHours}>
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="10" />
-                    <polyline points="12 6 12 12 16 14" />
-                  </svg>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-[19px] font-extrabold text-brown-darker">
+                  {loc.name}
+                </h3>
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xs bg-honey-pale px-2.5 py-1 text-[13.5px] font-bold text-brown-darker">
+                  <Clock className="h-[14px] w-[14px] stroke-[2.2]" aria-hidden="true" />
                   {loc.hours}
                 </span>
               </div>
 
-              <p className={styles.locationAddress}>
-                <svg
-                  className={styles.locationPin}
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.1"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+              <p className="flex items-start gap-2 text-[15px] leading-[1.55] text-brown-dark">
+                <MapPin
+                  className="mt-[3px] h-4 w-4 shrink-0 stroke-[2.1] text-brown-medium"
                   aria-hidden="true"
-                >
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
+                />
                 <span>{loc.address}</span>
               </p>
             </Card>

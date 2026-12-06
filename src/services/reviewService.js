@@ -29,24 +29,71 @@ function normalizeReview(item) {
 }
 
 /**
- * Mengambil seluruh daftar ulasan dari GET /api/v1/reviews.
+ * Mengambil daftar ulasan lengkap dengan ringkasan total & rata-rata rating dari GET /api/v1/reviews.
+ * Mendukung filter opsional ?rating=1..5.
+ * @param {{ rating?: number }} [filters]
+ * @returns {Promise<{ reviews: Array, totalReviews: number, averageRating: number }>}
  */
-export async function getReviews() {
+export async function getReviewsWithStats({ rating } = {}) {
+  const params = {};
+  if (rating && Number(rating) >= 1 && Number(rating) <= 5) {
+    params.rating = Number(rating);
+  }
+
   try {
-    const response = await api.get('/api/v1/reviews');
-    const body = response.data?.data ?? response.data;
+    const response = await api.get('/api/v1/reviews', { params });
+    const root = response.data ?? {};
+    const body = root.data ?? root;
     const rawList = Array.isArray(body)
       ? body
       : Array.isArray(body?.reviews)
         ? body.reviews
         : [];
-    return rawList.map(normalizeReview);
+    const reviews = rawList.map(normalizeReview);
+    const totalReviews = Number(root.total_ulasan ?? reviews.length);
+    const computedAvg =
+      reviews.length > 0
+        ? Number(
+            (
+              reviews.reduce((sum, item) => sum + item.rating, 0) /
+              reviews.length
+            ).toFixed(1)
+          )
+        : 0;
+    const averageRating = Number(root.rata_rata_rating ?? computedAvg);
+
+    return { reviews, totalReviews, averageRating };
   } catch (error) {
     if (shouldUseMockFallback(error)) {
-      return [...mockReviewStore].map(normalizeReview);
+      const normalized = mockReviewStore
+        .map(normalizeReview)
+        .filter((item) => !params.rating || item.rating === params.rating);
+      const averageRating =
+        normalized.length > 0
+          ? Number(
+              (
+                normalized.reduce((sum, item) => sum + item.rating, 0) /
+                normalized.length
+              ).toFixed(1)
+            )
+          : 0;
+      return {
+        reviews: normalized,
+        totalReviews: normalized.length,
+        averageRating,
+      };
     }
     throw error;
   }
+}
+
+/**
+ * Mengambil seluruh daftar ulasan dari GET /api/v1/reviews.
+ * @param {{ rating?: number }} [filters]
+ */
+export async function getReviews(filters = {}) {
+  const { reviews } = await getReviewsWithStats(filters);
+  return reviews;
 }
 
 /**

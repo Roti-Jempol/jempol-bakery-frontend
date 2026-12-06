@@ -126,18 +126,25 @@ startxref
   return new Blob([pdfString], { type: 'application/pdf' });
 }
 
+function normalizeJalurParam(jalur) {
+  const lower = String(jalur || '').trim().toLowerCase();
+  if (!lower || lower === 'all' || lower === 'semua') return 'all';
+  if (['toko', 'mobil', 'online'].includes(lower)) return lower;
+  return 'all';
+}
+
 /**
- * Mencatat transaksi baru ke POST /api/v1/transactions dengan body { tanggal, jalur, items: [{ produk_id, jumlah }] }.
+ * Mencatat transaksi baru ke POST /api/v1/transactions dengan body { jalur, items: [{ produk_id, jumlah }], tanggal? }.
  * Backend mensyaratkan jalur lowercase ('toko' | 'mobil' | 'online').
  */
 export async function createTransaction({ tanggal, jalur, items }) {
   const payload = {
-    tanggal,
     jalur: String(jalur).toLowerCase(),
     items: items.map((item) => ({
       produk_id: item.produk_id,
       jumlah: Number(item.jumlah),
     })),
+    ...(tanggal ? { tanggal } : {}),
   };
 
   try {
@@ -170,10 +177,15 @@ export async function createTransaction({ tanggal, jalur, items }) {
       const jam = `${String(now.getHours()).padStart(2, '0')}.${String(
         now.getMinutes()
       ).padStart(2, '0')}`;
+      const fallbackDate =
+        tanggal ||
+        `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+          now.getDate()
+        ).padStart(2, '0')}`;
 
       const created = normalizeTransaction({
         id: `trx-${Date.now()}`,
-        tanggal,
+        tanggal: fallbackDate,
         jam,
         jalur: capitalizeChannel(payload.jalur),
         items: detailedItems,
@@ -188,13 +200,26 @@ export async function createTransaction({ tanggal, jalur, items }) {
 }
 
 /**
- * Mengambil transaksi pada tanggal tertentu via GET /api/v1/transactions?tanggal=.
+ * Mengambil daftar transaksi via GET /api/v1/transactions dengan opsi filter tanggal, jalur, month, limit, dan page.
+ * @param {{ tanggal?: string, jalur?: string, month?: string, limit?: number, page?: number }} [filters]
  */
-export async function getTransactionsByDate(tanggal) {
+export async function getTransactions({
+  tanggal,
+  jalur,
+  month,
+  limit,
+  page,
+} = {}) {
+  const params = {};
+  if (tanggal) params.tanggal = tanggal;
+  const normalizedJalur = normalizeJalurParam(jalur);
+  if (jalur && normalizedJalur !== 'all') params.jalur = normalizedJalur;
+  if (month && month !== 'semua' && month !== 'all') params.month = month;
+  if (limit) params.limit = Number(limit);
+  if (page) params.page = Number(page);
+
   try {
-    const response = await api.get('/api/v1/transactions', {
-      params: { tanggal },
-    });
+    const response = await api.get('/api/v1/transactions', { params });
     const body = response.data?.data ?? response.data;
     const list = Array.isArray(body)
       ? body
@@ -204,9 +229,72 @@ export async function getTransactionsByDate(tanggal) {
     return list.map(normalizeTransaction);
   } catch (error) {
     if (shouldUseMockFallback(error)) {
-      return mockTransactionStore
-        .filter((trx) => trx.tanggal === tanggal)
-        .map(normalizeTransaction);
+      let list = mockTransactionStore.map(normalizeTransaction);
+      if (params.tanggal) {
+        list = list.filter((trx) => trx.tanggal === params.tanggal);
+      }
+      if (params.jalur) {
+        list = list.filter(
+          (trx) => trx.jalur.toLowerCase() === params.jalur
+        );
+      }
+      if (params.month) {
+        list = list.filter((trx) => trx.tanggal.startsWith(params.month));
+      }
+      if (params.limit) {
+        const pageNum = params.page || 1;
+        const start = (pageNum - 1) * params.limit;
+        list = list.slice(start, start + params.limit);
+      }
+      return list;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Mengambil transaksi pada tanggal tertentu via GET /api/v1/transactions?tanggal=.
+ */
+export async function getTransactionsByDate(tanggal) {
+  return getTransactions({ tanggal });
+}
+
+/**
+ * Mengambil detail satu transaksi berdasarkan ID via GET /api/v1/transactions/:id.
+ * @param {string} id
+ */
+export async function getTransactionById(id) {
+  try {
+    const response = await api.get(`/api/v1/transactions/${id}`);
+    const body = response.data?.data ?? response.data;
+    const rawTrx = body?.transaction ?? body;
+    return normalizeTransaction(rawTrx);
+  } catch (error) {
+    if (shouldUseMockFallback(error)) {
+      const found = mockTransactionStore.find((trx) => String(trx.id) === String(id));
+      if (!found) {
+        throw new Error(`Transaksi dengan ID '${id}' tidak ditemukan.`);
+      }
+      return normalizeTransaction(found);
+    }
+    throw error;
+  }
+}
+
+/**
+ * Menghapus transaksi berdasarkan ID melalui DELETE /api/v1/transactions/:id.
+ * @param {string} id
+ */
+export async function deleteTransaction(id) {
+  try {
+    await api.delete(`/api/v1/transactions/${id}`);
+    return { ok: true };
+  } catch (error) {
+    if (shouldUseMockFallback(error)) {
+      mockTransactionStore = mockTransactionStore.filter(
+        (trx) => String(trx.id) !== String(id)
+      );
+      return { ok: true, isMock: true };
     }
     throw error;
   }
@@ -316,12 +404,16 @@ export async function getRangeRecap({ startMonth, endMonth }) {
 }
 
 /**
- * Mengambil detail rekap satu hari via GET /api/v1/recap/:tanggal?jalur=all.
+ * Mengambil detail rekap satu hari via GET /api/v1/recap/:tanggal?jalur=all|toko|mobil|online.
+ * @param {string} tanggal Format YYYY-MM-DD
+ * @param {string} [jalur='all'] 'all' | 'toko' | 'mobil' | 'online' (juga menerima 'Semua' | 'Toko' | 'Mobil' | 'Online')
  */
-export async function getDailyRecap(tanggal) {
+export async function getDailyRecap(tanggal, jalur = 'all') {
+  const jalurParam = normalizeJalurParam(jalur);
+
   try {
     const response = await api.get(`/api/v1/recap/${tanggal}`, {
-      params: { jalur: 'all' },
+      params: { jalur: jalurParam },
     });
     const data = response.data?.data ?? response.data ?? {};
     const transaksi = Array.isArray(data.transaksi)
@@ -334,6 +426,7 @@ export async function getDailyRecap(tanggal) {
 
     return {
       tanggal,
+      filterJalur: jalurParam,
       summary: {
         pendapatan: Number(
           rawSummary.pendapatan_hari_ini ?? rawSummary.pendapatan ?? 0
@@ -354,6 +447,7 @@ export async function getDailyRecap(tanggal) {
         produk_id: String(item.produk_id ?? item.id ?? item.nama_roti ?? item.nama),
         nama: item.nama_roti ?? item.nama ?? 'Roti',
         kategori: item.kategori ?? '-',
+        hargaSatuan: Number(item.harga_satuan ?? item.harga ?? 0),
         jumlah: Number(item.jumlah_terjual ?? item.jumlah ?? 0),
         pendapatan: Number(item.subtotal ?? item.pendapatan ?? 0),
       })),
@@ -366,17 +460,27 @@ export async function getDailyRecap(tanggal) {
         .map(normalizeTransaction);
 
       const perJalur = { Toko: 0, Mobil: 0, Online: 0 };
-      const productMap = new Map();
-
       dayTransactions.forEach((trx) => {
         if (Object.hasOwn(perJalur, trx.jalur)) {
           perJalur[trx.jalur] += Number(trx.total || 0);
         }
+      });
+
+      const filteredTransactions =
+        jalurParam === 'all'
+          ? dayTransactions
+          : dayTransactions.filter(
+              (trx) => trx.jalur.toLowerCase() === jalurParam
+            );
+
+      const productMap = new Map();
+      filteredTransactions.forEach((trx) => {
         trx.items.forEach((item) => {
           const existing = productMap.get(item.produk_id) || {
             produk_id: item.produk_id,
             nama: item.nama,
             kategori: item.kategori,
+            hargaSatuan: Number(item.harga || 0),
             jumlah: 0,
             pendapatan: 0,
           };
@@ -392,10 +496,11 @@ export async function getDailyRecap(tanggal) {
 
       return {
         tanggal,
+        filterJalur: jalurParam,
         summary: aggregateTransactions(dayTransactions),
         perJalur,
         rotiTerjual,
-        transaksi: dayTransactions,
+        transaksi: filteredTransactions,
       };
     }
     throw error;
@@ -436,41 +541,22 @@ export async function getDashboardSummary({ startDate, endDate }) {
 }
 
 /**
- * Mengekspor rekap PDF melalui GET /api/v1/recap/export (atau membuat ringkasan PDF lokal jika endpoint export belum tersedia).
+ * Mengekspor ringkasan rekap PDF secara lokal di browser.
+ * Catatan: Backend Jempol Bakery API v1 (Postman) belum memiliki endpoint /api/v1/recap/export,
+ * sehingga tidak memanggil /api/v1/recap/export agar tidak tertangkap rute /api/v1/recap/:date.
  */
 export async function exportRecapPdf({ bulan, tanggal, dari, sampai } = {}) {
-  const params = {};
-  if (bulan) params.bulan = bulan === 'semua' ? 'all' : bulan;
-  if (tanggal) params.tanggal = tanggal;
-  if (dari && sampai) {
-    params.dari = dari;
-    params.sampai = sampai;
-  }
-
   const rangeLabel = dari && sampai ? `${dari}_sampai_${sampai}` : '';
   const filename = tanggal
     ? `rekap-jempol-bakery-${tanggal}.pdf`
     : `rekap-jempol-bakery-${rangeLabel || bulan || 'semua'}.pdf`;
 
-  try {
-    const response = await api.get('/api/v1/recap/export', {
-      params,
-      responseType: 'blob',
-    });
-    const blob = new Blob([response.data], { type: 'application/pdf' });
-    triggerFileDownload(blob, filename);
-    return { ok: true };
-  } catch (error) {
-    if (shouldUseMockFallback(error) || error?.response?.status === 404) {
-      const label = tanggal
-        ? `Rekap Harian Jempol Bakery - ${tanggal}`
-        : `Rekap Transaksi Jempol Bakery - ${
-            rangeLabel ? `${dari} s/d ${sampai}` : bulan || 'semua'
-          }`;
-      const blob = createSummaryPdfBlob(label);
-      triggerFileDownload(blob, filename);
-      return { ok: true, isFallback: true };
-    }
-    throw error;
-  }
+  const label = tanggal
+    ? `Rekap Harian Jempol Bakery - ${tanggal}`
+    : `Rekap Transaksi Jempol Bakery - ${
+        rangeLabel ? `${dari} s/d ${sampai}` : bulan || 'semua'
+      }`;
+  const blob = createSummaryPdfBlob(label);
+  triggerFileDownload(blob, filename);
+  return { ok: true, isClientGenerated: true };
 }

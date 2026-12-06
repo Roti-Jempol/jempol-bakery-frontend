@@ -1,45 +1,6 @@
 import { useId, useState } from 'react';
-import styles from './FormField.module.css';
-
-function EyeIcon({ visible }) {
-  if (visible) {
-    return (
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-6.94" />
-        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-3.17 4.49" />
-        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
-        <line x1="1" y1="1" x2="23" y2="23" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  );
-}
+import { Eye, EyeOff } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 /**
  * Kolom input teks standar dengan label terhubung, teks bantu, tombol lihat kata sandi, dan pesan error merah.
@@ -67,21 +28,24 @@ export default function Input({
   const inputType = isPassword && showPassword ? 'text' : type;
 
   return (
-    <div className={[styles.field, className].filter(Boolean).join(' ')}>
+    <div className={cn('flex w-full flex-col gap-2', className)}>
       {label && (
-        <label htmlFor={inputId} className={styles.label}>
+        <label htmlFor={inputId} className="text-[14.5px] font-bold text-brown-dark">
           {label}
           {required && (
-            <span className={styles.required} aria-hidden="true">
+            <span className="text-status-error" aria-hidden="true">
               {' '}
               *
             </span>
           )}
         </label>
       )}
-      <div className={styles.inputWrap}>
+      <div className="relative flex items-center">
         {prefix && (
-          <span className={styles.prefix} aria-hidden="true">
+          <span
+            className="pointer-events-none absolute left-[14px] select-none text-[14.5px] font-bold text-brown-dark"
+            aria-hidden="true"
+          >
             {prefix}
           </span>
         )}
@@ -91,38 +55,45 @@ export default function Input({
           required={required}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
-          className={[
-            styles.control,
-            compact ? styles.controlCompact : '',
-            prefix ? styles.controlWithPrefix : '',
-            isPassword ? styles.controlWithToggle : '',
-            error ? styles.controlError : '',
-          ]
-            .filter(Boolean)
-            .join(' ')}
+          className={cn(
+            'w-full border bg-cream-card font-sans font-medium text-brown-dark transition-all duration-150',
+            'placeholder:text-brown-medium/85',
+            'focus:border-brown-dark focus:outline-none focus:shadow-[0_0_0_3px_rgba(244,185,58,0.25)]',
+            'disabled:cursor-not-allowed disabled:bg-cream-dark disabled:opacity-75',
+            compact
+              ? 'h-[34px] min-h-[34px] rounded-[8px] border-[rgba(123,74,42,0.24)] px-3 py-0 text-[13.5px] leading-[1.2]'
+              : 'min-h-[42px] rounded-[10px] border-[rgba(123,74,42,0.28)] px-[14px] py-2 text-[15px] leading-[1.4]',
+            prefix && 'pl-[44px]',
+            isPassword && 'pr-[46px]',
+            error && 'border-status-error'
+          )}
           {...props}
         />
         {isPassword && (
           <button
             type="button"
-            className={styles.toggleBtn}
+            className="absolute right-1 inline-flex h-[34px] w-[34px] items-center justify-center rounded-xs border-0 bg-transparent text-brown-dark transition-colors hover:bg-honey-pale cursor-pointer"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={
               showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'
             }
             aria-pressed={showPassword}
           >
-            <EyeIcon visible={showPassword} />
+            {showPassword ? (
+              <EyeOff className="h-[22px] w-[22px] stroke-[2.2]" aria-hidden="true" />
+            ) : (
+              <Eye className="h-[22px] w-[22px] stroke-[2.2]" aria-hidden="true" />
+            )}
           </button>
         )}
       </div>
       {error && (
-        <p id={errorId} className={styles.errorText} role="alert">
+        <p id={errorId} className="text-[15px] font-bold text-status-error" role="alert">
           {error}
         </p>
       )}
       {!error && helper && (
-        <p id={helperId} className={styles.helperText}>
+        <p id={helperId} className="text-[15px] text-brown-medium">
           {helper}
         </p>
       )}

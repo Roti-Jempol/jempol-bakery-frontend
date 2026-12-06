@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { ConfirmDialog, Logo } from '../ui';
 import { useAuth } from '../../features/auth/useAuth';
-import styles from './AdminLayout.module.css';
+import { cn } from '@/lib/utils';
 
 const ADMIN_MENU = [
   { to: '/admin', label: 'Dashboard', end: true },
@@ -13,7 +13,7 @@ const ADMIN_MENU = [
 ];
 
 /**
- * Tata letak admin dengan sidebar kiri cokelat tua (drawer hamburger di mobile) dan area kerja.
+ * Tata letak admin dengan sidebar kiri cokelat tua (drawer hamburger di mobile) persis acuan original.
  */
 export default function AdminLayout() {
   const { logout, isLoading } = useAuth();
@@ -42,16 +42,16 @@ export default function AdminLayout() {
   };
 
   return (
-    <div className={styles.shell}>
+    <div className="flex min-h-screen flex-col bg-cream md:flex-row">
       <a href="#admin-main-content" className="skipLink">
         Lewati ke konten utama
       </a>
 
-      <header className={styles.mobileHeader}>
+      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-brown-dark px-4 py-3 text-cream-card md:hidden">
         <Logo size="sm" variant="solid" showText textTheme="light" />
         <button
           type="button"
-          className={styles.menuToggle}
+          className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[9px] border-2 border-honey-pale bg-transparent text-[22px] font-black text-cream-card cursor-pointer"
           aria-label={isSidebarOpen ? 'Tutup menu admin' : 'Buka menu admin'}
           aria-expanded={isSidebarOpen}
           aria-controls="admin-sidebar"
@@ -63,7 +63,7 @@ export default function AdminLayout() {
 
       {isSidebarOpen && (
         <div
-          className={styles.drawerBackdrop}
+          className="fixed inset-0 z-30 bg-[rgba(75,42,22,0.45)] md:hidden"
           aria-hidden="true"
           onClick={() => setIsSidebarOpen(false)}
         />
@@ -71,16 +71,17 @@ export default function AdminLayout() {
 
       <aside
         id="admin-sidebar"
-        className={[styles.sidebar, isSidebarOpen ? styles.sidebarOpen : '']
-          .filter(Boolean)
-          .join(' ')}
+        className={cn(
+          'fixed inset-y-0 left-0 z-50 flex h-screen w-[min(290px,85vw)] shrink-0 flex-col overflow-y-auto bg-brown-dark px-4 py-5 text-cream-card transition-transform duration-200 ease-out md:sticky md:top-0 md:z-auto md:w-[240px] md:translate-x-0 md:overflow-visible',
+          isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        )}
         aria-label="Navigasi admin"
       >
-        <div className={styles.sidebarTop}>
+        <div className="mb-6 flex items-center justify-between gap-2 px-0.5">
           <Logo size="sm" variant="solid" showText textTheme="light" compact />
           <button
             type="button"
-            className={styles.drawerClose}
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[9px] border-2 border-honey-pale bg-transparent text-[22px] font-black text-cream-card md:hidden cursor-pointer"
             aria-label="Tutup menu admin"
             onClick={() => setIsSidebarOpen(false)}
           >
@@ -88,7 +89,7 @@ export default function AdminLayout() {
           </button>
         </div>
 
-        <nav className={styles.nav} aria-label="Menu admin">
+        <nav className="flex flex-1 flex-col gap-1" aria-label="Menu admin">
           {ADMIN_MENU.map((item) => (
             <NavLink
               key={item.to}
@@ -96,9 +97,12 @@ export default function AdminLayout() {
               end={item.end}
               onClick={() => setIsSidebarOpen(false)}
               className={({ isActive }) =>
-                [styles.menuItem, isActive ? styles.menuItemActive : '']
-                  .filter(Boolean)
-                  .join(' ')
+                cn(
+                  'flex min-h-[38px] items-center rounded-[9px] px-3 py-2 text-[14.5px] tracking-[-0.005em] transition-all duration-150',
+                  isActive
+                    ? 'bg-gradient-to-b from-[#F6C14B] to-honey font-bold text-brown-darker shadow-[0_2px_8px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.36)]'
+                    : 'font-semibold text-[rgba(251,235,203,0.86)] hover:bg-[rgba(255,240,194,0.12)] hover:text-cream-card'
+                )
               }
             >
               {item.label}
@@ -106,10 +110,10 @@ export default function AdminLayout() {
           ))}
         </nav>
 
-        <div className={styles.sidebarBottom}>
+        <div className="border-t border-[rgba(255,240,194,0.14)] pt-3">
           <button
             type="button"
-            className={styles.logoutBtn}
+            className="min-h-[38px] w-full rounded-[9px] border-0 bg-transparent px-3 py-2 text-left text-[14.5px] font-semibold tracking-[-0.005em] text-[rgba(251,235,203,0.84)] transition-colors duration-150 hover:bg-[rgba(255,240,194,0.12)] hover:text-cream-card cursor-pointer"
             onClick={() => {
               setIsSidebarOpen(false);
               setConfirmLogout(true);
@@ -120,8 +124,8 @@ export default function AdminLayout() {
         </div>
       </aside>
 
-      <main id="admin-main-content" tabIndex={-1} className={styles.main}>
-        <div className={styles.content}>
+      <main id="admin-main-content" tabIndex={-1} className="min-w-0 flex-1">
+        <div className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-5 sm:py-6 md:p-6 lg:px-[clamp(24px,3.2vw,44px)] lg:py-8">
           <Outlet />
         </div>
       </main>

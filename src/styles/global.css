@@ -1,97 +1,60 @@
-@import './tokens.css';
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+@layer base {
+  :root {
+    /* Variabel tema shadcn/ui (HSL) selaras dengan palet Jempol Bakery */
+    --background: 41 100% 95%;          /* #FFF7E6 cream */
+    --foreground: 23 55% 19%;           /* #4B2A16 brown-dark */
+    --card: 41 100% 97%;                /* #FFFBF1 cream-card */
+    --card-foreground: 23 55% 19%;      /* #4B2A16 brown-dark */
+    --popover: 41 100% 97%;
+    --popover-foreground: 23 55% 19%;
+    --primary: 41 90% 59%;              /* #F4B93A honey */
+    --primary-foreground: 22 59% 14%;   /* #371D0E brown-darker */
+    --secondary: 41 85% 89%;            /* #FBEBCB cream-dark */
+    --secondary-foreground: 23 55% 19%;
+    --muted: 44 100% 88%;               /* #FFF0C2 honey-pale */
+    --muted-foreground: 24 49% 32%;     /* #7B4A2A brown-medium */
+    --accent: 44 100% 88%;              /* #FFF0C2 honey-pale */
+    --accent-foreground: 22 59% 14%;
+    --destructive: 5 57% 45%;           /* #B43C32 status-error */
+    --destructive-foreground: 41 100% 97%;
+    --border: 39 60% 79%;               /* #EAD3A8 cream-border */
+    --input: 39 60% 79%;
+    --ring: 23 55% 19%;
+    --radius: 0.75rem;
+  }
+
+  * {
+    @apply border-cream-border;
+  }
+
+  html {
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply m-0 bg-cream font-sans text-[17px] font-medium leading-[1.55] text-brown-dark;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-extrabold leading-[1.2] text-brown-dark;
+  }
+
+  /* Fokus keyboard jelas untuk aksesibilitas pengguna awam/orang tua */
+  :focus-visible {
+    @apply outline-none ring-2 ring-brown-dark ring-offset-2 ring-offset-cream;
+  }
 }
 
-html {
-  font-size: 100%;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-body {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: var(--text-base);
-  font-weight: 500;
-  line-height: var(--line-height-base);
-  color: var(--color-brown-dark);
-  background-color: var(--color-cream);
-}
-
-h1,
-h2,
-h3,
-h4,
-p {
-  margin: 0;
-}
-
-h1,
-h2,
-h3 {
-  font-weight: 800;
-  line-height: var(--line-height-tight);
-  color: var(--color-brown-dark);
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-button,
-input,
-select,
-textarea {
-  font-family: inherit;
-  font-size: inherit;
-  color: inherit;
-}
-
-img {
-  display: block;
-  max-width: 100%;
-}
-
-/* Fokus keyboard jelas untuk aksesibilitas pengguna awam/orang tua */
-:focus-visible {
-  outline: 3px solid var(--color-brown-dark);
-  outline-offset: 3px;
-}
-
-.skipLink {
-  position: absolute;
-  left: -9999px;
-  top: var(--space-3);
-  z-index: var(--z-toast);
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-btn);
-  border: var(--border-width) solid var(--color-brown-dark);
-  background-color: var(--color-honey);
-  color: var(--color-brown-dark);
-  font-weight: 800;
-}
-
-.skipLink:focus {
-  left: var(--space-4);
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+@layer components {
+  .skipLink {
+    @apply fixed -left-[9999px] top-3 z-[60] rounded-btn border-[1.5px] border-brown-dark bg-honey px-5 py-3 font-extrabold text-brown-dark focus:left-4;
+  }
 }

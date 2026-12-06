@@ -3,10 +3,9 @@ import { Accordion, Button, Card } from '../../components/ui';
 import { useChat } from '../../features/chatbot/useChat';
 import { DUMMY_FAQ_ITEMS } from '../../mocks/faq';
 import { getFaqs } from '../../services/faqService';
-import styles from './FaqPage.module.css';
 
 /**
- * Halaman Pertanyaan Umum (/faq) sesuai acuan 08-FAQ.
+ * Halaman Pertanyaan Umum (/faq) persis seperti acuan original menggunakan shadcn/ui Accordion.
  */
 export default function FaqPage() {
   const { openChat } = useChat();
@@ -29,22 +28,26 @@ export default function FaqPage() {
   }, []);
 
   return (
-    <div className={styles.page}>
-      <div className={styles.container}>
-        <header className={styles.header}>
-          <h1 className={styles.title}>Pertanyaan Umum</h1>
-          <p className={styles.subtitle}>
+    <div className="flex justify-center">
+      <div className="flex w-full max-w-[780px] flex-col gap-6">
+        <header className="flex flex-col gap-2">
+          <h1 className="text-[26px] font-extrabold text-brown-dark sm:text-[30px] md:text-[38px]">
+            Pertanyaan Umum
+          </h1>
+          <p className="text-brown-medium">
             Klik pertanyaan untuk melihat jawabannya.
           </p>
         </header>
 
         <Accordion items={faqItems} defaultOpenIndex={0} />
 
-        <Card variant="dark" padding="md" className={styles.closingCard}>
-          <div className={styles.closingInner}>
+        <Card variant="dark" padding="md" className="mt-2">
+          <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div>
-              <h2 className={styles.closingTitle}>Belum menemukan jawaban?</h2>
-              <p className={styles.closingDesc}>
+              <h2 className="mb-1 text-[19px] font-extrabold text-cream-card sm:text-[21px]">
+                Belum menemukan jawaban?
+              </h2>
+              <p className="text-[15px] text-cream-dark">
                 Tanya asisten kami atau hubungi lewat Instagram @jempolbakery.smd.
               </p>
             </div>

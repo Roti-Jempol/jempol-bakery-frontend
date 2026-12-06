@@ -6,8 +6,11 @@ import {
   Chip,
   EmptyState,
   Input,
+  Skeleton,
   SummaryCard,
+  SummaryCardsSkeleton,
   Table,
+  TableSkeleton,
   Toast,
 } from '../../components/ui';
 import {
@@ -15,7 +18,7 @@ import {
   getDailyRecap,
 } from '../../services/transactionService';
 import { formatRupiah, formatTanggal } from '../../utils/format';
-import styles from './RecapDetailPage.module.css';
+import { cn } from '@/lib/utils';
 
 const CHANNEL_FILTERS = ['Semua', 'Toko', 'Mobil', 'Online'];
 const CHANNELS = ['Toko', 'Mobil', 'Online'];
@@ -45,7 +48,7 @@ const TRANSACTION_COLUMNS = [
 ];
 
 /**
- * Halaman Detail Rekap Harian (/admin/rekap/:tanggal) sesuai acuan 12-rekap-harian.
+ * Halaman Detail Rekap Harian (/admin/rekap/:tanggal).
  */
 export default function RecapDetailPage() {
   const { tanggal } = useParams();
@@ -61,11 +64,11 @@ export default function RecapDetailPage() {
     message: '',
   });
 
-  const loadDailyRecap = useCallback(async (targetDate) => {
+  const loadDailyRecap = useCallback(async (targetDate, channel = 'Semua') => {
     setIsLoading(true);
     setError('');
     try {
-      const data = await getDailyRecap(targetDate);
+      const data = await getDailyRecap(targetDate, channel);
       setRecap(data);
     } catch (err) {
       setError(
@@ -77,14 +80,10 @@ export default function RecapDetailPage() {
   }, []);
 
   useEffect(() => {
-    loadDailyRecap(tanggal);
-  }, [tanggal, loadDailyRecap]);
+    loadDailyRecap(tanggal, selectedChannel);
+  }, [tanggal, selectedChannel, loadDailyRecap]);
 
-  const filteredTransactions = useMemo(() => {
-    if (!recap?.transaksi) return [];
-    if (selectedChannel === 'Semua') return recap.transaksi;
-    return recap.transaksi.filter((trx) => trx.jalur === selectedChannel);
-  }, [recap, selectedChannel]);
+  const displayedTransactions = recap?.transaksi ?? [];
 
   const maxChannelIncome = useMemo(() => {
     if (!recap?.perJalur) return 1;
@@ -113,22 +112,25 @@ export default function RecapDetailPage() {
     }
   };
 
-  const hasData = !isLoading && !error && recap && recap.transaksi.length > 0;
+  const hasData =
+    !isLoading && !error && recap && recap.summary.jumlahTransaksi > 0;
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.titleRow}>
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+        <div className="flex flex-wrap items-center gap-4 md:flex-nowrap">
           <Link to="/admin/rekap">
             <Button variant="outline" size="sm">
               Kembali
             </Button>
           </Link>
-          <h1 className={styles.title}>Rekap {formatTanggal(tanggal)}</h1>
+          <h1 className="text-[26px] font-extrabold sm:text-[30px] md:text-[38px]">
+            Rekap {formatTanggal(tanggal)}
+          </h1>
         </div>
 
-        <div className={styles.headerActions}>
-          <div className={styles.datePickerWrap}>
+        <div className="flex shrink-0 flex-wrap items-center gap-3 md:flex-nowrap">
+          <div className="w-[162px]">
             <Input
               aria-label="Pilih tanggal rekap"
               type="date"
@@ -154,14 +156,23 @@ export default function RecapDetailPage() {
         </div>
       </header>
 
-      <div className={styles.filterBar} role="group" aria-label="Filter jalur penjualan">
-        <span className={styles.filterLabel}>Jalur</span>
-        <div className={styles.channelChips}>
+      <div
+        className="inline-flex w-fit flex-wrap items-center gap-2 rounded-[11px] border border-[rgba(123,74,42,0.16)] bg-cream-card py-1 pl-3 pr-1.5 shadow-card-sm"
+        role="group"
+        aria-label="Filter jalur penjualan"
+      >
+        <span className="pr-1 text-[13px] font-bold text-brown-medium">
+          Jalur
+        </span>
+        <div className="inline-flex flex-wrap items-center gap-1">
           {CHANNEL_FILTERS.map((channel) => (
             <Chip
               key={channel}
               active={selectedChannel === channel}
-              className={styles.channelChip}
+              className={cn(
+                'h-[30px] min-h-[30px] rounded-[7px] px-3 text-[13px]',
+                selectedChannel !== channel && 'border-transparent'
+              )}
               onClick={() => setSelectedChannel(channel)}
             >
               {channel}
@@ -171,9 +182,20 @@ export default function RecapDetailPage() {
       </div>
 
       {isLoading && (
-        <Card padding="lg">
-          <p className={styles.stateText}>Memuat detail rekap harian...</p>
-        </Card>
+        <div className="flex flex-col gap-6" role="status" aria-busy="true">
+          <span className="sr-only">Memuat detail rekap harian...</span>
+          <SummaryCardsSkeleton count={3} label="" />
+          <div className="grid grid-cols-1 gap-5 min-[481px]:grid-cols-2 md:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <Card key={idx} padding="md" className="flex flex-col gap-2">
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-6 w-32" />
+                <Skeleton className="mt-1 h-3 w-full rounded-xs" />
+              </Card>
+            ))}
+          </div>
+          <TableSkeleton rows={4} columns={4} label="" />
+        </div>
       )}
 
       {!isLoading && error && (
@@ -182,14 +204,17 @@ export default function RecapDetailPage() {
           title="Gagal memuat detail rekap"
           description={error}
           action={
-            <Button variant="primary" onClick={() => loadDailyRecap(tanggal)}>
+            <Button
+              variant="primary"
+              onClick={() => loadDailyRecap(tanggal, selectedChannel)}
+            >
               Coba Lagi
             </Button>
           }
         />
       )}
 
-      {!isLoading && !error && (!recap || recap.transaksi.length === 0) && (
+      {!isLoading && !error && (!recap || recap.summary.jumlahTransaksi === 0) && (
         <EmptyState
           badge="0"
           title="Belum ada data transaksi pada tanggal ini"
@@ -204,7 +229,7 @@ export default function RecapDetailPage() {
 
       {hasData && (
         <>
-          <div className={styles.summaryGrid}>
+          <div className="grid grid-cols-1 gap-5 min-[481px]:grid-cols-2 md:grid-cols-3">
             <SummaryCard
               label="Pendapatan hari ini"
               value={formatRupiah(recap.summary.pendapatan)}
@@ -219,24 +244,34 @@ export default function RecapDetailPage() {
             />
           </div>
 
-          <section className={styles.section} aria-labelledby="per-jalur-heading">
-            <h2 id="per-jalur-heading" className={styles.sectionTitle}>
+          <section className="flex flex-col gap-4" aria-labelledby="per-jalur-heading">
+            <h2
+              id="per-jalur-heading"
+              className="text-[18px] font-extrabold sm:text-[19px] md:text-[21px]"
+            >
               Pendapatan per jalur
             </h2>
-            <div className={styles.summaryGrid}>
+            <div className="grid grid-cols-1 gap-5 min-[481px]:grid-cols-2 md:grid-cols-3">
               {CHANNELS.map((channel) => {
                 const amount = Number(recap.perJalur[channel] || 0);
                 const barWidth =
-                  amount > 0 ? Math.max(12, Math.round((amount / maxChannelIncome) * 100)) : 0;
+                  amount > 0
+                    ? Math.max(12, Math.round((amount / maxChannelIncome) * 100))
+                    : 0;
                 return (
-                  <Card key={channel} padding="md" className={styles.channelCard}>
-                    <span className={styles.channelLabel}>{channel}</span>
-                    <strong className={styles.channelValue}>
+                  <Card key={channel} padding="md" className="flex flex-col gap-2">
+                    <span className="text-[15px] font-bold text-brown-medium">
+                      {channel}
+                    </span>
+                    <strong className="text-[18px] font-extrabold sm:text-[19px] md:text-[21px]">
                       {formatRupiah(amount)}
                     </strong>
-                    <div className={styles.barTrack} aria-hidden="true">
+                    <div
+                      className="mt-1 h-3 w-full overflow-hidden rounded-xs bg-cream-dark"
+                      aria-hidden="true"
+                    >
                       <div
-                        className={styles.barFill}
+                        className="h-full rounded-xs bg-honey"
                         style={{ width: `${barWidth}%` }}
                       />
                     </div>
@@ -246,21 +281,29 @@ export default function RecapDetailPage() {
             </div>
           </section>
 
-          <Card padding="lg" className={styles.tableCard}>
-            <h2 className={styles.sectionTitle}>Roti Terjual</h2>
+          <Card padding="lg" className="flex flex-col gap-4">
+            <h2 className="text-[18px] font-extrabold sm:text-[19px] md:text-[21px]">
+              Roti Terjual
+            </h2>
             <Table
               columns={PRODUCT_COLUMNS}
               data={recap.rotiTerjual}
               rowKey="produk_id"
-              emptyMessage="Belum ada data roti terjual."
+              emptyMessage={
+                selectedChannel === 'Semua'
+                  ? 'Belum ada data roti terjual.'
+                  : `Belum ada roti terjual pada jalur ${selectedChannel}.`
+              }
             />
           </Card>
 
-          <Card padding="lg" className={styles.tableCard}>
-            <h2 className={styles.sectionTitle}>Detail Transaksi</h2>
+          <Card padding="lg" className="flex flex-col gap-4">
+            <h2 className="text-[18px] font-extrabold sm:text-[19px] md:text-[21px]">
+              Detail Transaksi
+            </h2>
             <Table
               columns={TRANSACTION_COLUMNS}
-              data={filteredTransactions}
+              data={displayedTransactions}
               rowKey="id"
               emptyMessage={`Belum ada transaksi pada jalur ${selectedChannel}.`}
             />

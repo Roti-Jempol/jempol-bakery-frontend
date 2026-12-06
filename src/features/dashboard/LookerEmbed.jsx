@@ -1,11 +1,8 @@
 import { useState } from 'react';
-import Button from '../../components/ui/Button';
-import Card from '../../components/ui/Card';
-import styles from './LookerEmbed.module.css';
+import { Button, Card, Skeleton } from '../../components/ui';
 
 /**
- * Komponen embed Looker Studio menggunakan iframe dari environment VITE_LOOKER_EMBED_URL.
- * Menampilkan placeholder jika URL belum diisi, dan pesan jelas jika gagal dimuat.
+ * Komponen embed Looker Studio dengan placeholder gradien madu persis seperti acuan original.
  */
 export default function LookerEmbed({
   url,
@@ -18,11 +15,15 @@ export default function LookerEmbed({
 
   if (!embedUrl) {
     return (
-      <div className={styles.placeholder} role="region" aria-label={title}>
-        <strong className={styles.placeholderTitle}>
+      <div
+        className="flex min-h-[280px] flex-col items-center justify-center gap-2 rounded-card border-[1.5px] border-cream-border bg-gradient-to-br from-honey-light to-honey p-8 text-center"
+        role="region"
+        aria-label={title}
+      >
+        <strong className="text-[19px] font-extrabold text-brown-dark">
           Area embed dashboard (hanya terlihat admin)
         </strong>
-        <p className={styles.placeholderDesc}>
+        <p className="max-w-[520px] text-[15px] text-brown-dark">
           Atur variabel <code>VITE_LOOKER_EMBED_URL</code> pada file <code>.env</code> untuk menampilkan grafik Looker Studio.
         </p>
       </div>
@@ -31,9 +32,11 @@ export default function LookerEmbed({
 
   if (hasError) {
     return (
-      <Card padding="lg" className={styles.errorCard}>
-        <strong className={styles.errorTitle}>Grafik Looker Studio gagal dimuat</strong>
-        <p className={styles.errorDesc}>
+      <Card padding="lg" className="flex flex-col items-center gap-3 text-center">
+        <strong className="text-[19px] font-black text-status-error">
+          Grafik Looker Studio gagal dimuat
+        </strong>
+        <p className="text-[15px] text-brown-medium">
           Periksa koneksi internet atau pastikan URL embed Looker Studio masih aktif dan dapat diakses.
         </p>
         <Button
@@ -52,17 +55,34 @@ export default function LookerEmbed({
   }
 
   return (
-    <div className={styles.frameWrapper}>
+    <div className="relative min-h-[440px] overflow-hidden rounded-card border-[1.5px] border-cream-border bg-cream-card shadow-card">
       {!isLoaded && (
-        <div className={styles.loadingOverlay} aria-live="polite">
-          Memuat grafik Looker Studio...
+        <div
+          className="absolute inset-0 flex flex-col justify-between bg-cream-card p-6"
+          role="status"
+          aria-busy="true"
+        >
+          <span className="sr-only">Memuat grafik Looker Studio...</span>
+          <div className="flex items-center justify-between gap-4">
+            <Skeleton className="h-5 w-48" />
+            <Skeleton className="h-4 w-28" />
+          </div>
+          <div className="flex flex-1 items-end gap-4 pt-8">
+            <Skeleton className="h-[38%] flex-1 rounded-t-[10px]" />
+            <Skeleton className="h-[62%] flex-1 rounded-t-[10px]" />
+            <Skeleton className="h-[48%] flex-1 rounded-t-[10px]" />
+            <Skeleton className="h-[82%] flex-1 rounded-t-[10px]" />
+            <Skeleton className="h-[56%] flex-1 rounded-t-[10px]" />
+            <Skeleton className="h-[74%] flex-1 rounded-t-[10px]" />
+            <Skeleton className="h-[90%] flex-1 rounded-t-[10px]" />
+          </div>
         </div>
       )}
       <iframe
         key={reloadKey}
         src={embedUrl}
         title={title}
-        className={styles.iframe}
+        className="block h-[440px] w-full border-0"
         loading="lazy"
         allowFullScreen
         sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"

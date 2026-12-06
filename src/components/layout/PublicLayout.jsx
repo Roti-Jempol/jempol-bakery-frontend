@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom';
 import { Button, Logo } from '../ui';
 import ChatWidget from '../../features/chatbot/ChatWidget';
 import { useChat } from '../../features/chatbot/useChat';
-import styles from './PublicLayout.module.css';
+import { cn } from '@/lib/utils';
 
 const PUBLIC_NAV_ITEMS = [
   { to: '/', label: 'Beranda', end: true },
@@ -25,17 +25,17 @@ export default function PublicLayout({ children = null }) {
   };
 
   return (
-    <div className={styles.shell}>
+    <div className="flex min-h-screen flex-col bg-cream">
       <a href="#public-main-content" className="skipLink">
         Lewati ke konten utama
       </a>
 
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <div className={styles.headerBar}>
+      <header className="border-b border-cream-border bg-cream">
+        <div className="mx-auto flex max-w-[1240px] flex-col items-stretch gap-4 px-4 py-3 sm:px-5 sm:py-4 md:flex-row md:items-center md:justify-between md:gap-6 md:px-8 md:py-5">
+          <div className="flex items-center justify-between">
             <Link
               to="/"
-              className={styles.brandLink}
+              className="inline-flex items-center rounded-[14px]"
               aria-label="Beranda Jempol Bakery"
               onClick={() => setIsMenuOpen(false)}
             >
@@ -44,7 +44,7 @@ export default function PublicLayout({ children = null }) {
 
             <button
               type="button"
-              className={styles.menuToggle}
+              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[9px] border-2 border-brown-dark bg-cream-card text-[22px] font-black text-brown-dark md:hidden cursor-pointer"
               aria-label={isMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
               aria-expanded={isMenuOpen}
               aria-controls="public-nav"
@@ -56,9 +56,10 @@ export default function PublicLayout({ children = null }) {
 
           <nav
             id="public-nav"
-            className={[styles.nav, isMenuOpen ? styles.navOpen : '']
-              .filter(Boolean)
-              .join(' ')}
+            className={cn(
+              'flex-col items-stretch gap-2 border-t border-cream-border pt-3 md:flex md:flex-row md:items-center md:gap-6 md:border-t-0 md:pt-0',
+              isMenuOpen ? 'flex' : 'hidden md:flex'
+            )}
             aria-label="Navigasi utama"
           >
             {PUBLIC_NAV_ITEMS.map((item) => (
@@ -68,9 +69,12 @@ export default function PublicLayout({ children = null }) {
                 end={item.end}
                 onClick={() => setIsMenuOpen(false)}
                 className={({ isActive }) =>
-                  [styles.navLink, isActive ? styles.navLinkActive : '']
-                    .filter(Boolean)
-                    .join(' ')
+                  cn(
+                    'inline-flex min-h-[40px] items-center rounded-[9px] px-3 py-2 text-[17px] transition-colors duration-150 md:rounded-btn',
+                    isActive
+                      ? 'bg-honey-pale font-extrabold text-brown-dark'
+                      : 'font-bold text-brown-medium hover:bg-honey-pale hover:text-brown-dark'
+                  )
                 }
               >
                 {item.label}
@@ -83,42 +87,58 @@ export default function PublicLayout({ children = null }) {
         </div>
       </header>
 
-      <main id="public-main-content" tabIndex={-1} className={styles.main}>
-        <div className={styles.container}>{children ?? <Outlet />}</div>
+      <main id="public-main-content" tabIndex={-1} className="flex-1">
+        <div className="mx-auto max-w-[1240px] px-4 pb-[112px] pt-5 sm:px-5 sm:pt-6 md:px-8 md:pb-16 md:pt-8">
+          {children ?? <Outlet />}
+        </div>
       </main>
 
-      <footer className={styles.footer}>
-        <div className={styles.footerInner}>
-          <div className={styles.footerGrid}>
-            <div className={styles.footerBrand}>
+      <footer className="mt-auto bg-brown-dark text-cream-card">
+        <div className="mx-auto max-w-[1240px] px-4 py-8 sm:px-5 sm:py-10 md:px-8 md:pb-8 md:pt-12">
+          <div className="grid grid-cols-1 gap-6 border-b border-[rgba(234,211,168,0.25)] pb-8 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-8">
+            <div className="flex flex-col items-start gap-4">
               <Logo size="sm" variant="solid" showText textTheme="light" />
-              <p className={styles.footerTagline}>
+              <p className="text-[15px] text-cream-dark">
                 Kebaikan rumahan di setiap gigitan.
               </p>
             </div>
 
-            <div className={styles.footerCol}>
-              <h3 className={styles.footerHeading}>Jam operasional</h3>
-              <p className={styles.footerText}>06.30 – 21.00 WITA</p>
-              <p className={styles.footerText}>Mengikuti jadwal tiap cabang &amp; lapak</p>
+            <div className="flex flex-col gap-2">
+              <h3 className="mb-1 text-[17px] font-extrabold text-cream-card">
+                Jam operasional
+              </h3>
+              <p className="text-[15px] text-cream-dark">06.30 – 21.00 WITA</p>
+              <p className="text-[15px] text-cream-dark">
+                Mengikuti jadwal tiap cabang &amp; lapak
+              </p>
             </div>
 
-            <div className={styles.footerCol}>
-              <h3 className={styles.footerHeading}>Lokasi</h3>
-              <p className={styles.footerText}>Samarinda, Kalimantan Timur</p>
-              <p className={styles.footerText}>
+            <div className="flex flex-col gap-2">
+              <h3 className="mb-1 text-[17px] font-extrabold text-cream-card">
+                Lokasi
+              </h3>
+              <p className="text-[15px] text-cream-dark">
+                Samarinda, Kalimantan Timur
+              </p>
+              <p className="text-[15px] text-cream-dark">
                 Gn. Lingai, Mangkupalas, Vorvoo, Wijaya Kusuma
               </p>
             </div>
 
-            <div className={styles.footerCol}>
-              <h3 className={styles.footerHeading}>Hubungi kami</h3>
-              <p className={styles.footerText}>Instagram @jempolbakery.smd</p>
-              <p className={styles.footerText}>WhatsApp 082323625549</p>
+            <div className="flex flex-col gap-2">
+              <h3 className="mb-1 text-[17px] font-extrabold text-cream-card">
+                Hubungi kami
+              </h3>
+              <p className="text-[15px] text-cream-dark">
+                Instagram @jempolbakery.smd
+              </p>
+              <p className="text-[15px] text-cream-dark">
+                WhatsApp 082323625549
+              </p>
             </div>
           </div>
 
-          <div className={styles.footerBottom}>
+          <div className="pt-6 text-[15px] text-cream-dark">
             <p>© 2026 Jempol Bakery. Diracik dengan sepenuh hati.</p>
           </div>
         </div>

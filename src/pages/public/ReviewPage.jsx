@@ -3,12 +3,11 @@ import { Link } from 'react-router-dom';
 import { Button, Card, Input, StarRating, Textarea } from '../../components/ui';
 import { submitReview } from '../../services/reviewService';
 import { stripDigits } from '../../utils/format';
-import styles from './ReviewPage.module.css';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
- * Halaman Beri Ulasan (/ulasan) dengan validasi klien dan state sukses sesuai desain 09 & 10.
+ * Halaman Beri Ulasan (/ulasan) persis seperti acuan original dengan full Tailwind CSS.
  */
 export default function ReviewPage() {
   const [name, setName] = useState('');
@@ -67,17 +66,22 @@ export default function ReviewPage() {
 
   if (isSubmitted) {
     return (
-      <div className={styles.successWrap}>
-        <Card padding="lg" className={styles.successCard}>
-          <div className={styles.successInner}>
-            <div className={styles.successIcon} aria-hidden="true">
+      <div className="flex justify-center py-10">
+        <Card padding="lg" className="w-full max-w-[720px]">
+          <div className="flex flex-col items-center gap-4 px-4 py-6 text-center">
+            <div
+              className="inline-flex h-[88px] w-[88px] items-center justify-center rounded-modal bg-status-success text-[40px] font-extrabold text-cream-card"
+              aria-hidden="true"
+            >
               ✓
             </div>
-            <h1 className={styles.successTitle}>Terima kasih!</h1>
-            <p className={styles.successDesc}>
+            <h1 className="text-[26px] font-extrabold text-brown-dark sm:text-[30px] md:text-[38px]">
+              Terima kasih!
+            </h1>
+            <p className="max-w-[480px] text-brown-medium">
               Ulasan kamu sudah kami terima. Ulasan ini hanya dibaca oleh tim Jempol Bakery.
             </p>
-            <div className={styles.successActions}>
+            <div className="mt-2 flex flex-wrap justify-center gap-4">
               <Link to="/">
                 <Button variant="dark">Kembali ke Beranda</Button>
               </Link>
@@ -92,18 +96,20 @@ export default function ReviewPage() {
   }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.container}>
-        <header className={styles.header}>
-          <h1 className={styles.title}>Beri Ulasan</h1>
-          <p className={styles.subtitle}>
+    <div className="flex justify-center">
+      <div className="flex w-full max-w-[720px] flex-col gap-6">
+        <header className="flex flex-col gap-2">
+          <h1 className="text-[26px] font-extrabold text-brown-dark sm:text-[30px] md:text-[38px]">
+            Beri Ulasan
+          </h1>
+          <p className="text-brown-medium">
             Ceritakan pengalamanmu bersama Jempol Bakery.
           </p>
         </header>
 
         <Card padding="lg">
-          <form className={styles.form} onSubmit={handleSubmit} noValidate>
-            <div className={styles.row}>
+          <form className="flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
+            <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
               <Input
                 label="Nama (boleh dikosongkan)"
                 placeholder="Nama kamu"
@@ -123,7 +129,7 @@ export default function ReviewPage() {
               />
             </div>
 
-            <div className={styles.ratingField}>
+            <div className="flex flex-col gap-2">
               <StarRating
                 label="Penilaian"
                 value={rating}
@@ -133,7 +139,7 @@ export default function ReviewPage() {
                 }}
               />
               {errors.rating && (
-                <p className={styles.fieldError} role="alert">
+                <p className="text-[15px] font-bold text-status-error" role="alert">
                   {errors.rating}
                 </p>
               )}
@@ -151,7 +157,7 @@ export default function ReviewPage() {
             />
 
             {submitError && (
-              <p className={styles.fieldError} role="alert">
+              <p className="text-[15px] font-bold text-status-error" role="alert">
                 {submitError}
               </p>
             )}
@@ -160,7 +166,7 @@ export default function ReviewPage() {
               {isSubmitting ? 'Mengirim Ulasan...' : 'Kirim Ulasan'}
             </Button>
 
-            <p className={styles.privacyNote}>
+            <p className="text-[15px] text-brown-medium">
               Ulasan tidak ditampilkan ke publik.
             </p>
           </form>

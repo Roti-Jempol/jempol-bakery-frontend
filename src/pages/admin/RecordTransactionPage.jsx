@@ -5,8 +5,10 @@ import {
   EmptyState,
   Input,
   SegmentedControl,
+  Skeleton,
   Stepper,
   Table,
+  TableSkeleton,
   Toast,
 } from '../../components/ui';
 import { useProducts } from '../../features/products/useProducts';
@@ -19,7 +21,6 @@ import {
   formatTanggal,
   getTodayISO,
 } from '../../utils/format';
-import styles from './RecordTransactionPage.module.css';
 
 const CHANNEL_OPTIONS = ['Toko', 'Mobil', 'Online'];
 
@@ -36,8 +37,7 @@ const TODAY_COLUMNS = [
 ];
 
 /**
- * Halaman Catat Transaksi (/admin/transaksi) sesuai acuan 04-catat-transaksi.
- * Tidak mencakup pencatatan pengeluaran.
+ * Halaman Catat Transaksi (/admin/transaksi).
  */
 export default function RecordTransactionPage() {
   const todayISO = getTodayISO();
@@ -164,20 +164,28 @@ export default function RecordTransactionPage() {
       : formatTanggal(tanggal);
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Catat Transaksi</h1>
-        <p className={styles.subtitle}>Pilih jalur, pilih roti, lalu simpan.</p>
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-[26px] font-extrabold sm:text-[30px] md:text-[38px]">
+          Catat Transaksi
+        </h1>
+        <p className="text-brown-medium">
+          Pilih jalur, pilih roti, lalu simpan.
+        </p>
       </header>
 
-      <form className={styles.mainGrid} onSubmit={handleSave} noValidate>
-        <Card padding="lg" className={styles.leftCard}>
-          <div className={styles.formStack}>
+      <form
+        className="grid grid-cols-1 items-start gap-6 min-[961px]:grid-cols-[1.45fr_1fr]"
+        onSubmit={handleSave}
+        noValidate
+      >
+        <Card padding="lg" className="w-full">
+          <div className="flex flex-col gap-5">
             <Input
               label="Tanggal"
               type="date"
               compact
-              className={styles.dateInput}
+              className="max-w-[210px]"
               value={tanggal}
               helper={dateHelperText}
               onChange={(e) => setTanggal(e.target.value)}
@@ -193,51 +201,78 @@ export default function RecordTransactionPage() {
               }}
             />
 
-            <div className={styles.productSection}>
-              <h2 className={styles.sectionLabel}>Pilih roti dan jumlahnya</h2>
+            <div className="flex flex-col gap-3">
+              <h2 className="text-[17px] font-extrabold">
+                Pilih roti dan jumlahnya
+              </h2>
 
               {productsLoading && (
-                <p className={styles.stateText}>Memuat daftar roti...</p>
+                <div
+                  className="flex flex-col gap-3"
+                  role="status"
+                  aria-busy="true"
+                >
+                  <span className="sr-only">Memuat daftar roti...</span>
+                  {Array.from({ length: 5 }).map((_, idx) => (
+                    <div
+                      key={idx}
+                      className="flex flex-col items-start justify-between gap-4 border-b border-cream-border py-3 last:border-b-0 min-[481px]:flex-row min-[481px]:items-center"
+                    >
+                      <div className="flex items-center gap-3">
+                        <Skeleton className="h-[56px] w-[56px] shrink-0 rounded-[9px]" />
+                        <div className="flex flex-col gap-2">
+                          <Skeleton className="h-4 w-32" />
+                          <Skeleton className="h-3.5 w-20" />
+                        </div>
+                      </div>
+                      <Skeleton className="h-10 w-[124px] rounded-btn" />
+                    </div>
+                  ))}
+                </div>
               )}
 
               {!productsLoading && productsError && (
-                <div className={styles.inlineErrorBox}>
-                  <p className={styles.errorText}>{productsError}</p>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={refetchProducts}
-                  >
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[15px] font-bold text-status-error">
+                    {productsError}
+                  </p>
+                  <Button variant="outline" size="sm" onClick={refetchProducts}>
                     Coba Lagi
                   </Button>
                 </div>
               )}
 
               {!productsLoading && !productsError && products.length === 0 && (
-                <p className={styles.stateText}>
+                <p className="font-bold text-brown-medium">
                   Belum ada roti di katalog. Tambahkan produk terlebih dahulu.
                 </p>
               )}
 
               {!productsLoading && !productsError && products.length > 0 && (
-                <div className={styles.productList}>
-                  {products.map((product) => (
-                    <div key={product.id} className={styles.productRow}>
-                      <div className={styles.productInfo}>
-                        <div className={styles.thumb}>
+                <div className="flex flex-col gap-3">
+                  {products.map((product, idx) => (
+                    <div
+                      key={product.id}
+                      style={{ animationDelay: `${Math.min(idx, 7) * 40}ms` }}
+                      className="flex flex-col items-start justify-between gap-4 border-b border-cream-border py-3 last:border-b-0 animate-product-enter motion-reduce:animate-none min-[481px]:flex-row min-[481px]:items-center"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-[56px] w-[56px] shrink-0 items-center justify-center overflow-hidden rounded-[9px] bg-gradient-to-br from-honey-light to-honey text-[13px] font-extrabold text-brown-dark">
                           {product.imageUrl ? (
                             <img
                               src={product.imageUrl}
                               alt={product.name}
-                              className={styles.thumbImg}
+                              className="h-full w-full object-cover"
                             />
                           ) : (
                             <span>Foto</span>
                           )}
                         </div>
                         <div>
-                          <div className={styles.productName}>{product.name}</div>
-                          <div className={styles.productPrice}>
+                          <div className="font-extrabold text-brown-dark">
+                            {product.name}
+                          </div>
+                          <div className="text-[15px] text-brown-medium">
                             {formatRupiah(product.price)}
                           </div>
                         </div>
@@ -257,17 +292,26 @@ export default function RecordTransactionPage() {
           </div>
         </Card>
 
-        <Card variant="highlight" padding="lg" className={styles.summaryCard}>
-          <h2 className={styles.summaryTitle}>Ringkasan</h2>
+        <Card
+          variant="highlight"
+          padding="lg"
+          className="flex flex-col gap-4 min-[961px]:sticky min-[961px]:top-6"
+        >
+          <h2 className="text-[18px] font-extrabold sm:text-[19px] md:text-[21px]">
+            Ringkasan
+          </h2>
 
-          <div className={styles.summaryItems}>
+          <div className="flex flex-col gap-2 border-b border-cream-border pb-4">
             {selectedItems.length === 0 ? (
-              <p className={styles.emptySummary}>
+              <p className="text-[15px] text-brown-medium">
                 Belum ada roti yang dipilih.
               </p>
             ) : (
               selectedItems.map(({ product, jumlah }) => (
-                <div key={product.id} className={styles.summaryRow}>
+                <div
+                  key={product.id}
+                  className="flex items-center justify-between gap-3 text-[17px]"
+                >
                   <span>
                     {jumlah} × {product.name}
                   </span>
@@ -277,15 +321,15 @@ export default function RecordTransactionPage() {
             )}
           </div>
 
-          <div className={styles.totalRow}>
-            <span className={styles.totalLabel}>Total</span>
-            <strong className={styles.totalValue}>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-[19px] font-extrabold">Total</span>
+            <strong className="text-[22px] font-extrabold sm:text-[24px] md:text-[28px]">
               {formatRupiah(totalAmount)}
             </strong>
           </div>
 
           {validationError && (
-            <p className={styles.errorText} role="alert">
+            <p className="text-[15px] font-bold text-status-error" role="alert">
               {validationError}
             </p>
           )}
@@ -302,11 +346,18 @@ export default function RecordTransactionPage() {
         </Card>
       </form>
 
-      <Card padding="lg" className={styles.historyCard}>
-        <h2 className={styles.historyTitle}>Transaksi Hari Ini</h2>
+      <Card padding="lg" className="flex flex-col gap-4">
+        <h2 className="text-[18px] font-extrabold sm:text-[19px] md:text-[21px]">
+          Transaksi Hari Ini
+        </h2>
 
         {trxLoading && (
-          <p className={styles.stateText}>Memuat transaksi...</p>
+          <TableSkeleton
+            rows={4}
+            columns={4}
+            inCard={false}
+            label="Memuat transaksi..."
+          />
         )}
 
         {!trxLoading && trxError && (

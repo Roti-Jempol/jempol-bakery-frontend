@@ -1,15 +1,15 @@
 import { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Button, Card, Chip, EmptyState, Input } from '../../components/ui';
+import { Button, Chip, EmptyState, Input } from '../../components/ui';
 import ProductCard from '../../features/products/ProductCard';
+import { ProductGridSkeleton } from '../../features/products/ProductCardSkeleton';
 import { PRODUCT_CATEGORIES } from '../../mocks/products';
 import { useProducts } from '../../features/products/useProducts';
 import { useChat } from '../../features/chatbot/useChat';
 import { stripDigits } from '../../utils/format';
-import styles from './CatalogPage.module.css';
 
 /**
- * Halaman Katalog (/katalog) dengan pencarian dan filter chip kategori di sisi klien.
+ * Halaman Katalog (/katalog) persis seperti acuan original dengan full Tailwind CSS.
  */
 export default function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -51,16 +51,18 @@ export default function CatalogPage() {
   };
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>Katalog Roti</h1>
-        <p className={styles.subtitle}>
+    <div className="flex flex-col gap-8">
+      <header className="flex flex-col gap-2">
+        <h1 className="text-[26px] font-extrabold text-brown-dark sm:text-[30px] md:text-[38px]">
+          Katalog Roti
+        </h1>
+        <p className="text-brown-medium">
           Semua roti buatan Jempol Bakery. Pilih favoritmu.
         </p>
       </header>
 
-      <div className={styles.filterBar}>
-        <div className={styles.searchWrap}>
+      <div className="flex flex-col items-stretch gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="min-w-0 flex-1">
           <Input
             id="katalog-search"
             compact
@@ -70,7 +72,11 @@ export default function CatalogPage() {
             onChange={(e) => setSearchQuery(stripDigits(e.target.value))}
           />
         </div>
-        <div className={styles.chipsWrap} role="group" aria-label="Filter kategori roti">
+        <div
+          className="flex flex-wrap gap-2"
+          role="group"
+          aria-label="Filter kategori roti"
+        >
           {PRODUCT_CATEGORIES.map((category) => (
             <Chip
               key={category}
@@ -84,9 +90,7 @@ export default function CatalogPage() {
       </div>
 
       {isLoading && (
-        <Card padding="lg">
-          <p className={styles.loadingText}>Memuat katalog roti...</p>
-        </Card>
+        <ProductGridSkeleton count={8} label="Memuat katalog roti..." />
       )}
 
       {!isLoading && error && (
@@ -123,9 +127,13 @@ export default function CatalogPage() {
       )}
 
       {!isLoading && !error && filteredProducts.length > 0 && (
-        <div className={styles.grid}>
-          {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {filteredProducts.map((product, idx) => (
+            <ProductCard
+              key={`${selectedCategory}-${product.id}`}
+              product={product}
+              index={idx}
+            />
           ))}
         </div>
       )}

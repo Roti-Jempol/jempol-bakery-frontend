@@ -1,7 +1,5 @@
-import styles from './Stepper.module.css';
-
 /**
- * Pengatur jumlah (- 0 +) untuk pencatatan item roti dengan tombol bulat besar.
+ * Pengatur jumlah (- 0 +) dengan tombol kotak membulat 36px persis seperti acuan original.
  */
 export default function Stepper({
   value = 0,
@@ -24,22 +22,29 @@ export default function Stepper({
   };
 
   return (
-    <div className={styles.stepper} role="group" aria-label={`Atur ${itemLabel}`}>
+    <div
+      className="inline-flex items-center gap-3"
+      role="group"
+      aria-label={`Atur ${itemLabel}`}
+    >
       <button
         type="button"
-        className={styles.circleBtn}
+        className="inline-flex h-9 w-9 items-center justify-center rounded-[9px] border border-[rgba(123,74,42,0.24)] bg-honey-pale text-[18px] font-bold leading-none text-brown-dark transition-all duration-150 hover:border-brown-dark hover:bg-honey active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
         onClick={handleDecrement}
         disabled={disabled || numericValue <= min}
         aria-label={`Kurangi ${itemLabel}`}
       >
         −
       </button>
-      <span className={styles.value} aria-live="polite">
+      <span
+        className="min-w-[28px] text-center text-[19px] font-extrabold text-brown-dark"
+        aria-live="polite"
+      >
         {numericValue}
       </span>
       <button
         type="button"
-        className={styles.circleBtn}
+        className="inline-flex h-9 w-9 items-center justify-center rounded-[9px] border border-[rgba(123,74,42,0.24)] bg-honey-pale text-[18px] font-bold leading-none text-brown-dark transition-all duration-150 hover:border-brown-dark hover:bg-honey active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
         onClick={handleIncrement}
         disabled={disabled || numericValue >= max}
         aria-label={`Tambah ${itemLabel}`}

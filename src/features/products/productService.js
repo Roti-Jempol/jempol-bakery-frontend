@@ -1,4 +1,4 @@
-import api from '../../services/api';
+import api, { API_BASE_URL } from '../../services/api';
 import {
   donatGulaImg,
   rotiAbonImg,
@@ -30,7 +30,11 @@ const PRODUCT_IMAGE_FALLBACKS = [
 
 function resolveProductImage(rawImage, name) {
   if (rawImage) {
-    return rawImage;
+    const trimmed = String(rawImage).trim();
+    if (trimmed.startsWith('/uploads/')) {
+      return `${API_BASE_URL}${trimmed}`;
+    }
+    return trimmed;
   }
   const normalizedName = String(name || '').toLowerCase();
   const matched = PRODUCT_IMAGE_FALLBACKS.find((entry) =>
@@ -60,13 +64,50 @@ function shouldUseMockFallback(error) {
   return USE_MOCK_FALLBACK && !error?.response;
 }
 
+function extractProductFields(payload) {
+  if (payload instanceof FormData) {
+    const imageFile = payload.get('foto');
+    const hasFile = imageFile instanceof File && imageFile.size > 0;
+    const fotoUrlValue = payload.get('foto_url');
+    return {
+      nama: payload.has('nama') ? String(payload.get('nama') || '') : undefined,
+      kategori: payload.has('kategori')
+        ? String(payload.get('kategori') || '')
+        : undefined,
+      harga: payload.has('harga') ? Number(payload.get('harga') || 0) : undefined,
+      foto_url: hasFile
+        ? URL.createObjectURL(imageFile)
+        : fotoUrlValue != null
+          ? String(fotoUrlValue)
+          : undefined,
+    };
+  }
+
+  return {
+    nama: payload?.nama,
+    kategori: payload?.kategori,
+    harga: payload?.harga !== undefined ? Number(payload.harga) : undefined,
+    foto_url: payload?.foto_url,
+  };
+}
+
 /**
  * Mengambil daftar produk roti dari GET /api/v1/products.
+ * Mendukung query opsional ?kategori=...&q=... sesuai kontrak Postman.
+ * @param {{ kategori?: string, q?: string }} [filters]
  * @returns {Promise<{ products: Array, isMock: boolean }>}
  */
-export async function getProducts() {
+export async function getProducts({ kategori, q } = {}) {
+  const params = {};
+  if (kategori && kategori !== 'Semua') {
+    params.kategori = kategori;
+  }
+  if (q && String(q).trim()) {
+    params.q = String(q).trim();
+  }
+
   try {
-    const response = await api.get('/api/v1/products');
+    const response = await api.get('/api/v1/products', { params });
     const payload = response.data?.data ?? response.data;
     const rawList = Array.isArray(payload)
       ? payload
@@ -79,8 +120,15 @@ export async function getProducts() {
     };
   } catch (error) {
     if (shouldUseMockFallback(error)) {
+      const queryLower = (params.q || '').toLowerCase();
+      const filtered = mockProductStore.filter((item) => {
+        const matchCategory = !params.kategori || item.category === params.kategori;
+        const matchQuery =
+          !queryLower || item.name.toLowerCase().includes(queryLower);
+        return matchCategory && matchQuery;
+      });
       return {
-        products: [...mockProductStore],
+        products: filtered,
         isMock: true,
       };
     }
@@ -89,31 +137,47 @@ export async function getProducts() {
 }
 
 /**
- * Menambahkan produk baru ke POST /api/v1/products menggunakan multipart/form-data.
- * Field sesuai backend: nama, kategori, harga, foto.
- * @param {FormData} formData
+ * Mengambil detail satu produk berdasarkan ID melalui GET /api/v1/products/:id.
+ * @param {string} id
  */
-export async function createProduct(formData) {
+export async function getProductById(id) {
   try {
-    const response = await api.post('/api/v1/products', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    const response = await api.get(`/api/v1/products/${id}`);
     const payload = response.data?.data ?? response.data;
     const raw = payload?.product ?? payload;
     return normalizeProduct(raw);
   } catch (error) {
     if (shouldUseMockFallback(error)) {
-      const imageFile = formData.get('foto');
-      const previewUrl =
-        imageFile instanceof File && imageFile.size > 0
-          ? URL.createObjectURL(imageFile)
-          : '';
+      const found = mockProductStore.find((item) => item.id === String(id));
+      if (!found) {
+        throw new Error(`Produk dengan ID '${id}' tidak ditemukan.`);
+      }
+      return found;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Menambahkan produk baru ke POST /api/v1/products.
+ * Mendukung FormData (nama, kategori, harga, foto) maupun JSON (nama, kategori, harga, foto_url).
+ * @param {FormData | { nama: string, kategori: string, harga: number, foto_url?: string }} payload
+ */
+export async function createProduct(payload) {
+  try {
+    const response = await api.post('/api/v1/products', payload);
+    const body = response.data?.data ?? response.data;
+    const raw = body?.product ?? body;
+    return normalizeProduct(raw);
+  } catch (error) {
+    if (shouldUseMockFallback(error)) {
+      const fields = extractProductFields(payload);
       const created = normalizeProduct({
         id: `roti-${Date.now()}`,
-        nama: String(formData.get('nama') || ''),
-        kategori: String(formData.get('kategori') || 'Roti Manis'),
-        harga: Number(formData.get('harga') || 0),
-        foto_url: previewUrl,
+        nama: fields.nama || '',
+        kategori: fields.kategori || 'Roti Manis',
+        harga: Number(fields.harga || 0),
+        foto_url: fields.foto_url || '',
         isFavorite: false,
       });
       mockProductStore = [created, ...mockProductStore];
@@ -124,33 +188,34 @@ export async function createProduct(formData) {
 }
 
 /**
- * Memperbarui produk ke PUT /api/v1/products/:id menggunakan multipart/form-data.
+ * Memperbarui produk ke PUT /api/v1/products/:id.
+ * Mendukung FormData maupun JSON parsial (misal { harga: 10000 }).
  * @param {string} id
- * @param {FormData} formData
+ * @param {FormData | { nama?: string, kategori?: string, harga?: number, foto_url?: string }} payload
  */
-export async function updateProduct(id, formData) {
+export async function updateProduct(id, payload) {
   try {
-    const response = await api.put(`/api/v1/products/${id}`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    const payload = response.data?.data ?? response.data;
-    const raw = payload?.product ?? payload;
+    const response = await api.put(`/api/v1/products/${id}`, payload);
+    const body = response.data?.data ?? response.data;
+    const raw = body?.product ?? body;
     return normalizeProduct(raw);
   } catch (error) {
     if (shouldUseMockFallback(error)) {
-      const imageFile = formData.get('foto');
-      const hasNewImage = imageFile instanceof File && imageFile.size > 0;
-      const newPreviewUrl = hasNewImage ? URL.createObjectURL(imageFile) : null;
+      const fields = extractProductFields(payload);
 
       let updatedItem = null;
       mockProductStore = mockProductStore.map((item) => {
         if (item.id !== String(id)) return item;
         updatedItem = {
           ...item,
-          name: String(formData.get('nama') || item.name),
-          category: String(formData.get('kategori') || item.category),
-          price: Number(formData.get('harga') || item.price),
-          imageUrl: newPreviewUrl ?? item.imageUrl,
+          name: fields.nama !== undefined ? fields.nama : item.name,
+          category:
+            fields.kategori !== undefined ? fields.kategori : item.category,
+          price: fields.harga !== undefined ? fields.harga : item.price,
+          imageUrl:
+            fields.foto_url !== undefined
+              ? resolveProductImage(fields.foto_url, fields.nama ?? item.name)
+              : item.imageUrl,
         };
         return updatedItem;
       });
