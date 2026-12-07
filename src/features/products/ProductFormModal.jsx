@@ -1,6 +1,15 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ImagePlus, Trash2, Upload } from 'lucide-react';
-import { Button, Input, Modal, Select } from '../../components/ui';
+import { Crop, ImagePlus, Trash2, Upload } from 'lucide-react';
+import { toast } from 'sonner';
+import {
+  Button,
+  ConfirmDialog,
+  Input,
+  Modal,
+  Select,
+} from '../../components/ui';
+import ImageCropper from './ImageCropper';
+import { cropImageToFile } from '../../utils/cropImage';
 import { formatRibuan, onlyDigits, stripDigits } from '../../utils/format';
 import { cn } from '@/lib/utils';
 
@@ -8,6 +17,13 @@ const CATEGORY_OPTIONS = ['Roti Manis', 'Roti Gurih', 'Roti Tawar'];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png'];
 const ALLOWED_EXTENSIONS = /\.(jpe?g|png)$/i;
+
+function resolveMimeType(file) {
+  if (file?.type && ALLOWED_MIME_TYPES.includes(file.type)) {
+    return file.type;
+  }
+  return /\.png$/i.test(file?.name || '') ? 'image/png' : 'image/jpeg';
+}
 
 /**
  * Modal Tambah atau Ubah Produk dengan pratinjau 4:3 bersih selaras tampilan katalog.
@@ -26,19 +42,39 @@ export default function ProductFormModal({
   const [name, setName] = useState('');
   const [category, setCategory] = useState('Roti Manis');
   const [priceDigits, setPriceDigits] = useState('');
+  const [rawFile, setRawFile] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
+  const [cropSource, setCropSource] = useState(null);
+  const [cropImageUrl, setCropImageUrl] = useState('');
+  const [isCroppingImage, setIsCroppingImage] = useState(false);
+  const [cropError, setCropError] = useState('');
+  const [isConfirmRemoveOpen, setIsConfirmRemoveOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setRawFile(null);
+      setCropSource(null);
+      setCropImageUrl('');
+      setIsCroppingImage(false);
+      setCropError('');
+      setIsConfirmRemoveOpen(false);
+      return;
+    }
     setName(stripDigits(initialProduct?.name || ''));
     setCategory(initialProduct?.category || 'Roti Manis');
     setPriceDigits(initialProduct?.price ? onlyDigits(initialProduct.price) : '');
+    setRawFile(null);
     setSelectedFile(null);
     setPreviewUrl(initialProduct?.imageUrl || '');
+    setCropSource(null);
+    setCropImageUrl('');
+    setIsCroppingImage(false);
+    setCropError('');
+    setIsConfirmRemoveOpen(false);
     setIsDragging(false);
     setErrors({});
     setSubmitError('');
@@ -54,14 +90,26 @@ export default function ProductFormModal({
     return () => URL.revokeObjectURL(objectUrl);
   }, [selectedFile]);
 
+  useEffect(() => {
+    if (!cropSource) {
+      setCropImageUrl('');
+      return undefined;
+    }
+    if (cropSource.file) {
+      const objectUrl = URL.createObjectURL(cropSource.file);
+      setCropImageUrl(objectUrl);
+      return () => URL.revokeObjectURL(objectUrl);
+    }
+    setCropImageUrl(cropSource.url || '');
+    return undefined;
+  }, [cropSource]);
+
   const processSelectedFile = (file) => {
     if (!file) return;
 
     const isValidType =
       ALLOWED_MIME_TYPES.includes(file.type) || ALLOWED_EXTENSIONS.test(file.name);
     if (!isValidType) {
-      setSelectedFile(null);
-      setPreviewUrl(initialProduct?.imageUrl || '');
       setErrors((prev) => ({
         ...prev,
         image: 'Format foto harus JPG atau PNG.',
@@ -71,8 +119,6 @@ export default function ProductFormModal({
     }
 
     if (file.size > MAX_IMAGE_BYTES) {
-      setSelectedFile(null);
-      setPreviewUrl(initialProduct?.imageUrl || '');
       setErrors((prev) => ({
         ...prev,
         image: 'Ukuran foto maksimal 5 MB.',
@@ -82,7 +128,15 @@ export default function ProductFormModal({
     }
 
     setErrors((prev) => ({ ...prev, image: '' }));
-    setSelectedFile(file);
+    setCropError('');
+    setCropSource({
+      file,
+      fileName: file.name,
+      mimeType: resolveMimeType(file),
+    });
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const handleFileChange = (event) => {
@@ -107,13 +161,71 @@ export default function ProductFormModal({
     processSelectedFile(file);
   };
 
+  const handleOpenRecrop = () => {
+    setCropError('');
+    if (rawFile) {
+      setCropSource({
+        file: rawFile,
+        fileName: rawFile.name,
+        mimeType: resolveMimeType(rawFile),
+      });
+      return;
+    }
+    if (previewUrl) {
+      const slug =
+        name
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'foto-produk';
+      const isPng = /\.png($|\?)/i.test(previewUrl);
+      setCropSource({
+        url: previewUrl,
+        fileName: `${slug}${isPng ? '.png' : '.jpg'}`,
+        mimeType: isPng ? 'image/png' : 'image/jpeg',
+      });
+    }
+  };
+
+  const handleCancelCrop = () => {
+    if (isCroppingImage) return;
+    setCropSource(null);
+    setCropError('');
+  };
+
+  const handleConfirmCrop = async (croppedAreaPixels) => {
+    if (!cropSource || !cropImageUrl) return;
+    setIsCroppingImage(true);
+    setCropError('');
+    try {
+      const croppedFile = await cropImageToFile(cropImageUrl, croppedAreaPixels, {
+        fileName: cropSource.fileName,
+        mimeType: cropSource.mimeType,
+        maxBytes: MAX_IMAGE_BYTES,
+      });
+      if (cropSource.file) {
+        setRawFile(cropSource.file);
+      }
+      setSelectedFile(croppedFile);
+      setErrors((prev) => ({ ...prev, image: '' }));
+      setCropSource(null);
+    } catch (err) {
+      setCropError(err?.message || 'Gagal memotong foto. Silakan coba lagi.');
+    } finally {
+      setIsCroppingImage(false);
+    }
+  };
+
   const handleRemovePhoto = () => {
+    setRawFile(null);
     setSelectedFile(null);
     setPreviewUrl('');
     setErrors((prev) => ({ ...prev, image: '' }));
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
+    setIsConfirmRemoveOpen(false);
+    toast.success('Foto produk dihapus.');
   };
 
   const validate = () => {
@@ -160,14 +272,33 @@ export default function ProductFormModal({
     }
   };
 
+  const isCropping = Boolean(cropSource);
+
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={isEditMode ? 'Ubah Produk' : 'Tambah Produk'}
-      size="md"
-    >
-      <form className="flex flex-col gap-5" onSubmit={handleFormSubmit} noValidate>
+    <>
+      <Modal
+        isOpen={isOpen}
+        onClose={isCropping ? handleCancelCrop : onClose}
+        title={
+          isCropping
+            ? 'Atur & Potong Foto'
+            : isEditMode
+              ? 'Ubah Produk'
+              : 'Tambah Produk'
+        }
+        size="md"
+      >
+      {isCropping && cropImageUrl ? (
+        <ImageCropper
+          imageSrc={cropImageUrl}
+          aspect={4 / 3}
+          isProcessing={isCroppingImage}
+          error={cropError}
+          onCancel={handleCancelCrop}
+          onConfirm={handleConfirmCrop}
+        />
+      ) : (
+        <form className="flex flex-col gap-5" onSubmit={handleFormSubmit} noValidate>
         <div className="flex flex-col gap-2">
           <input
             ref={fileInputRef}
@@ -192,7 +323,18 @@ export default function ProductFormModal({
                 <p className="truncate text-center text-[13px] font-semibold text-brown-medium">
                   {selectedFile ? selectedFile.name : 'Pratinjau katalog (4:3)'}
                 </p>
-                <div className="flex items-center justify-center gap-2">
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleOpenRecrop}
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <Crop className="h-3.5 w-3.5" aria-hidden="true" />
+                      Potong
+                    </span>
+                  </Button>
                   <Button variant="outline" size="sm" asChild>
                     <label
                       htmlFor={fileInputId}
@@ -206,7 +348,7 @@ export default function ProductFormModal({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={handleRemovePhoto}
+                    onClick={() => setIsConfirmRemoveOpen(true)}
                     className="text-status-error hover:bg-status-error-bg hover:text-status-error"
                   >
                     <span className="inline-flex items-center gap-1.5">
@@ -298,7 +440,20 @@ export default function ProductFormModal({
             {isSubmitting ? 'Menyimpan...' : 'Simpan'}
           </Button>
         </div>
-      </form>
+        </form>
+      )}
     </Modal>
+
+      <ConfirmDialog
+        isOpen={isConfirmRemoveOpen}
+        onClose={() => setIsConfirmRemoveOpen(false)}
+        onConfirm={handleRemovePhoto}
+        title="Hapus Foto Produk?"
+        message="Yakin ingin menghapus foto ini dari produk?"
+        confirmLabel="Ya, Hapus"
+        cancelLabel="Batal"
+        confirmVariant="danger"
+      />
+    </>
   );
 }
