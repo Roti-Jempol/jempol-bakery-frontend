@@ -13,7 +13,7 @@ import { cropImageToFile } from '../../utils/cropImage';
 import { formatRibuan, onlyDigits, stripDigits } from '../../utils/format';
 import { cn } from '@/lib/utils';
 
-const CATEGORY_OPTIONS = ['Roti Manis', 'Roti Gurih', 'Roti Tawar'];
+const CATEGORY_OPTIONS = ['Roti Manis', 'Roti Gurih'];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png'];
 const ALLOWED_EXTENSIONS = /\.(jpe?g|png)$/i;

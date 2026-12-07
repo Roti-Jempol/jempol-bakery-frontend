@@ -4,7 +4,6 @@ export const PRODUCT_CATEGORIES = [
   'Semua',
   'Roti Manis',
   'Roti Gurih',
-  'Roti Tawar',
 ];
 
 export function filterProducts(products, { searchQuery = '', category = 'Semua' } = {}) {

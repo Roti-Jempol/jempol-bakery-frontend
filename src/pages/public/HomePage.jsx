@@ -5,12 +5,8 @@ import {
   berandaRoti3Img,
   ilustrasiKeranjangRotiImg,
   ilustrasiRotiMelayangImg,
-  rotiKejuImg,
-  rotiSosisImg,
-  rotiSusuImg,
-  rotiTawarImg,
 } from '../../assets';
-import { Button, Card, EmptyState } from '../../components/ui';
+import { Button, Card, EmptyState, Skeleton } from '../../components/ui';
 import ProductCard from '../../features/products/ProductCard';
 import { ProductGridSkeleton } from '../../features/products/ProductCardSkeleton';
 import { useChat } from '../../features/chatbot/useChat';
@@ -18,11 +14,38 @@ import { useProducts } from '../../features/products/useProducts';
 import { cn } from '@/lib/utils';
 
 const CATEGORY_TILES = [
-  { label: 'Semua Roti', category: 'Semua', image: rotiKejuImg },
-  { label: 'Roti Manis', category: 'Roti Manis', image: rotiSusuImg },
-  { label: 'Roti Gurih', category: 'Roti Gurih', image: rotiSosisImg },
-  { label: 'Roti Tawar', category: 'Roti Tawar', image: rotiTawarImg },
+  { label: 'Semua Roti', category: 'Semua' },
+  { label: 'Roti Manis', category: 'Roti Manis' },
+  { label: 'Roti Gurih', category: 'Roti Gurih' },
 ];
+
+function pickCategoryImages(products, preferredExcludeIds = new Set()) {
+  const withPhoto = products.filter((item) => Boolean(item.imageUrl));
+  const usedUrls = new Set();
+
+  const pickFrom = (pool) => {
+    const chosen =
+      pool.find(
+        (item) => !usedUrls.has(item.imageUrl) && !preferredExcludeIds.has(item.id)
+      ) ||
+      pool.find((item) => !usedUrls.has(item.imageUrl)) ||
+      pool[0];
+
+    if (!chosen) return '';
+    usedUrls.add(chosen.imageUrl);
+    return chosen.imageUrl;
+  };
+
+  return {
+    'Roti Manis': pickFrom(
+      withPhoto.filter((item) => item.category === 'Roti Manis')
+    ),
+    'Roti Gurih': pickFrom(
+      withPhoto.filter((item) => item.category === 'Roti Gurih')
+    ),
+    Semua: pickFrom(withPhoto),
+  };
+}
 
 const ABOUT_PHOTOS = [
   {
@@ -76,6 +99,8 @@ export default function HomePage() {
   const displayedFavorites = (
     favoriteProducts.length > 0 ? favoriteProducts : products
   ).slice(0, 4);
+  const favoriteIds = new Set(displayedFavorites.map((item) => item.id));
+  const categoryImages = pickCategoryImages(products, favoriteIds);
 
   return (
     <div className="flex flex-col gap-10 sm:gap-12 lg:gap-16">
@@ -132,23 +157,33 @@ export default function HomePage() {
           <p className="text-brown-medium">Mau roti apa hari ini?</p>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
           {CATEGORY_TILES.map((tile) => {
             const target =
               tile.category === 'Semua'
                 ? '/katalog'
                 : `/katalog?kategori=${encodeURIComponent(tile.category)}`;
+            const tileImage = categoryImages[tile.category];
             return (
               <Link
                 key={tile.label}
                 to={target}
                 className="group flex flex-col gap-3"
               >
-                <img
-                  src={tile.image}
-                  alt=""
-                  className="aspect-[4/3] w-full rounded-card bg-honey-pale object-cover"
-                />
+                {isLoading ? (
+                  <Skeleton className="aspect-[4/3] w-full rounded-card" />
+                ) : tileImage ? (
+                  <img
+                    src={tileImage}
+                    alt=""
+                    loading="lazy"
+                    className="aspect-[4/3] w-full rounded-card bg-honey-pale object-cover"
+                  />
+                ) : (
+                  <div className="flex aspect-[4/3] w-full items-center justify-center rounded-card bg-gradient-to-br from-honey-light to-honey p-4 text-center text-[15px] font-bold text-brown-dark">
+                    <span>{tile.label}</span>
+                  </div>
+                )}
                 <span className="text-[17px] font-bold text-brown-dark group-hover:underline group-hover:underline-offset-4">
                   {tile.label}
                 </span>
@@ -197,7 +232,7 @@ export default function HomePage() {
         )}
 
         {!isLoading && !error && displayedFavorites.length > 0 && (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             {displayedFavorites.map((product, idx) => (
               <ProductCard key={product.id} product={product} index={idx} />
             ))}
