@@ -104,10 +104,3 @@ export const DUMMY_PRODUCTS = [
     description: 'Donat rumahan empuk dengan taburan gula halus.',
   },
 ];
-
-export const PRODUCT_CATEGORIES = [
-  'Semua',
-  'Roti Manis',
-  'Roti Gurih',
-  'Roti Tawar',
-];

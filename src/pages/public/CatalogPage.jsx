@@ -3,7 +3,10 @@ import { useSearchParams } from 'react-router-dom';
 import { Button, Chip, EmptyState, Input } from '../../components/ui';
 import ProductCard from '../../features/products/ProductCard';
 import { ProductGridSkeleton } from '../../features/products/ProductCardSkeleton';
-import { PRODUCT_CATEGORIES } from '../../mocks/products';
+import {
+  filterProducts,
+  PRODUCT_CATEGORIES,
+} from '../../features/products/productService';
 import { useProducts } from '../../features/products/useProducts';
 import { useChat } from '../../features/chatbot/useChat';
 import { stripDigits } from '../../utils/format';
@@ -13,18 +16,16 @@ import { stripDigits } from '../../utils/format';
  */
 export default function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialCategory = searchParams.get('kategori');
-  const validInitialCategory = PRODUCT_CATEGORIES.includes(initialCategory)
-    ? initialCategory
+  const categoryParam = searchParams.get('kategori');
+  const selectedCategory = PRODUCT_CATEGORIES.includes(categoryParam)
+    ? categoryParam
     : 'Semua';
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState(validInitialCategory);
   const { products, isLoading, error, refetch } = useProducts();
   const { openChat } = useChat();
 
   const handleCategoryChange = (category) => {
-    setSelectedCategory(category);
     if (category === 'Semua') {
       setSearchParams({});
     } else {
@@ -32,18 +33,10 @@ export default function CatalogPage() {
     }
   };
 
-  const filteredProducts = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    return products.filter((item) => {
-      const matchCategory =
-        selectedCategory === 'Semua' || item.category === selectedCategory;
-      const matchSearch =
-        !query ||
-        item.name.toLowerCase().includes(query) ||
-        item.category.toLowerCase().includes(query);
-      return matchCategory && matchSearch;
-    });
-  }, [products, searchQuery, selectedCategory]);
+  const filteredProducts = useMemo(
+    () => filterProducts(products, { searchQuery, category: selectedCategory }),
+    [products, searchQuery, selectedCategory]
+  );
 
   const handleResetFilters = () => {
     setSearchQuery('');

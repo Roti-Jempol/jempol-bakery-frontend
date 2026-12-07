@@ -1,19 +1,9 @@
-import api from './api';
+import api, { delay, shouldUseMockFallback } from './api';
 import { DUMMY_REVIEWS } from '../mocks/reviews';
 import { getTodayISO } from '../utils/format';
 
-const USE_MOCK_REVIEW = import.meta.env.VITE_USE_MOCK_API !== 'false';
-
 // Penyimpanan sementara ulasan di memori (bukan localStorage)
 let mockReviewStore = [...DUMMY_REVIEWS];
-
-function delay(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function shouldUseMockFallback(error) {
-  return USE_MOCK_REVIEW && !error?.response;
-}
 
 function normalizeReview(item) {
   return {

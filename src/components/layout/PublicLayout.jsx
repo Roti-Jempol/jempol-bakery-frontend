@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import { Button, Logo } from '../ui';
 import ChatWidget from '../../features/chatbot/ChatWidget';
 import { useChat } from '../../features/chatbot/useChat';
@@ -44,13 +45,17 @@ export default function PublicLayout({ children = null }) {
 
             <button
               type="button"
-              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[9px] border-2 border-brown-dark bg-cream-card text-[22px] font-black text-brown-dark md:hidden cursor-pointer"
+              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[9px] border-2 border-brown-dark bg-cream-card text-brown-dark md:hidden cursor-pointer"
               aria-label={isMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
               aria-expanded={isMenuOpen}
               aria-controls="public-nav"
               onClick={() => setIsMenuOpen((prev) => !prev)}
             >
-              {isMenuOpen ? '✕' : '☰'}
+              {isMenuOpen ? (
+                <X className="h-5 w-5 stroke-[2.4]" aria-hidden="true" />
+              ) : (
+                <Menu className="h-5 w-5 stroke-[2.4]" aria-hidden="true" />
+              )}
             </button>
           </div>
 

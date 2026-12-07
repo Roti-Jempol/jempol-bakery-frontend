@@ -1,4 +1,4 @@
-import api, { API_BASE_URL } from '../../services/api';
+import api, { API_BASE_URL, shouldUseMockFallback } from '../../services/api';
 import {
   donatGulaImg,
   rotiAbonImg,
@@ -13,7 +13,24 @@ import {
 } from '../../assets';
 import { DUMMY_PRODUCTS } from '../../mocks/products';
 
-const USE_MOCK_FALLBACK = import.meta.env.VITE_USE_MOCK_API !== 'false';
+export const PRODUCT_CATEGORIES = [
+  'Semua',
+  'Roti Manis',
+  'Roti Gurih',
+  'Roti Tawar',
+];
+
+export function filterProducts(products, { searchQuery = '', category = 'Semua' } = {}) {
+  const query = searchQuery.trim().toLowerCase();
+  return products.filter((item) => {
+    const matchCategory = category === 'Semua' || item.category === category;
+    const matchSearch =
+      !query ||
+      item.name.toLowerCase().includes(query) ||
+      item.category.toLowerCase().includes(query);
+    return matchCategory && matchSearch;
+  });
+}
 
 const PRODUCT_IMAGE_FALLBACKS = [
   { keywords: ['kelapa'], src: rotiKelapaImg },
@@ -59,10 +76,6 @@ function normalizeProduct(item) {
 
 // Penyimpanan sementara di memori (bukan localStorage) agar CRUD mock langsung terlihat di /katalog.
 let mockProductStore = DUMMY_PRODUCTS.map(normalizeProduct);
-
-function shouldUseMockFallback(error) {
-  return USE_MOCK_FALLBACK && !error?.response;
-}
 
 function extractProductFields(payload) {
   if (payload instanceof FormData) {

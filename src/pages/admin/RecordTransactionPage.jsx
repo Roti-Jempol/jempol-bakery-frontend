@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import {
   Button,
   Card,
@@ -9,7 +10,6 @@ import {
   Stepper,
   Table,
   TableSkeleton,
-  Toast,
 } from '../../components/ui';
 import { useProducts } from '../../features/products/useProducts';
 import {
@@ -57,12 +57,6 @@ export default function RecordTransactionPage() {
   const [todayTransactions, setTodayTransactions] = useState([]);
   const [trxLoading, setTrxLoading] = useState(true);
   const [trxError, setTrxError] = useState('');
-
-  const [toast, setToast] = useState({
-    visible: false,
-    type: 'success',
-    message: '',
-  });
 
   const loadTransactions = useCallback(async (targetDate) => {
     setTrxLoading(true);
@@ -143,11 +137,7 @@ export default function RecordTransactionPage() {
       });
 
       setQuantities({});
-      setToast({
-        visible: true,
-        type: 'success',
-        message: 'Transaksi berhasil disimpan.',
-      });
+      toast.success('Transaksi berhasil disimpan.');
       await loadTransactions(tanggal);
     } catch (err) {
       setValidationError(
@@ -387,13 +377,6 @@ export default function RecordTransactionPage() {
           />
         )}
       </Card>
-
-      <Toast
-        isVisible={toast.visible}
-        type={toast.type}
-        message={toast.message}
-        onClose={() => setToast((prev) => ({ ...prev, visible: false }))}
-      />
     </div>
   );
 }

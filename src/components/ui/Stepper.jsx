@@ -1,3 +1,5 @@
+import { Minus, Plus } from 'lucide-react';
+
 /**
  * Pengatur jumlah (- 0 +) dengan tombol kotak membulat 36px persis seperti acuan original.
  */
@@ -29,12 +31,12 @@ export default function Stepper({
     >
       <button
         type="button"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-[9px] border border-[rgba(123,74,42,0.24)] bg-honey-pale text-[18px] font-bold leading-none text-brown-dark transition-all duration-150 hover:border-brown-dark hover:bg-honey active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-[9px] border border-[rgba(123,74,42,0.24)] bg-honey-pale text-brown-dark transition-all duration-150 hover:border-brown-dark hover:bg-honey active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
         onClick={handleDecrement}
         disabled={disabled || numericValue <= min}
         aria-label={`Kurangi ${itemLabel}`}
       >
-        −
+        <Minus className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
       </button>
       <span
         className="min-w-[28px] text-center text-[19px] font-extrabold text-brown-dark"
@@ -44,12 +46,12 @@ export default function Stepper({
       </span>
       <button
         type="button"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-[9px] border border-[rgba(123,74,42,0.24)] bg-honey-pale text-[18px] font-bold leading-none text-brown-dark transition-all duration-150 hover:border-brown-dark hover:bg-honey active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-[9px] border border-[rgba(123,74,42,0.24)] bg-honey-pale text-brown-dark transition-all duration-150 hover:border-brown-dark hover:bg-honey active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
         onClick={handleIncrement}
         disabled={disabled || numericValue >= max}
         aria-label={`Tambah ${itemLabel}`}
       >
-        +
+        <Plus className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
       </button>
     </div>
   );

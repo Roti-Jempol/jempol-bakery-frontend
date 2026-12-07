@@ -1,4 +1,4 @@
-import api from '../../services/api';
+import api, { delay, USE_MOCK_FALLBACK } from '../../services/api';
 import {
   DUMMY_ADMIN_USER,
   DUMMY_AUTH_TOKEN,
@@ -6,12 +6,7 @@ import {
   DUMMY_VALID_PASSWORDS,
 } from '../../mocks/authMock';
 
-const USE_MOCK_AUTH = import.meta.env.VITE_USE_MOCK_API !== 'false';
 const INVALID_CREDENTIALS_MESSAGE = 'Email atau kata sandi salah. Coba lagi.';
-
-function delay(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 /**
  * Mengirim kredensial login ke POST /api/v1/auth/login dengan body { identifier, password }.
@@ -49,7 +44,7 @@ export async function loginAdmin({ identifier, email, password }) {
       throw new Error(error.friendlyMessage || INVALID_CREDENTIALS_MESSAGE);
     }
 
-    if (USE_MOCK_AUTH) {
+    if (USE_MOCK_FALLBACK) {
       await delay(500);
       const normalized = loginIdentifier.toLowerCase();
       if (

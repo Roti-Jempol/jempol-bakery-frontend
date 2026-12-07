@@ -1,10 +1,11 @@
 import { useState, useId } from 'react';
+import { Star } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const SIZE_CLASSES = {
-  sm: 'text-[22px]',
-  md: 'text-[36px]',
-  lg: 'text-[44px]',
+  sm: 'h-5 w-5',
+  md: 'h-8 w-8',
+  lg: 'h-10 w-10',
 };
 
 /**
@@ -38,18 +39,19 @@ export default function StarRating({
       >
         {[1, 2, 3, 4, 5].map((star) => {
           const filled = star <= activeValue;
+          const starIcon = (
+            <Star
+              className={cn(
+                starSize,
+                filled ? 'fill-honey-hover text-honey-hover' : 'text-brown-medium'
+              )}
+              aria-hidden="true"
+            />
+          );
           if (readOnly) {
             return (
-              <span
-                key={star}
-                className={cn(
-                  'leading-none',
-                  starSize,
-                  filled ? 'text-honey-hover' : 'text-brown-medium'
-                )}
-                aria-hidden="true"
-              >
-                {filled ? '★' : '☆'}
+              <span key={star} className="inline-flex leading-none" aria-hidden="true">
+                {starIcon}
               </span>
             );
           }
@@ -61,15 +63,11 @@ export default function StarRating({
               role="radio"
               aria-checked={value === star}
               aria-label={`Beri ${star} bintang`}
-              className={cn(
-                'inline-flex items-center justify-center rounded-[9px] border-0 bg-transparent leading-none transition-transform duration-150 hover:scale-110 cursor-pointer',
-                starSize,
-                filled ? 'text-honey-hover' : 'text-brown-medium'
-              )}
+              className="inline-flex cursor-pointer items-center justify-center rounded-[9px] border-0 bg-transparent p-0.5 leading-none transition-transform duration-150 hover:scale-110"
               onMouseEnter={() => setHovered(star)}
               onClick={() => onChange?.(star)}
             >
-              {filled ? '★' : '☆'}
+              {starIcon}
             </button>
           );
         })}

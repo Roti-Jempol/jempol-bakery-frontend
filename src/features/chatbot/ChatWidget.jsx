@@ -107,11 +107,11 @@ export default function ChatWidget() {
             </div>
             <button
               type="button"
-              className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-[9px] border-0 bg-transparent text-[24px] font-bold text-brown-dark transition-colors hover:bg-honey-pale cursor-pointer"
+              className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-[9px] border-0 bg-transparent text-brown-dark transition-colors hover:bg-honey-pale cursor-pointer"
               onClick={closeChat}
               aria-label="Tutup Asisten Jempol"
             >
-              ×
+              <X className="h-5 w-5 stroke-[2.2]" aria-hidden="true" />
             </button>
           </div>
 

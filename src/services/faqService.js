@@ -1,7 +1,5 @@
-import api from './api';
+import api, { shouldUseMockFallback, USE_MOCK_FALLBACK } from './api';
 import { DUMMY_FAQ_ITEMS } from '../mocks/faq';
-
-const USE_MOCK_FALLBACK = import.meta.env.VITE_USE_MOCK_API !== 'false';
 
 function normalizeFaq(item, index = 0) {
   return {
@@ -31,7 +29,7 @@ export async function getFaqs() {
       .map((item, idx) => normalizeFaq(item, idx))
       .sort((a, b) => a.order - b.order);
   } catch (error) {
-    if (USE_MOCK_FALLBACK && !error?.response) {
+    if (shouldUseMockFallback(error)) {
       return DUMMY_FAQ_ITEMS;
     }
     throw error;

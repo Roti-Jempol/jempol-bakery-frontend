@@ -1,12 +1,7 @@
-import api from '../../services/api';
+import api, { delay, shouldUseMockFallback } from '../../services/api';
 import { CHAT_ERROR_FALLBACK, getDummyChatReply } from '../../mocks/chat';
 
 const FORCE_MOCK_CHAT = import.meta.env.VITE_USE_MOCK_CHAT === 'true';
-const USE_MOCK_FALLBACK = import.meta.env.VITE_USE_MOCK_API !== 'false';
-
-function delay(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 /**
  * Mengirim pesan ke chatbot melalui backend POST /api/v1/chat dengan body { pesan }.
@@ -36,7 +31,7 @@ export async function sendChatMessage(message) {
         : [],
     };
   } catch (error) {
-    if (USE_MOCK_FALLBACK && !error?.response) {
+    if (shouldUseMockFallback(error)) {
       await delay(1000);
       return {
         intent: null,
@@ -76,7 +71,7 @@ export async function getChatHistory({ limit = 50 } = {}) {
       createdAt: item.created_at ?? item.createdAt ?? '',
     }));
   } catch (error) {
-    if (USE_MOCK_FALLBACK && !error?.response) {
+    if (shouldUseMockFallback(error)) {
       return [];
     }
     throw error;

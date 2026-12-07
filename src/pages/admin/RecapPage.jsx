@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { toast } from 'sonner';
 import {
   Button,
   Card,
@@ -10,7 +11,6 @@ import {
   SummaryCardsSkeleton,
   Table,
   TableSkeleton,
-  Toast,
 } from '../../components/ui';
 import {
   exportRecapPdf,
@@ -108,11 +108,6 @@ export default function RecapPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [isExporting, setIsExporting] = useState(false);
-  const [toast, setToast] = useState({
-    visible: false,
-    type: 'success',
-    message: '',
-  });
 
   const loadRecap = useCallback(async (mode, month, start, end) => {
     setIsLoading(true);
@@ -154,18 +149,11 @@ export default function RecapPage() {
           ? { dari: startMonth, sampai: endMonth }
           : { bulan: selectedMonth }
       );
-      setToast({
-        visible: true,
-        type: 'success',
-        message: 'File PDF rekap berhasil diunduh.',
-      });
+      toast.success('File PDF rekap berhasil diunduh.');
     } catch (err) {
-      setToast({
-        visible: true,
-        type: 'error',
-        message:
-          err?.friendlyMessage || 'Gagal mengekspor PDF. Silakan coba lagi.',
-      });
+      toast.error(
+        err?.friendlyMessage || 'Gagal mengekspor PDF. Silakan coba lagi.'
+      );
     } finally {
       setIsExporting(false);
     }
@@ -345,13 +333,6 @@ export default function RecapPage() {
           </p>
         </>
       )}
-
-      <Toast
-        isVisible={toast.visible}
-        type={toast.type}
-        message={toast.message}
-        onClose={() => setToast((prev) => ({ ...prev, visible: false }))}
-      />
     </div>
   );
 }

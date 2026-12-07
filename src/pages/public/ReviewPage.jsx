@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Check } from 'lucide-react';
 import { Button, Card, Input, StarRating, Textarea } from '../../components/ui';
 import { submitReview } from '../../services/reviewService';
 import { stripDigits } from '../../utils/format';
@@ -70,10 +71,10 @@ export default function ReviewPage() {
         <Card padding="lg" className="w-full max-w-[720px]">
           <div className="flex flex-col items-center gap-4 px-4 py-6 text-center">
             <div
-              className="inline-flex h-[88px] w-[88px] items-center justify-center rounded-modal bg-status-success text-[40px] font-extrabold text-cream-card"
+              className="inline-flex h-[88px] w-[88px] items-center justify-center rounded-modal bg-status-success text-cream-card"
               aria-hidden="true"
             >
-              ✓
+              <Check className="h-10 w-10 stroke-[2.6]" />
             </div>
             <h1 className="text-[26px] font-extrabold text-brown-dark sm:text-[30px] md:text-[38px]">
               Terima kasih!

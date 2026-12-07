@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import { ConfirmDialog, Logo } from '../ui';
 import { useAuth } from '../../features/auth/useAuth';
 import { cn } from '@/lib/utils';
@@ -57,7 +58,11 @@ export default function AdminLayout() {
           aria-controls="admin-sidebar"
           onClick={() => setIsSidebarOpen((prev) => !prev)}
         >
-          {isSidebarOpen ? '✕' : '☰'}
+          {isSidebarOpen ? (
+            <X className="h-5 w-5 stroke-[2.4]" aria-hidden="true" />
+          ) : (
+            <Menu className="h-5 w-5 stroke-[2.4]" aria-hidden="true" />
+          )}
         </button>
       </header>
 
@@ -85,7 +90,7 @@ export default function AdminLayout() {
             aria-label="Tutup menu admin"
             onClick={() => setIsSidebarOpen(false)}
           >
-            ✕
+            <X className="h-5 w-5 stroke-[2.4]" aria-hidden="true" />
           </button>
         </div>
 

@@ -1,14 +1,20 @@
-import api from './api';
+import api, { shouldUseMockFallback } from './api';
 import { createInitialDummyTransactions } from '../mocks/transactions';
 import { getProducts } from '../features/products/productService';
-
-const USE_MOCK_FALLBACK = import.meta.env.VITE_USE_MOCK_API !== 'false';
 
 // Penyimpanan sementara transaksi di memori (bukan localStorage)
 let mockTransactionStore = createInitialDummyTransactions();
 
-function shouldUseMockFallback(error) {
-  return USE_MOCK_FALLBACK && !error?.response;
+function summarizeRecapDays(days = []) {
+  return days.reduce(
+    (acc, day) => {
+      acc.pendapatan += day.pendapatan;
+      acc.jumlahTransaksi += day.jumlahTransaksi;
+      acc.rotiTerjual += day.rotiTerjual;
+      return acc;
+    },
+    { pendapatan: 0, jumlahTransaksi: 0, rotiTerjual: 0 }
+  );
 }
 
 function capitalizeChannel(jalur = '') {
@@ -332,15 +338,7 @@ export async function getMonthlyRecap(bulan) {
         pendapatan: Number(day.pendapatan ?? 0),
       }));
 
-    const summary = days.reduce(
-      (acc, day) => {
-        acc.pendapatan += day.pendapatan;
-        acc.jumlahTransaksi += day.jumlahTransaksi;
-        acc.rotiTerjual += day.rotiTerjual;
-        return acc;
-      },
-      { pendapatan: 0, jumlahTransaksi: 0, rotiTerjual: 0 }
-    );
+    const summary = summarizeRecapDays(days);
 
     return { summary, days };
   } catch (error) {
@@ -390,15 +388,7 @@ export async function getRangeRecap({ startMonth, endMonth }) {
     return monthKey >= startMonth && monthKey <= endMonth;
   });
 
-  const summary = filteredDays.reduce(
-    (acc, day) => {
-      acc.pendapatan += day.pendapatan;
-      acc.jumlahTransaksi += day.jumlahTransaksi;
-      acc.rotiTerjual += day.rotiTerjual;
-      return acc;
-    },
-    { pendapatan: 0, jumlahTransaksi: 0, rotiTerjual: 0 }
-  );
+  const summary = summarizeRecapDays(filteredDays);
 
   return { summary, days: filteredDays };
 }
@@ -518,15 +508,7 @@ export async function getDashboardSummary({ startDate, endDate }) {
       if (endDate && day.tanggal > endDate) return false;
       return true;
     });
-    return filtered.reduce(
-      (acc, day) => {
-        acc.pendapatan += day.pendapatan;
-        acc.jumlahTransaksi += day.jumlahTransaksi;
-        acc.rotiTerjual += day.rotiTerjual;
-        return acc;
-      },
-      { pendapatan: 0, jumlahTransaksi: 0, rotiTerjual: 0 }
-    );
+    return summarizeRecapDays(filtered);
   } catch (error) {
     if (shouldUseMockFallback(error)) {
       const filtered = mockTransactionStore.filter((trx) => {

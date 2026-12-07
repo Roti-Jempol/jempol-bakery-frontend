@@ -78,11 +78,6 @@ export function formatTanggal(dateInput, options = {}) {
 }
 
 /**
- * Alias untuk formatTanggal agar kompatibel dengan pemanggilan lama.
- */
-export const formatTanggalIndonesia = formatTanggal;
-
-/**
  * Format string YYYY-MM menjadi nama bulan dan tahun Indonesia (contoh: November 2026).
  * @param {string} yearMonth
  * @returns {string}

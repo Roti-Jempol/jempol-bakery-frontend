@@ -1,4 +1,5 @@
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
+import { Minus, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -37,18 +38,14 @@ export default function Accordion({ items = [], defaultOpenIndex = 0, className 
                 <span className="text-[19px] font-extrabold leading-[1.35]">
                   {item.question}
                 </span>
-                <span
-                  className="shrink-0 text-[26px] font-black leading-none text-brown-dark group-data-[state=open]:hidden"
+                <Plus
+                  className="h-5 w-5 shrink-0 stroke-[2.5] text-brown-dark group-data-[state=open]:hidden"
                   aria-hidden="true"
-                >
-                  +
-                </span>
-                <span
-                  className="hidden shrink-0 text-[26px] font-black leading-none text-brown-dark group-data-[state=open]:inline"
+                />
+                <Minus
+                  className="hidden h-5 w-5 shrink-0 stroke-[2.5] text-brown-dark group-data-[state=open]:inline"
                   aria-hidden="true"
-                >
-                  −
-                </span>
+                />
               </AccordionPrimitive.Trigger>
             </AccordionPrimitive.Header>
             <AccordionPrimitive.Content className="overflow-hidden text-[17px] text-brown-medium data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">

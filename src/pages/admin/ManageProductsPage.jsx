@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import {
   Button,
   Card,
@@ -8,14 +9,14 @@ import {
   Input,
   Table,
   TableSkeleton,
-  Toast,
 } from '../../components/ui';
 import ProductFormModal from '../../features/products/ProductFormModal';
 import { useProducts } from '../../features/products/useProducts';
-import { PRODUCT_CATEGORIES } from '../../mocks/products';
 import {
   createProduct,
   deleteProduct,
+  filterProducts,
+  PRODUCT_CATEGORIES,
   updateProduct,
 } from '../../features/products/productService';
 import { formatRupiah, stripDigits } from '../../utils/format';
@@ -34,28 +35,11 @@ export default function ManageProductsPage() {
   });
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [isMutating, setIsMutating] = useState(false);
-  const [toast, setToast] = useState({
-    visible: false,
-    type: 'success',
-    message: '',
-  });
 
-  const showToast = (type, message) => {
-    setToast({ visible: true, type, message });
-  };
-
-  const filteredProducts = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    return products.filter((item) => {
-      const matchCategory =
-        selectedCategory === 'Semua' || item.category === selectedCategory;
-      const matchSearch =
-        !query ||
-        item.name.toLowerCase().includes(query) ||
-        item.category.toLowerCase().includes(query);
-      return matchCategory && matchSearch;
-    });
-  }, [products, searchQuery, selectedCategory]);
+  const filteredProducts = useMemo(
+    () => filterProducts(products, { searchQuery, category: selectedCategory }),
+    [products, searchQuery, selectedCategory]
+  );
 
   const handleOpenAdd = () => {
     setFormModalState({ isOpen: true, product: null });
@@ -75,10 +59,10 @@ export default function ManageProductsPage() {
     try {
       if (formModalState.product) {
         await updateProduct(formModalState.product.id, formData);
-        showToast('success', 'Produk berhasil diperbarui.');
+        toast.success('Produk berhasil diperbarui.');
       } else {
         await createProduct(formData);
-        showToast('success', 'Produk baru berhasil ditambahkan.');
+        toast.success('Produk baru berhasil ditambahkan.');
       }
       setFormModalState({ isOpen: false, product: null });
       await refetch();
@@ -92,12 +76,11 @@ export default function ManageProductsPage() {
     setIsMutating(true);
     try {
       await deleteProduct(deleteTarget.id);
-      showToast('success', `${deleteTarget.name} berhasil dihapus.`);
+      toast.success(`${deleteTarget.name} berhasil dihapus.`);
       setDeleteTarget(null);
       await refetch();
     } catch (err) {
-      showToast(
-        'error',
+      toast.error(
         err?.friendlyMessage || 'Gagal menghapus produk. Silakan coba lagi.'
       );
     } finally {
@@ -278,13 +261,6 @@ export default function ManageProductsPage() {
         cancelLabel="Batal"
         confirmVariant="danger"
         isLoading={isMutating}
-      />
-
-      <Toast
-        isVisible={toast.visible}
-        type={toast.type}
-        message={toast.message}
-        onClose={() => setToast((prev) => ({ ...prev, visible: false }))}
       />
     </div>
   );
