@@ -1,7 +1,12 @@
-import { useEffect, useState } from 'react';
-import { Accordion, Button, Card } from '../../components/ui';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  Accordion,
+  Button,
+  Card,
+  EmptyState,
+  Skeleton,
+} from '../../components/ui';
 import { useChat } from '../../features/chatbot/useChat';
-import { DUMMY_FAQ_ITEMS } from '../../mocks/faq';
 import { getFaqs } from '../../services/faqService';
 
 /**
@@ -9,23 +14,26 @@ import { getFaqs } from '../../services/faqService';
  */
 export default function FaqPage() {
   const { openChat } = useChat();
-  const [faqItems, setFaqItems] = useState(DUMMY_FAQ_ITEMS);
+  const [faqItems, setFaqItems] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadFaqs = useCallback(async () => {
+    setIsLoading(true);
+    setError('');
+    try {
+      const items = await getFaqs();
+      setFaqItems(items);
+    } catch (err) {
+      setError(err?.friendlyMessage || 'Gagal memuat daftar pertanyaan umum.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let mounted = true;
-    getFaqs()
-      .then((items) => {
-        if (mounted && items.length > 0) {
-          setFaqItems(items);
-        }
-      })
-      .catch(() => {
-        // Tetap tampilkan daftar FAQ cadangan jika gagal memuat.
-      });
-    return () => {
-      mounted = false;
-    };
-  }, []);
+    loadFaqs();
+  }, [loadFaqs]);
 
   return (
     <div className="flex justify-center">
@@ -39,7 +47,39 @@ export default function FaqPage() {
           </p>
         </header>
 
-        <Accordion items={faqItems} defaultOpenIndex={0} />
+        {isLoading && (
+          <div className="flex flex-col gap-3" role="status" aria-busy="true">
+            <span className="sr-only">Memuat pertanyaan umum...</span>
+            {Array.from({ length: 4 }, (_, idx) => (
+              <Skeleton key={idx} className="h-[60px] w-full rounded-card" />
+            ))}
+          </div>
+        )}
+
+        {!isLoading && error && (
+          <EmptyState
+            badge="!"
+            title="Gagal memuat FAQ"
+            description={error}
+            action={
+              <Button variant="primary" onClick={loadFaqs}>
+                Coba Lagi
+              </Button>
+            }
+          />
+        )}
+
+        {!isLoading && !error && faqItems.length === 0 && (
+          <EmptyState
+            badge="0"
+            title="Belum ada pertanyaan umum"
+            description="Daftar pertanyaan akan muncul di sini setelah ditambahkan."
+          />
+        )}
+
+        {!isLoading && !error && faqItems.length > 0 && (
+          <Accordion items={faqItems} defaultOpenIndex={0} />
+        )}
 
         <Card variant="dark" padding="md" className="mt-2">
           <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">

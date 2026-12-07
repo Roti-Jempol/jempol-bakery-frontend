@@ -1,9 +1,5 @@
-import api, { delay, shouldUseMockFallback } from './api';
-import { DUMMY_REVIEWS } from '../mocks/reviews';
+import api from './api';
 import { getTodayISO } from '../utils/format';
-
-// Penyimpanan sementara ulasan di memori (bukan localStorage)
-let mockReviewStore = [...DUMMY_REVIEWS];
 
 function normalizeReview(item) {
   return {
@@ -30,51 +26,28 @@ export async function getReviewsWithStats({ rating } = {}) {
     params.rating = Number(rating);
   }
 
-  try {
-    const response = await api.get('/api/v1/reviews', { params });
-    const root = response.data ?? {};
-    const body = root.data ?? root;
-    const rawList = Array.isArray(body)
-      ? body
-      : Array.isArray(body?.reviews)
-        ? body.reviews
-        : [];
-    const reviews = rawList.map(normalizeReview);
-    const totalReviews = Number(root.total_ulasan ?? reviews.length);
-    const computedAvg =
-      reviews.length > 0
-        ? Number(
-            (
-              reviews.reduce((sum, item) => sum + item.rating, 0) /
-              reviews.length
-            ).toFixed(1)
-          )
-        : 0;
-    const averageRating = Number(root.rata_rata_rating ?? computedAvg);
+  const response = await api.get('/api/v1/reviews', { params });
+  const root = response.data ?? {};
+  const body = root.data ?? root;
+  const rawList = Array.isArray(body)
+    ? body
+    : Array.isArray(body?.reviews)
+      ? body.reviews
+      : [];
+  const reviews = rawList.map(normalizeReview);
+  const totalReviews = Number(root.total_ulasan ?? reviews.length);
+  const computedAvg =
+    reviews.length > 0
+      ? Number(
+          (
+            reviews.reduce((sum, item) => sum + item.rating, 0) /
+            reviews.length
+          ).toFixed(1)
+        )
+      : 0;
+  const averageRating = Number(root.rata_rata_rating ?? computedAvg);
 
-    return { reviews, totalReviews, averageRating };
-  } catch (error) {
-    if (shouldUseMockFallback(error)) {
-      const normalized = mockReviewStore
-        .map(normalizeReview)
-        .filter((item) => !params.rating || item.rating === params.rating);
-      const averageRating =
-        normalized.length > 0
-          ? Number(
-              (
-                normalized.reduce((sum, item) => sum + item.rating, 0) /
-                normalized.length
-              ).toFixed(1)
-            )
-          : 0;
-      return {
-        reviews: normalized,
-        totalReviews: normalized.length,
-        averageRating,
-      };
-    }
-    throw error;
-  }
+  return { reviews, totalReviews, averageRating };
 }
 
 /**
@@ -99,23 +72,6 @@ export async function submitReview(payload) {
     isi_ulasan: payload.comment.trim(),
   };
 
-  try {
-    const response = await api.post('/api/v1/reviews', requestBody);
-    return response.data;
-  } catch (error) {
-    if (shouldUseMockFallback(error)) {
-      await delay(500);
-      const created = normalizeReview({
-        id: `rev-${Date.now()}`,
-        nama: requestBody.nama || 'Anonim',
-        email: requestBody.email,
-        rating: requestBody.rating,
-        isi_ulasan: requestBody.isi_ulasan,
-        created_at: getTodayISO(),
-      });
-      mockReviewStore = [created, ...mockReviewStore];
-      return { ok: true, isMock: true, data: created };
-    }
-    throw error;
-  }
+  const response = await api.post('/api/v1/reviews', requestBody);
+  return response.data;
 }

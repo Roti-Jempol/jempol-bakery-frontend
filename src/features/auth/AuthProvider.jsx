@@ -2,11 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { AuthContext } from './AuthContext';
 import { getCurrentAdmin, loginAdmin, logoutAdmin } from './authService';
-import {
-  setAuthToken,
-  setUnauthorizedHandler,
-  USE_MOCK_FALLBACK,
-} from '../../services/api';
+import { setAuthToken, setUnauthorizedHandler } from '../../services/api';
 
 const SESSION_STORAGE_KEY = 'jempol_admin_session';
 
@@ -74,7 +70,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const initialSession = initialSessionRef.current;
-    if (!initialSession?.token || initialSession.isMock) return undefined;
+    if (!initialSession?.token) return undefined;
 
     let isCancelled = false;
 
@@ -99,11 +95,7 @@ export function AuthProvider({ children }) {
       .catch((error) => {
         if (isCancelled) return;
         const status = error?.response?.status;
-        if (
-          status === 401 ||
-          status === 403 ||
-          (!error?.response && !USE_MOCK_FALLBACK)
-        ) {
+        if (status === 401 || status === 403) {
           clearStoredSession();
           setAuthToken(null);
           setSession(null);
@@ -122,7 +114,6 @@ export function AuthProvider({ children }) {
       const nextSession = {
         token: result.token,
         user: result.user,
-        isMock: Boolean(result.isMock),
       };
       writeStoredSession(nextSession);
       setAuthToken(result.token);

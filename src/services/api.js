@@ -26,15 +26,6 @@ function normalizeBaseUrl(rawUrl) {
 }
 
 export const API_BASE_URL = normalizeBaseUrl(import.meta.env.VITE_API_BASE_URL);
-export const USE_MOCK_FALLBACK = import.meta.env.VITE_USE_MOCK_API !== 'false';
-
-export function shouldUseMockFallback(error) {
-  return USE_MOCK_FALLBACK && !error?.response;
-}
-
-export function delay(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 const api = axios.create({
   baseURL: API_BASE_URL,

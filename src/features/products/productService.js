@@ -1,17 +1,4 @@
-import api, { API_BASE_URL, shouldUseMockFallback } from '../../services/api';
-import {
-  donatGulaImg,
-  rotiAbonImg,
-  rotiCokelatImg,
-  rotiKejuImg,
-  rotiKelapaImg,
-  rotiKopiImg,
-  rotiPisangImg,
-  rotiSosisImg,
-  rotiSusuImg,
-  rotiTawarImg,
-} from '../../assets';
-import { DUMMY_PRODUCTS } from '../../mocks/products';
+import api, { API_BASE_URL } from '../../services/api';
 
 export const PRODUCT_CATEGORIES = [
   'Semua',
@@ -32,32 +19,13 @@ export function filterProducts(products, { searchQuery = '', category = 'Semua' 
   });
 }
 
-const PRODUCT_IMAGE_FALLBACKS = [
-  { keywords: ['kelapa'], src: rotiKelapaImg },
-  { keywords: ['susu'], src: rotiSusuImg },
-  { keywords: ['sosis'], src: rotiSosisImg },
-  { keywords: ['keju'], src: rotiKejuImg },
-  { keywords: ['cokelat', 'coklat'], src: rotiCokelatImg },
-  { keywords: ['abon'], src: rotiAbonImg },
-  { keywords: ['tawar'], src: rotiTawarImg },
-  { keywords: ['pisang'], src: rotiPisangImg },
-  { keywords: ['kopi'], src: rotiKopiImg },
-  { keywords: ['donat'], src: donatGulaImg },
-];
-
-function resolveProductImage(rawImage, name) {
-  if (rawImage) {
-    const trimmed = String(rawImage).trim();
-    if (trimmed.startsWith('/uploads/')) {
-      return `${API_BASE_URL}${trimmed}`;
-    }
-    return trimmed;
+function resolveProductImage(rawImage) {
+  if (!rawImage) return '';
+  const trimmed = String(rawImage).trim();
+  if (trimmed.startsWith('/uploads/')) {
+    return `${API_BASE_URL}${trimmed}`;
   }
-  const normalizedName = String(name || '').toLowerCase();
-  const matched = PRODUCT_IMAGE_FALLBACKS.find((entry) =>
-    entry.keywords.some((keyword) => normalizedName.includes(keyword))
-  );
-  return matched ? matched.src : '';
+  return trimmed;
 }
 
 function normalizeProduct(item) {
@@ -69,38 +37,8 @@ function normalizeProduct(item) {
     category: item.kategori ?? item.category ?? 'Roti Manis',
     price: Number(item.harga ?? item.price ?? 0),
     isFavorite: Boolean(item.isFavorite ?? item.favorit ?? false),
-    imageUrl: resolveProductImage(rawImage, name),
+    imageUrl: resolveProductImage(rawImage),
     description: item.deskripsi ?? item.description ?? '',
-  };
-}
-
-// Penyimpanan sementara di memori (bukan localStorage) agar CRUD mock langsung terlihat di /katalog.
-let mockProductStore = DUMMY_PRODUCTS.map(normalizeProduct);
-
-function extractProductFields(payload) {
-  if (payload instanceof FormData) {
-    const imageFile = payload.get('foto');
-    const hasFile = imageFile instanceof File && imageFile.size > 0;
-    const fotoUrlValue = payload.get('foto_url');
-    return {
-      nama: payload.has('nama') ? String(payload.get('nama') || '') : undefined,
-      kategori: payload.has('kategori')
-        ? String(payload.get('kategori') || '')
-        : undefined,
-      harga: payload.has('harga') ? Number(payload.get('harga') || 0) : undefined,
-      foto_url: hasFile
-        ? URL.createObjectURL(imageFile)
-        : fotoUrlValue != null
-          ? String(fotoUrlValue)
-          : undefined,
-    };
-  }
-
-  return {
-    nama: payload?.nama,
-    kategori: payload?.kategori,
-    harga: payload?.harga !== undefined ? Number(payload.harga) : undefined,
-    foto_url: payload?.foto_url,
   };
 }
 
@@ -108,7 +46,7 @@ function extractProductFields(payload) {
  * Mengambil daftar produk roti dari GET /api/v1/products.
  * Mendukung query opsional ?kategori=...&q=... sesuai kontrak Postman.
  * @param {{ kategori?: string, q?: string }} [filters]
- * @returns {Promise<{ products: Array, isMock: boolean }>}
+ * @returns {Promise<{ products: Array }>}
  */
 export async function getProducts({ kategori, q } = {}) {
   const params = {};
@@ -119,34 +57,16 @@ export async function getProducts({ kategori, q } = {}) {
     params.q = String(q).trim();
   }
 
-  try {
-    const response = await api.get('/api/v1/products', { params });
-    const payload = response.data?.data ?? response.data;
-    const rawList = Array.isArray(payload)
-      ? payload
-      : Array.isArray(payload?.products)
-        ? payload.products
-        : [];
-    return {
-      products: rawList.map(normalizeProduct),
-      isMock: false,
-    };
-  } catch (error) {
-    if (shouldUseMockFallback(error)) {
-      const queryLower = (params.q || '').toLowerCase();
-      const filtered = mockProductStore.filter((item) => {
-        const matchCategory = !params.kategori || item.category === params.kategori;
-        const matchQuery =
-          !queryLower || item.name.toLowerCase().includes(queryLower);
-        return matchCategory && matchQuery;
-      });
-      return {
-        products: filtered,
-        isMock: true,
-      };
-    }
-    throw error;
-  }
+  const response = await api.get('/api/v1/products', { params });
+  const payload = response.data?.data ?? response.data;
+  const rawList = Array.isArray(payload)
+    ? payload
+    : Array.isArray(payload?.products)
+      ? payload.products
+      : [];
+  return {
+    products: rawList.map(normalizeProduct),
+  };
 }
 
 /**
@@ -154,21 +74,10 @@ export async function getProducts({ kategori, q } = {}) {
  * @param {string} id
  */
 export async function getProductById(id) {
-  try {
-    const response = await api.get(`/api/v1/products/${id}`);
-    const payload = response.data?.data ?? response.data;
-    const raw = payload?.product ?? payload;
-    return normalizeProduct(raw);
-  } catch (error) {
-    if (shouldUseMockFallback(error)) {
-      const found = mockProductStore.find((item) => item.id === String(id));
-      if (!found) {
-        throw new Error(`Produk dengan ID '${id}' tidak ditemukan.`);
-      }
-      return found;
-    }
-    throw error;
-  }
+  const response = await api.get(`/api/v1/products/${id}`);
+  const payload = response.data?.data ?? response.data;
+  const raw = payload?.product ?? payload;
+  return normalizeProduct(raw);
 }
 
 /**
@@ -177,27 +86,10 @@ export async function getProductById(id) {
  * @param {FormData | { nama: string, kategori: string, harga: number, foto_url?: string }} payload
  */
 export async function createProduct(payload) {
-  try {
-    const response = await api.post('/api/v1/products', payload);
-    const body = response.data?.data ?? response.data;
-    const raw = body?.product ?? body;
-    return normalizeProduct(raw);
-  } catch (error) {
-    if (shouldUseMockFallback(error)) {
-      const fields = extractProductFields(payload);
-      const created = normalizeProduct({
-        id: `roti-${Date.now()}`,
-        nama: fields.nama || '',
-        kategori: fields.kategori || 'Roti Manis',
-        harga: Number(fields.harga || 0),
-        foto_url: fields.foto_url || '',
-        isFavorite: false,
-      });
-      mockProductStore = [created, ...mockProductStore];
-      return created;
-    }
-    throw error;
-  }
+  const response = await api.post('/api/v1/products', payload);
+  const body = response.data?.data ?? response.data;
+  const raw = body?.product ?? body;
+  return normalizeProduct(raw);
 }
 
 /**
@@ -207,35 +99,10 @@ export async function createProduct(payload) {
  * @param {FormData | { nama?: string, kategori?: string, harga?: number, foto_url?: string }} payload
  */
 export async function updateProduct(id, payload) {
-  try {
-    const response = await api.put(`/api/v1/products/${id}`, payload);
-    const body = response.data?.data ?? response.data;
-    const raw = body?.product ?? body;
-    return normalizeProduct(raw);
-  } catch (error) {
-    if (shouldUseMockFallback(error)) {
-      const fields = extractProductFields(payload);
-
-      let updatedItem = null;
-      mockProductStore = mockProductStore.map((item) => {
-        if (item.id !== String(id)) return item;
-        updatedItem = {
-          ...item,
-          name: fields.nama !== undefined ? fields.nama : item.name,
-          category:
-            fields.kategori !== undefined ? fields.kategori : item.category,
-          price: fields.harga !== undefined ? fields.harga : item.price,
-          imageUrl:
-            fields.foto_url !== undefined
-              ? resolveProductImage(fields.foto_url, fields.nama ?? item.name)
-              : item.imageUrl,
-        };
-        return updatedItem;
-      });
-      return updatedItem;
-    }
-    throw error;
-  }
+  const response = await api.put(`/api/v1/products/${id}`, payload);
+  const body = response.data?.data ?? response.data;
+  const raw = body?.product ?? body;
+  return normalizeProduct(raw);
 }
 
 /**
@@ -243,14 +110,6 @@ export async function updateProduct(id, payload) {
  * @param {string} id
  */
 export async function deleteProduct(id) {
-  try {
-    await api.delete(`/api/v1/products/${id}`);
-    return { ok: true };
-  } catch (error) {
-    if (shouldUseMockFallback(error)) {
-      mockProductStore = mockProductStore.filter((item) => item.id !== String(id));
-      return { ok: true, isMock: true };
-    }
-    throw error;
-  }
+  await api.delete(`/api/v1/products/${id}`);
+  return { ok: true };
 }

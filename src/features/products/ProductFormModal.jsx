@@ -17,6 +17,14 @@ const CATEGORY_OPTIONS = ['Roti Manis', 'Roti Gurih', 'Roti Tawar'];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png'];
 const ALLOWED_EXTENSIONS = /\.(jpe?g|png)$/i;
+const MAX_PRICE_DIGITS = 7;
+const MAX_PRICE = 9_999_999;
+
+function sanitizePriceDigits(value) {
+  return onlyDigits(value)
+    .replace(/^0+(?=\d)/, '')
+    .slice(0, MAX_PRICE_DIGITS);
+}
 
 function resolveMimeType(file) {
   if (file?.type && ALLOWED_MIME_TYPES.includes(file.type)) {
@@ -36,6 +44,7 @@ export default function ProductFormModal({
   isSubmitting = false,
 }) {
   const isEditMode = Boolean(initialProduct);
+  const hasInitialPhoto = Boolean(isEditMode && initialProduct?.imageUrl);
   const fileInputId = useId();
   const fileInputRef = useRef(null);
 
@@ -66,7 +75,7 @@ export default function ProductFormModal({
     }
     setName(stripDigits(initialProduct?.name || ''));
     setCategory(initialProduct?.category || 'Roti Manis');
-    setPriceDigits(initialProduct?.price ? onlyDigits(initialProduct.price) : '');
+    setPriceDigits(initialProduct?.price ? sanitizePriceDigits(initialProduct.price) : '');
     setRawFile(null);
     setSelectedFile(null);
     setPreviewUrl(initialProduct?.imageUrl || '');
@@ -219,19 +228,25 @@ export default function ProductFormModal({
   const handleRemovePhoto = () => {
     setRawFile(null);
     setSelectedFile(null);
-    setPreviewUrl('');
+    setPreviewUrl(hasInitialPhoto ? initialProduct.imageUrl : '');
     setErrors((prev) => ({ ...prev, image: '' }));
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
     setIsConfirmRemoveOpen(false);
-    toast.success('Foto produk dihapus.');
+    toast.success(
+      hasInitialPhoto
+        ? 'Foto baru dibatalkan, kembali ke foto sebelumnya.'
+        : 'Foto produk dihapus.'
+    );
   };
 
   const validate = () => {
     const nextErrors = {};
     if (errors.image) {
       nextErrors.image = errors.image;
+    } else if (hasInitialPhoto && !previewUrl) {
+      nextErrors.image = 'Foto produk tidak boleh kosong.';
     }
     if (!name.trim()) {
       nextErrors.name = 'Nama roti wajib diisi.';
@@ -243,6 +258,8 @@ export default function ProductFormModal({
       nextErrors.price = 'Harga wajib diisi.';
     } else if (Number(priceDigits) <= 0) {
       nextErrors.price = 'Harga harus lebih dari Rp0.';
+    } else if (Number(priceDigits) > MAX_PRICE) {
+      nextErrors.price = 'Harga maksimal Rp9.999.999.';
     }
 
     setErrors(nextErrors);
@@ -273,6 +290,7 @@ export default function ProductFormModal({
   };
 
   const isCropping = Boolean(cropSource);
+  const canRemovePhoto = !hasInitialPhoto || Boolean(selectedFile);
 
   return (
     <>
@@ -344,18 +362,20 @@ export default function ProductFormModal({
                       <span>Ganti foto</span>
                     </label>
                   </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setIsConfirmRemoveOpen(true)}
-                    className="text-status-error hover:bg-status-error-bg hover:text-status-error"
-                  >
-                    <span className="inline-flex items-center gap-1.5">
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      Hapus foto
-                    </span>
-                  </Button>
+                  {canRemovePhoto && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setIsConfirmRemoveOpen(true)}
+                      className="text-status-error hover:bg-status-error-bg hover:text-status-error"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        Hapus foto
+                      </span>
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>
@@ -420,7 +440,7 @@ export default function ProductFormModal({
             value={formatRibuan(priceDigits)}
             error={errors.price}
             onChange={(e) => {
-              setPriceDigits(onlyDigits(e.target.value));
+              setPriceDigits(sanitizePriceDigits(e.target.value));
               if (errors.price) setErrors((prev) => ({ ...prev, price: '' }));
             }}
           />
@@ -448,9 +468,13 @@ export default function ProductFormModal({
         isOpen={isConfirmRemoveOpen}
         onClose={() => setIsConfirmRemoveOpen(false)}
         onConfirm={handleRemovePhoto}
-        title="Hapus Foto Produk?"
-        message="Yakin ingin menghapus foto ini dari produk?"
-        confirmLabel="Ya, Hapus"
+        title={hasInitialPhoto ? 'Batalkan Foto Baru?' : 'Hapus Foto Produk?'}
+        message={
+          hasInitialPhoto
+            ? 'Yakin ingin membatalkan foto baru dan kembali ke foto produk sebelumnya?'
+            : 'Yakin ingin menghapus foto ini dari produk?'
+        }
+        confirmLabel={hasInitialPhoto ? 'Ya, Batalkan' : 'Ya, Hapus'}
         cancelLabel="Batal"
         confirmVariant="danger"
       />

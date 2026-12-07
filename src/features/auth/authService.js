@@ -1,17 +1,11 @@
-import api, { delay, USE_MOCK_FALLBACK } from '../../services/api';
-import {
-  DUMMY_ADMIN_USER,
-  DUMMY_AUTH_TOKEN,
-  DUMMY_VALID_IDENTIFIERS,
-  DUMMY_VALID_PASSWORDS,
-} from '../../mocks/authMock';
+import api from '../../services/api';
 
 const INVALID_CREDENTIALS_MESSAGE = 'Email atau kata sandi salah. Coba lagi.';
 
 /**
  * Mengirim kredensial login ke POST /api/v1/auth/login dengan body { identifier, password }.
  * @param {{ identifier?: string, email?: string, password: string }} credentials
- * @returns {Promise<{ user: object, token: string, isMock: boolean }>}
+ * @returns {Promise<{ user: object, token: string }>}
  */
 export async function loginAdmin({ identifier, email, password }) {
   const loginIdentifier = (identifier ?? email ?? '').trim();
@@ -33,7 +27,6 @@ export async function loginAdmin({ identifier, email, password }) {
         name: admin.name ?? admin.username ?? 'Admin Jempol Bakery',
       },
       token: data.token ?? data.accessToken ?? null,
-      isMock: false,
     };
   } catch (error) {
     if (error?.response) {
@@ -42,22 +35,6 @@ export async function loginAdmin({ identifier, email, password }) {
         throw new Error(INVALID_CREDENTIALS_MESSAGE);
       }
       throw new Error(error.friendlyMessage || INVALID_CREDENTIALS_MESSAGE);
-    }
-
-    if (USE_MOCK_FALLBACK) {
-      await delay(500);
-      const normalized = loginIdentifier.toLowerCase();
-      if (
-        DUMMY_VALID_IDENTIFIERS.includes(normalized) &&
-        DUMMY_VALID_PASSWORDS.includes(password)
-      ) {
-        return {
-          user: { ...DUMMY_ADMIN_USER, email: normalized },
-          token: DUMMY_AUTH_TOKEN,
-          isMock: true,
-        };
-      }
-      throw new Error(INVALID_CREDENTIALS_MESSAGE);
     }
 
     throw new Error(

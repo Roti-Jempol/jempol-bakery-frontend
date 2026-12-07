@@ -1,9 +1,4 @@
-import api, { shouldUseMockFallback } from './api';
-import { createInitialDummyTransactions } from '../mocks/transactions';
-import { getProducts } from '../features/products/productService';
-
-// Penyimpanan sementara transaksi di memori (bukan localStorage)
-let mockTransactionStore = createInitialDummyTransactions();
+import api from './api';
 
 function summarizeRecapDays(days = []) {
   return days.reduce(
@@ -45,10 +40,6 @@ function summarizeItemText(items = []) {
   return items.map((item) => `${item.jumlah} ${item.nama}`).join(', ');
 }
 
-function countItemsQty(items = []) {
-  return items.reduce((sum, item) => sum + Number(item.jumlah || 0), 0);
-}
-
 function normalizeTransaction(trx) {
   const rawDetails = Array.isArray(trx.detail_transaksi)
     ? trx.detail_transaksi
@@ -81,18 +72,6 @@ function normalizeTransaction(trx) {
     itemSummary: trx.itemSummary ?? summarizeItemText(items),
     total: Number(trx.total_nominal ?? trx.total ?? 0),
   };
-}
-
-function aggregateTransactions(list) {
-  return list.reduce(
-    (acc, trx) => {
-      acc.pendapatan += Number(trx.total || 0);
-      acc.jumlahTransaksi += 1;
-      acc.rotiTerjual += countItemsQty(trx.items);
-      return acc;
-    },
-    { pendapatan: 0, jumlahTransaksi: 0, rotiTerjual: 0 }
-  );
 }
 
 function triggerFileDownload(blob, filename) {
@@ -163,56 +142,10 @@ export async function createTransaction({ tanggal, jalur, items }) {
     ...(tanggal ? { tanggal } : {}),
   };
 
-  try {
-    const response = await api.post('/api/v1/transactions', payload);
-    const body = response.data?.data ?? response.data;
-    const rawTrx = body?.transaction ?? body;
-    return normalizeTransaction(rawTrx);
-  } catch (error) {
-    if (shouldUseMockFallback(error)) {
-      const { products } = await getProducts();
-      const productMap = new Map(products.map((p) => [String(p.id), p]));
-
-      const detailedItems = payload.items.map((item) => {
-        const prod = productMap.get(String(item.produk_id));
-        return {
-          produk_id: item.produk_id,
-          nama: prod?.name || 'Roti',
-          kategori: prod?.category || 'Roti Manis',
-          harga: Number(prod?.price || 0),
-          jumlah: item.jumlah,
-        };
-      });
-
-      const total = detailedItems.reduce(
-        (sum, item) => sum + item.harga * item.jumlah,
-        0
-      );
-
-      const now = new Date();
-      const jam = `${String(now.getHours()).padStart(2, '0')}.${String(
-        now.getMinutes()
-      ).padStart(2, '0')}`;
-      const fallbackDate =
-        tanggal ||
-        `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
-          now.getDate()
-        ).padStart(2, '0')}`;
-
-      const created = normalizeTransaction({
-        id: `trx-${Date.now()}`,
-        tanggal: fallbackDate,
-        jam,
-        jalur: capitalizeChannel(payload.jalur),
-        items: detailedItems,
-        total,
-      });
-
-      mockTransactionStore = [created, ...mockTransactionStore];
-      return created;
-    }
-    throw error;
-  }
+  const response = await api.post('/api/v1/transactions', payload);
+  const body = response.data?.data ?? response.data;
+  const rawTrx = body?.transaction ?? body;
+  return normalizeTransaction(rawTrx);
 }
 
 /**
@@ -234,38 +167,14 @@ export async function getTransactions({
   if (limit) params.limit = Number(limit);
   if (page) params.page = Number(page);
 
-  try {
-    const response = await api.get('/api/v1/transactions', { params });
-    const body = response.data?.data ?? response.data;
-    const list = Array.isArray(body)
-      ? body
-      : Array.isArray(body?.transactions)
-        ? body.transactions
-        : [];
-    return list.map(normalizeTransaction);
-  } catch (error) {
-    if (shouldUseMockFallback(error)) {
-      let list = mockTransactionStore.map(normalizeTransaction);
-      if (params.tanggal) {
-        list = list.filter((trx) => trx.tanggal === params.tanggal);
-      }
-      if (params.jalur) {
-        list = list.filter(
-          (trx) => trx.jalur.toLowerCase() === params.jalur
-        );
-      }
-      if (params.month) {
-        list = list.filter((trx) => trx.tanggal.startsWith(params.month));
-      }
-      if (params.limit) {
-        const pageNum = params.page || 1;
-        const start = (pageNum - 1) * params.limit;
-        list = list.slice(start, start + params.limit);
-      }
-      return list;
-    }
-    throw error;
-  }
+  const response = await api.get('/api/v1/transactions', { params });
+  const body = response.data?.data ?? response.data;
+  const list = Array.isArray(body)
+    ? body
+    : Array.isArray(body?.transactions)
+      ? body.transactions
+      : [];
+  return list.map(normalizeTransaction);
 }
 
 /**
@@ -280,21 +189,10 @@ export async function getTransactionsByDate(tanggal) {
  * @param {string} id
  */
 export async function getTransactionById(id) {
-  try {
-    const response = await api.get(`/api/v1/transactions/${id}`);
-    const body = response.data?.data ?? response.data;
-    const rawTrx = body?.transaction ?? body;
-    return normalizeTransaction(rawTrx);
-  } catch (error) {
-    if (shouldUseMockFallback(error)) {
-      const found = mockTransactionStore.find((trx) => String(trx.id) === String(id));
-      if (!found) {
-        throw new Error(`Transaksi dengan ID '${id}' tidak ditemukan.`);
-      }
-      return normalizeTransaction(found);
-    }
-    throw error;
-  }
+  const response = await api.get(`/api/v1/transactions/${id}`);
+  const body = response.data?.data ?? response.data;
+  const rawTrx = body?.transaction ?? body;
+  return normalizeTransaction(rawTrx);
 }
 
 /**
@@ -302,18 +200,8 @@ export async function getTransactionById(id) {
  * @param {string} id
  */
 export async function deleteTransaction(id) {
-  try {
-    await api.delete(`/api/v1/transactions/${id}`);
-    return { ok: true };
-  } catch (error) {
-    if (shouldUseMockFallback(error)) {
-      mockTransactionStore = mockTransactionStore.filter(
-        (trx) => String(trx.id) !== String(id)
-      );
-      return { ok: true, isMock: true };
-    }
-    throw error;
-  }
+  await api.delete(`/api/v1/transactions/${id}`);
+  return { ok: true };
 }
 
 /**
@@ -323,68 +211,33 @@ export async function deleteTransaction(id) {
 export async function getMonthlyRecap(bulan) {
   const monthParam = !bulan || bulan === 'semua' ? 'all' : bulan;
 
-  try {
-    const response = await api.get('/api/v1/recap', {
-      params: { month: monthParam },
-    });
-    const data = response.data?.data ?? response.data ?? {};
-    const rawDays = Array.isArray(data.recap)
-      ? data.recap
-      : Array.isArray(data.days)
-        ? data.days
-        : [];
+  const response = await api.get('/api/v1/recap', {
+    params: { month: monthParam },
+  });
+  const data = response.data?.data ?? response.data ?? {};
+  const rawDays = Array.isArray(data.recap)
+    ? data.recap
+    : Array.isArray(data.days)
+      ? data.days
+      : [];
 
-    const days = rawDays
-      .filter(
-        (day) =>
-          Number(day.jumlah_transaksi ?? day.jumlahTransaksi ?? day.transaksi ?? 0) > 0
-      )
-      .map((day) => ({
-        tanggal: day.tanggal,
-        jumlahTransaksi: Number(
-          day.jumlah_transaksi ?? day.jumlahTransaksi ?? day.transaksi ?? 0
-        ),
-        rotiTerjual: Number(day.roti_terjual ?? day.rotiTerjual ?? 0),
-        pendapatan: Number(day.pendapatan ?? 0),
-      }));
+  const days = rawDays
+    .filter(
+      (day) =>
+        Number(day.jumlah_transaksi ?? day.jumlahTransaksi ?? day.transaksi ?? 0) > 0
+    )
+    .map((day) => ({
+      tanggal: day.tanggal,
+      jumlahTransaksi: Number(
+        day.jumlah_transaksi ?? day.jumlahTransaksi ?? day.transaksi ?? 0
+      ),
+      rotiTerjual: Number(day.roti_terjual ?? day.rotiTerjual ?? 0),
+      pendapatan: Number(day.pendapatan ?? 0),
+    }));
 
-    const summary = summarizeRecapDays(days);
+  const summary = summarizeRecapDays(days);
 
-    return { summary, days };
-  } catch (error) {
-    if (shouldUseMockFallback(error)) {
-      const filtered =
-        monthParam === 'all'
-          ? mockTransactionStore
-          : mockTransactionStore.filter((trx) =>
-              trx.tanggal.startsWith(monthParam)
-            );
-
-      const dayMap = new Map();
-      filtered.forEach((trx) => {
-        const entry = dayMap.get(trx.tanggal) || {
-          tanggal: trx.tanggal,
-          jumlahTransaksi: 0,
-          rotiTerjual: 0,
-          pendapatan: 0,
-        };
-        entry.jumlahTransaksi += 1;
-        entry.rotiTerjual += countItemsQty(trx.items);
-        entry.pendapatan += Number(trx.total || 0);
-        dayMap.set(trx.tanggal, entry);
-      });
-
-      const days = Array.from(dayMap.values()).sort((a, b) =>
-        b.tanggal.localeCompare(a.tanggal)
-      );
-
-      return {
-        summary: aggregateTransactions(filtered),
-        days,
-      };
-    }
-    throw error;
-  }
+  return { summary, days };
 }
 
 /**
@@ -411,125 +264,60 @@ export async function getRangeRecap({ startMonth, endMonth }) {
 export async function getDailyRecap(tanggal, jalur = 'all') {
   const jalurParam = normalizeJalurParam(jalur);
 
-  try {
-    const response = await api.get(`/api/v1/recap/${tanggal}`, {
-      params: { jalur: jalurParam },
-    });
-    const data = response.data?.data ?? response.data ?? {};
-    const transaksi = Array.isArray(data.transaksi)
-      ? data.transaksi.map(normalizeTransaction)
-      : [];
+  const response = await api.get(`/api/v1/recap/${tanggal}`, {
+    params: { jalur: jalurParam },
+  });
+  const data = response.data?.data ?? response.data ?? {};
+  const transaksi = Array.isArray(data.transaksi)
+    ? data.transaksi.map(normalizeTransaction)
+    : [];
 
-    const rawSummary = data.summary ?? {};
-    const rawPerJalur = rawSummary.pendapatan_per_jalur ?? data.perJalur ?? {};
-    const rawProducts = data.roti_terjual ?? data.rotiTerjual ?? [];
+  const rawSummary = data.summary ?? {};
+  const rawPerJalur = rawSummary.pendapatan_per_jalur ?? data.perJalur ?? {};
+  const rawProducts = data.roti_terjual ?? data.rotiTerjual ?? [];
 
-    return {
-      tanggal,
-      filterJalur: jalurParam,
-      summary: {
-        pendapatan: Number(
-          rawSummary.pendapatan_hari_ini ?? rawSummary.pendapatan ?? 0
-        ),
-        jumlahTransaksi: Number(
-          rawSummary.jumlah_transaksi ?? rawSummary.jumlahTransaksi ?? transaksi.length
-        ),
-        rotiTerjual: Number(
-          rawSummary.total_roti_terjual ?? rawSummary.rotiTerjual ?? 0
-        ),
-      },
-      perJalur: {
-        Toko: Number(rawPerJalur.toko ?? rawPerJalur.Toko ?? 0),
-        Mobil: Number(rawPerJalur.mobil ?? rawPerJalur.Mobil ?? 0),
-        Online: Number(rawPerJalur.online ?? rawPerJalur.Online ?? 0),
-      },
-      rotiTerjual: rawProducts.map((item) => ({
-        produk_id: String(item.produk_id ?? item.id ?? item.nama_roti ?? item.nama),
-        nama: item.nama_roti ?? item.nama ?? 'Roti',
-        kategori: item.kategori ?? '-',
-        hargaSatuan: Number(item.harga_satuan ?? item.harga ?? 0),
-        jumlah: Number(item.jumlah_terjual ?? item.jumlah ?? 0),
-        pendapatan: Number(item.subtotal ?? item.pendapatan ?? 0),
-      })),
-      transaksi,
-    };
-  } catch (error) {
-    if (shouldUseMockFallback(error)) {
-      const dayTransactions = mockTransactionStore
-        .filter((trx) => trx.tanggal === tanggal)
-        .map(normalizeTransaction);
-
-      const perJalur = { Toko: 0, Mobil: 0, Online: 0 };
-      dayTransactions.forEach((trx) => {
-        if (Object.hasOwn(perJalur, trx.jalur)) {
-          perJalur[trx.jalur] += Number(trx.total || 0);
-        }
-      });
-
-      const filteredTransactions =
-        jalurParam === 'all'
-          ? dayTransactions
-          : dayTransactions.filter(
-              (trx) => trx.jalur.toLowerCase() === jalurParam
-            );
-
-      const productMap = new Map();
-      filteredTransactions.forEach((trx) => {
-        trx.items.forEach((item) => {
-          const existing = productMap.get(item.produk_id) || {
-            produk_id: item.produk_id,
-            nama: item.nama,
-            kategori: item.kategori,
-            hargaSatuan: Number(item.harga || 0),
-            jumlah: 0,
-            pendapatan: 0,
-          };
-          existing.jumlah += Number(item.jumlah || 0);
-          existing.pendapatan += Number(item.harga || 0) * Number(item.jumlah || 0);
-          productMap.set(item.produk_id, existing);
-        });
-      });
-
-      const rotiTerjual = Array.from(productMap.values()).sort(
-        (a, b) => b.jumlah - a.jumlah
-      );
-
-      return {
-        tanggal,
-        filterJalur: jalurParam,
-        summary: aggregateTransactions(dayTransactions),
-        perJalur,
-        rotiTerjual,
-        transaksi: filteredTransactions,
-      };
-    }
-    throw error;
-  }
+  return {
+    tanggal,
+    filterJalur: jalurParam,
+    summary: {
+      pendapatan: Number(
+        rawSummary.pendapatan_hari_ini ?? rawSummary.pendapatan ?? 0
+      ),
+      jumlahTransaksi: Number(
+        rawSummary.jumlah_transaksi ?? rawSummary.jumlahTransaksi ?? transaksi.length
+      ),
+      rotiTerjual: Number(
+        rawSummary.total_roti_terjual ?? rawSummary.rotiTerjual ?? 0
+      ),
+    },
+    perJalur: {
+      Toko: Number(rawPerJalur.toko ?? rawPerJalur.Toko ?? 0),
+      Mobil: Number(rawPerJalur.mobil ?? rawPerJalur.Mobil ?? 0),
+      Online: Number(rawPerJalur.online ?? rawPerJalur.Online ?? 0),
+    },
+    rotiTerjual: rawProducts.map((item) => ({
+      produk_id: String(item.produk_id ?? item.id ?? item.nama_roti ?? item.nama),
+      nama: item.nama_roti ?? item.nama ?? 'Roti',
+      kategori: item.kategori ?? '-',
+      hargaSatuan: Number(item.harga_satuan ?? item.harga ?? 0),
+      jumlah: Number(item.jumlah_terjual ?? item.jumlah ?? 0),
+      pendapatan: Number(item.subtotal ?? item.pendapatan ?? 0),
+    })),
+    transaksi,
+  };
 }
 
 /**
  * Mengambil ringkasan Dashboard untuk rentang tanggal tertentu melalui GET /api/v1/recap?month=all.
  */
 export async function getDashboardSummary({ startDate, endDate }) {
-  try {
-    const { days } = await getMonthlyRecap('semua');
-    const filtered = days.filter((day) => {
-      if (startDate && day.tanggal < startDate) return false;
-      if (endDate && day.tanggal > endDate) return false;
-      return true;
-    });
-    return summarizeRecapDays(filtered);
-  } catch (error) {
-    if (shouldUseMockFallback(error)) {
-      const filtered = mockTransactionStore.filter((trx) => {
-        if (startDate && trx.tanggal < startDate) return false;
-        if (endDate && trx.tanggal > endDate) return false;
-        return true;
-      });
-      return aggregateTransactions(filtered);
-    }
-    throw error;
-  }
+  const { days } = await getMonthlyRecap('semua');
+  const filtered = days.filter((day) => {
+    if (startDate && day.tanggal < startDate) return false;
+    if (endDate && day.tanggal > endDate) return false;
+    return true;
+  });
+  return summarizeRecapDays(filtered);
 }
 
 /**
