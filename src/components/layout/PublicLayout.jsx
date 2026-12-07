@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
-import { Button, Logo } from '../ui';
+import { Logo } from '../ui';
 import ChatWidget from '../../features/chatbot/ChatWidget';
-import { useChat } from '../../features/chatbot/useChat';
 import { cn } from '@/lib/utils';
 
 const PUBLIC_NAV_ITEMS = [
@@ -17,13 +16,7 @@ const PUBLIC_NAV_ITEMS = [
  * Tata letak publik untuk pelanggan: navbar atas responsif, area konten, footer, dan ChatWidget.
  */
 export default function PublicLayout({ children = null }) {
-  const { openChat } = useChat();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  const handleOpenChat = () => {
-    setIsMenuOpen(false);
-    openChat();
-  };
 
   return (
     <div className="flex min-h-screen flex-col bg-cream">
@@ -78,16 +71,13 @@ export default function PublicLayout({ children = null }) {
                     'inline-flex min-h-[40px] items-center rounded-[9px] px-3 py-2 text-[17px] transition-colors duration-150 md:rounded-btn',
                     isActive
                       ? 'bg-honey-pale font-extrabold text-brown-dark'
-                      : 'font-bold text-brown-medium hover:bg-honey-pale hover:text-brown-dark'
+                      : 'font-bold text-brown-medium hover:bg-cream-dark/70 hover:text-brown-dark'
                   )
                 }
               >
                 {item.label}
               </NavLink>
             ))}
-            <Button variant="dark" size="sm" onClick={handleOpenChat}>
-              Tanya Chatbot
-            </Button>
           </nav>
         </div>
       </header>

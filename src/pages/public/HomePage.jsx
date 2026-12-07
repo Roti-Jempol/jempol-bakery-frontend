@@ -103,9 +103,6 @@ export default function HomePage() {
                 Lihat Katalog
               </Button>
             </Link>
-            <Button variant="outline" size="lg" onClick={openChat}>
-              Tanya Chatbot
-            </Button>
           </div>
         </div>
 

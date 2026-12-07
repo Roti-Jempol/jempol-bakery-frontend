@@ -52,7 +52,7 @@ export default function FaqPage() {
               </p>
             </div>
             <Button variant="primary" onClick={openChat}>
-              Tanya Chatbot
+              Tanya Asisten
             </Button>
           </div>
         </Card>
