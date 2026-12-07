@@ -1,10 +1,45 @@
 import api, { API_BASE_URL } from '../../services/api';
 
-export const PRODUCT_CATEGORIES = [
-  'Semua',
-  'Roti Manis',
-  'Roti Gurih',
-];
+export const PRODUCT_CATEGORIES = ['Semua', 'Manis', 'Asin'];
+
+const ASIN_ALIASES = ['asin', 'roti asin', 'roti gurih', 'gurih', 'roti asin/gurih'];
+const MANIS_ALIASES = ['manis', 'roti manis'];
+
+export function normalizeProductCategory(rawCategory) {
+  const trimmed = String(rawCategory || '').trim();
+  if (!trimmed) return 'Manis';
+  const lower = trimmed.toLowerCase();
+  if (ASIN_ALIASES.includes(lower)) return 'Asin';
+  if (MANIS_ALIASES.includes(lower)) return 'Manis';
+  return trimmed;
+}
+
+function toApiCategory(uiCategory) {
+  const trimmed = String(uiCategory || '').trim();
+  if (trimmed === 'Manis') return 'manis';
+  if (trimmed === 'Asin') return 'asin';
+  return trimmed;
+}
+
+function prepareProductPayload(payload) {
+  if (payload instanceof FormData) {
+    if (!payload.has('kategori')) return payload;
+    const cloned = new FormData();
+    for (const [key, value] of payload.entries()) {
+      cloned.append(key, key === 'kategori' ? toApiCategory(value) : value);
+    }
+    return cloned;
+  }
+
+  if (payload && typeof payload === 'object' && payload.kategori !== undefined) {
+    return {
+      ...payload,
+      kategori: toApiCategory(payload.kategori),
+    };
+  }
+
+  return payload;
+}
 
 export function filterProducts(products, { searchQuery = '', category = 'Semua' } = {}) {
   const query = searchQuery.trim().toLowerCase();
@@ -33,7 +68,7 @@ function normalizeProduct(item) {
   return {
     id: String(item.id ?? item._id ?? item.nama ?? item.name),
     name,
-    category: item.kategori ?? item.category ?? 'Roti Manis',
+    category: normalizeProductCategory(item.kategori ?? item.category),
     price: Number(item.harga ?? item.price ?? 0),
     isFavorite: Boolean(item.isFavorite ?? item.favorit ?? false),
     imageUrl: resolveProductImage(rawImage),
@@ -50,7 +85,7 @@ function normalizeProduct(item) {
 export async function getProducts({ kategori, q } = {}) {
   const params = {};
   if (kategori && kategori !== 'Semua') {
-    params.kategori = kategori;
+    params.kategori = toApiCategory(kategori);
   }
   if (q && String(q).trim()) {
     params.q = String(q).trim();
@@ -85,7 +120,10 @@ export async function getProductById(id) {
  * @param {FormData | { nama: string, kategori: string, harga: number, foto_url?: string }} payload
  */
 export async function createProduct(payload) {
-  const response = await api.post('/api/v1/products', payload);
+  const response = await api.post(
+    '/api/v1/products',
+    prepareProductPayload(payload)
+  );
   const body = response.data?.data ?? response.data;
   const raw = body?.product ?? body;
   return normalizeProduct(raw);
@@ -98,7 +136,10 @@ export async function createProduct(payload) {
  * @param {FormData | { nama?: string, kategori?: string, harga?: number, foto_url?: string }} payload
  */
 export async function updateProduct(id, payload) {
-  const response = await api.put(`/api/v1/products/${id}`, payload);
+  const response = await api.put(
+    `/api/v1/products/${id}`,
+    prepareProductPayload(payload)
+  );
   const body = response.data?.data ?? response.data;
   const raw = body?.product ?? body;
   return normalizeProduct(raw);

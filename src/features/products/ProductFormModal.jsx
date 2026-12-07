@@ -13,7 +13,7 @@ import { cropImageToFile } from '../../utils/cropImage';
 import { formatRibuan, onlyDigits, stripDigits } from '../../utils/format';
 import { cn } from '@/lib/utils';
 
-const CATEGORY_OPTIONS = ['Roti Manis', 'Roti Gurih'];
+const CATEGORY_OPTIONS = ['Manis', 'Asin'];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png'];
 const ALLOWED_EXTENSIONS = /\.(jpe?g|png)$/i;
@@ -49,7 +49,7 @@ export default function ProductFormModal({
   const fileInputRef = useRef(null);
 
   const [name, setName] = useState('');
-  const [category, setCategory] = useState('Roti Manis');
+  const [category, setCategory] = useState('Manis');
   const [priceDigits, setPriceDigits] = useState('');
   const [rawFile, setRawFile] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
@@ -74,7 +74,7 @@ export default function ProductFormModal({
       return;
     }
     setName(stripDigits(initialProduct?.name || ''));
-    setCategory(initialProduct?.category || 'Roti Manis');
+    setCategory(initialProduct?.category || 'Manis');
     setPriceDigits(initialProduct?.price ? sanitizePriceDigits(initialProduct.price) : '');
     setRawFile(null);
     setSelectedFile(null);

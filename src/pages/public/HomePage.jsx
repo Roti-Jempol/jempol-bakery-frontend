@@ -15,8 +15,8 @@ import { cn } from '@/lib/utils';
 
 const CATEGORY_TILES = [
   { label: 'Semua Roti', category: 'Semua' },
-  { label: 'Roti Manis', category: 'Roti Manis' },
-  { label: 'Roti Gurih', category: 'Roti Gurih' },
+  { label: 'Manis', category: 'Manis' },
+  { label: 'Asin', category: 'Asin' },
 ];
 
 function pickCategoryImages(products, preferredExcludeIds = new Set()) {
@@ -37,12 +37,8 @@ function pickCategoryImages(products, preferredExcludeIds = new Set()) {
   };
 
   return {
-    'Roti Manis': pickFrom(
-      withPhoto.filter((item) => item.category === 'Roti Manis')
-    ),
-    'Roti Gurih': pickFrom(
-      withPhoto.filter((item) => item.category === 'Roti Gurih')
-    ),
+    Manis: pickFrom(withPhoto.filter((item) => item.category === 'Manis')),
+    Asin: pickFrom(withPhoto.filter((item) => item.category === 'Asin')),
     Semua: pickFrom(withPhoto),
   };
 }

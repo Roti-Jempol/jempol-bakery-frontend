@@ -1,4 +1,5 @@
 import api from './api';
+import { normalizeProductCategory } from '../features/products/productService';
 
 function summarizeRecapDays(days = []) {
   return days.reduce(
@@ -57,8 +58,9 @@ function normalizeTransaction(trx) {
       item.nama ??
       item.name ??
       'Roti',
-    kategori:
-      item.produk?.kategori ?? item.kategori ?? item.category ?? 'Roti Manis',
+    kategori: normalizeProductCategory(
+      item.produk?.kategori ?? item.kategori ?? item.category
+    ),
     harga: Number(item.harga_satuan ?? item.harga ?? item.price ?? 0),
     jumlah: Number(item.jumlah ?? item.qty ?? item.quantity ?? 0),
   }));
@@ -298,7 +300,7 @@ export async function getDailyRecap(tanggal, jalur = 'all') {
     rotiTerjual: rawProducts.map((item) => ({
       produk_id: String(item.produk_id ?? item.id ?? item.nama_roti ?? item.nama),
       nama: item.nama_roti ?? item.nama ?? 'Roti',
-      kategori: item.kategori ?? '-',
+      kategori: item.kategori ? normalizeProductCategory(item.kategori) : '-',
       hargaSatuan: Number(item.harga_satuan ?? item.harga ?? 0),
       jumlah: Number(item.jumlah_terjual ?? item.jumlah ?? 0),
       pendapatan: Number(item.subtotal ?? item.pendapatan ?? 0),
