@@ -106,30 +106,40 @@ function triggerFileDownload(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function createSummaryPdfBlob(titleText) {
-  const safeText = String(titleText).replace(/[()\\]/g, '');
-  const streamContent = `BT /F1 14 Tf 50 750 Td (${safeText}) Tj ET`;
-  const pdfString = `%PDF-1.4
-1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
-2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
-3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
-4 0 obj << /Length ${streamContent.length} >> stream
-${streamContent}
-endstream endobj
-5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
-xref
-0 6
-0000000000 65535 f 
-0000000009 00000 n 
-0000000058 00000 n 
-0000000115 00000 n 
-0000000241 00000 n 
-0000000340 00000 n 
-trailer << /Size 6 /Root 1 0 R >>
-startxref
-410
-%%EOF`;
-  return new Blob([pdfString], { type: 'application/pdf' });
+function extractFilenameFromDisposition(headerValue, fallbackName) {
+  if (!headerValue) return fallbackName;
+
+  const utf8Match = String(headerValue).match(/filename\*=UTF-8''([^;]+)/i);
+  if (utf8Match?.[1]) {
+    try {
+      return decodeURIComponent(utf8Match[1].trim());
+    } catch {
+      return utf8Match[1].trim();
+    }
+  }
+
+  const basicMatch = String(headerValue).match(/filename="?([^";]+)"?/i);
+  if (basicMatch?.[1]) {
+    return basicMatch[1].trim();
+  }
+
+  return fallbackName;
+}
+
+async function parseBlobErrorMessage(blob) {
+  if (!(blob instanceof Blob)) return null;
+  const type = String(blob.type || '').toLowerCase();
+  if (type && !type.includes('json') && !type.includes('text')) {
+    return null;
+  }
+
+  try {
+    const text = await blob.text();
+    const parsed = JSON.parse(text);
+    return parsed?.message || null;
+  } catch {
+    return null;
+  }
 }
 
 function normalizeJalurParam(jalur) {
@@ -523,22 +533,69 @@ export async function getDashboardSummary({ startDate, endDate }) {
 }
 
 /**
- * Mengekspor ringkasan rekap PDF secara lokal di browser.
- * Catatan: Backend Jempol Bakery API v1 (Postman) belum memiliki endpoint /api/v1/recap/export,
- * sehingga tidak memanggil /api/v1/recap/export agar tidak tertangkap rute /api/v1/recap/:date.
+ * Mengekspor rekap PDF dari endpoint backend GET /api/v1/recap/export.
+ * @param {{ bulan?: string, tanggal?: string, dari?: string, sampai?: string }} [options]
  */
 export async function exportRecapPdf({ bulan, tanggal, dari, sampai } = {}) {
+  const params = {};
+  if (tanggal) {
+    params.tanggal = tanggal;
+  } else if (dari && sampai) {
+    params.dari = dari;
+    params.sampai = sampai;
+  } else if (bulan) {
+    params.bulan = bulan === 'semua' ? 'all' : bulan;
+  }
+
   const rangeLabel = dari && sampai ? `${dari}_sampai_${sampai}` : '';
-  const filename = tanggal
+  const fallbackFilename = tanggal
     ? `rekap-jempol-bakery-${tanggal}.pdf`
     : `rekap-jempol-bakery-${rangeLabel || bulan || 'semua'}.pdf`;
 
-  const label = tanggal
-    ? `Rekap Harian Jempol Bakery - ${tanggal}`
-    : `Rekap Transaksi Jempol Bakery - ${
-        rangeLabel ? `${dari} s/d ${sampai}` : bulan || 'semua'
-      }`;
-  const blob = createSummaryPdfBlob(label);
-  triggerFileDownload(blob, filename);
-  return { ok: true, isClientGenerated: true };
+  try {
+    const response = await api.get('/api/v1/recap/export', {
+      params,
+      responseType: 'blob',
+    });
+
+    const contentType = String(
+      response.headers?.['content-type'] || response.data?.type || ''
+    ).toLowerCase();
+    if (contentType.includes('application/json')) {
+      const msg = await parseBlobErrorMessage(response.data);
+      const err = new Error(msg || 'Endpoint ekspor PDF belum mengembalikan file PDF.');
+      err.friendlyMessage = err.message;
+      throw err;
+    }
+
+    const filename = extractFilenameFromDisposition(
+      response.headers?.['content-disposition'],
+      fallbackFilename
+    );
+    const blob = new Blob([response.data], { type: 'application/pdf' });
+    triggerFileDownload(blob, filename);
+    return { ok: true };
+  } catch (error) {
+    if (error?.response?.data instanceof Blob) {
+      const blobMsg = await parseBlobErrorMessage(error.response.data);
+      throw {
+        ...error,
+        friendlyMessage:
+          blobMsg ||
+          error.friendlyMessage ||
+          'Gagal mengekspor PDF dari server.',
+      };
+    }
+
+    if (!error?.response) {
+      throw {
+        ...error,
+        friendlyMessage:
+          error?.friendlyMessage ||
+          'Server backend tidak terjangkau. Ekspor PDF memerlukan koneksi ke backend.',
+      };
+    }
+
+    throw error;
+  }
 }

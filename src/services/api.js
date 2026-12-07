@@ -1,7 +1,8 @@
 import axios from 'axios';
 
-// Token autentikasi sementara disimpan di memori (bukan localStorage)
+// Token autentikasi sementara disimpan di memori dan disinkronkan oleh AuthProvider ke sessionStorage
 let memoryAuthToken = null;
+let unauthorizedHandler = null;
 
 export function setAuthToken(token) {
   memoryAuthToken = token || null;
@@ -9,6 +10,10 @@ export function setAuthToken(token) {
 
 export function getAuthToken() {
   return memoryAuthToken;
+}
+
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = typeof handler === 'function' ? handler : null;
 }
 
 /**
@@ -55,6 +60,13 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    const status = error?.response?.status;
+    const requestUrl = String(error?.config?.url || '');
+    if (status === 401 && memoryAuthToken && !requestUrl.includes('/auth/login')) {
+      memoryAuthToken = null;
+      unauthorizedHandler?.();
+    }
+
     const responseData = error?.response?.data;
     const validationErrors = Array.isArray(responseData?.errors)
       ? responseData.errors.filter(Boolean)
