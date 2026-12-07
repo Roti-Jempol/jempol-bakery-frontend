@@ -1,142 +1,57 @@
-import { useCallback, useEffect, useState } from 'react';
-import {
-  Button,
-  Card,
-  EmptyState,
-  Input,
-  SummaryCard,
-  SummaryCardsSkeleton,
-} from '../../components/ui';
+import { useState } from 'react';
+import { ExternalLink, RotateCw } from 'lucide-react';
+import { Button } from '../../components/ui';
 import LookerEmbed from '../../features/dashboard/LookerEmbed';
-import { getDashboardSummary } from '../../services/transactionService';
-import { formatRupiah, getTodayISO, getYearMonthISO } from '../../utils/format';
+import { getLookerEmbedUrl } from '../../features/dashboard/lookerUrl';
 
 /**
- * Halaman Dashboard Admin (/admin).
+ * Halaman Dashboard Admin (/admin) menampilkan analitik penjualan penuh dari Looker Studio.
  */
 export default function DashboardPage() {
-  const [startDate, setStartDate] = useState(() => `${getYearMonthISO(0)}-01`);
-  const [endDate, setEndDate] = useState(() => getTodayISO());
-  const [dateError, setDateError] = useState('');
-  const [summary, setSummary] = useState({
-    pendapatan: 0,
-    jumlahTransaksi: 0,
-    rotiTerjual: 0,
-  });
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  const loadSummary = useCallback(async (start, end) => {
-    if (start && end && start > end) {
-      setDateError('Tanggal mulai tidak boleh melebihi tanggal akhir.');
-      return;
-    }
-    setDateError('');
-    setIsLoading(true);
-    setError('');
-    try {
-      const data = await getDashboardSummary({ startDate: start, endDate: end });
-      setSummary(data);
-    } catch (err) {
-      setError(
-        err?.friendlyMessage || 'Gagal memuat ringkasan dashboard.'
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadSummary(startDate, endDate);
-  }, [startDate, endDate, loadSummary]);
+  const [reloadTrigger, setReloadTrigger] = useState(0);
+  const embedUrl = getLookerEmbedUrl();
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col items-stretch justify-between gap-6 min-[961px]:flex-row min-[961px]:items-start">
+    <div className="flex flex-col gap-4">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[26px] font-extrabold sm:text-[30px] md:text-[38px]">
+          <h1 className="text-[26px] font-extrabold sm:text-[30px] md:text-[34px]">
             Dashboard
           </h1>
-          <p className="mt-1 text-brown-medium">
-            Pendapatan dan penjualan Jempol Bakery.
+          <p className="mt-0.5 text-[15px] text-brown-medium">
+            Analitik pendapatan dan performa penjualan Jempol Bakery.
           </p>
         </div>
 
-        <div className="grid shrink-0 grid-cols-1 gap-3 min-[481px]:grid-cols-[repeat(2,168px)] [&_label]:text-[13px]">
-          <Input
-            label="Dari tanggal"
-            type="date"
-            compact
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-          />
-          <Input
-            label="Sampai tanggal"
-            type="date"
-            compact
-            value={endDate}
-            error={dateError}
-            onChange={(e) => setEndDate(e.target.value)}
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setReloadTrigger((prev) => prev + 1)}
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+              Muat Ulang
+            </span>
+          </Button>
+          {embedUrl && (
+            <Button variant="outline" size="sm" asChild>
+              <a
+                href={embedUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5"
+              >
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Layar Penuh</span>
+              </a>
+            </Button>
+          )}
         </div>
       </header>
 
-      {isLoading && (
-        <SummaryCardsSkeleton count={3} label="Memuat ringkasan penjualan..." />
-      )}
-
-      {!isLoading && error && (
-        <EmptyState
-          badge="!"
-          title="Gagal memuat dashboard"
-          description={error}
-          action={
-            <Button
-              variant="primary"
-              onClick={() => loadSummary(startDate, endDate)}
-            >
-              Coba Lagi
-            </Button>
-          }
-        />
-      )}
-
-      {!isLoading && !error && (
-        <>
-          <div className="grid grid-cols-1 gap-5 min-[481px]:grid-cols-2 md:grid-cols-3">
-            <SummaryCard
-              label="Pendapatan periode ini"
-              value={formatRupiah(summary.pendapatan)}
-            />
-            <SummaryCard
-              label="Jumlah transaksi"
-              value={summary.jumlahTransaksi}
-            />
-            <SummaryCard
-              label="Roti terjual"
-              value={summary.rotiTerjual}
-            />
-          </div>
-
-          {summary.jumlahTransaksi === 0 && (
-            <Card padding="md">
-              <p className="text-center font-bold text-brown-medium">
-                Belum ada transaksi tercatat pada rentang tanggal yang dipilih.
-              </p>
-            </Card>
-          )}
-        </>
-      )}
-
-      <section className="flex flex-col gap-4" aria-labelledby="looker-heading">
-        <h2
-          id="looker-heading"
-          className="text-[18px] font-extrabold sm:text-[19px] md:text-[21px]"
-        >
-          Embed Looker Studio · Grafik pendapatan
-        </h2>
-        <LookerEmbed />
-      </section>
+      <LookerEmbed reloadTrigger={reloadTrigger} />
     </div>
   );
 }

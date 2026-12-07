@@ -1,17 +1,26 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, Card, Skeleton } from '../../components/ui';
+import { getLookerEmbedUrl } from './lookerUrl';
 
 /**
  * Komponen embed Looker Studio dengan placeholder gradien madu persis seperti acuan original.
  */
 export default function LookerEmbed({
   url,
-  title = 'Grafik Pendapatan Looker Studio',
+  title = 'Dashboard Penjualan Jempol Bakery',
+  reloadTrigger = 0,
 }) {
-  const embedUrl = (url ?? import.meta.env.VITE_LOOKER_EMBED_URL ?? '').trim();
+  const embedUrl = getLookerEmbedUrl(url);
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    if (reloadTrigger > 0) {
+      setHasError(false);
+      setIsLoaded(false);
+    }
+  }, [reloadTrigger]);
 
   if (!embedUrl) {
     return (
@@ -55,7 +64,7 @@ export default function LookerEmbed({
   }
 
   return (
-    <div className="relative min-h-[440px] overflow-hidden rounded-card border-[1.5px] border-cream-border bg-cream-card shadow-card">
+    <div className="relative h-[calc(100vh-190px)] min-h-[560px] w-full overflow-hidden rounded-card border-[1.5px] border-cream-border bg-cream-card shadow-card md:h-[calc(100vh-165px)] md:min-h-[660px]">
       {!isLoaded && (
         <div
           className="absolute inset-0 flex flex-col justify-between bg-cream-card p-6"
@@ -79,10 +88,10 @@ export default function LookerEmbed({
         </div>
       )}
       <iframe
-        key={reloadKey}
+        key={`${reloadTrigger}-${reloadKey}`}
         src={embedUrl}
         title={title}
-        className="block h-[440px] w-full border-0"
+        className="block h-full w-full border-0"
         loading="lazy"
         allowFullScreen
         sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
