@@ -159,7 +159,7 @@ export default function ManageProductsPage() {
       </header>
 
       <div className="flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-center">
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <Input
             id="admin-produk-search"
             compact

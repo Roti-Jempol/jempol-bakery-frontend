@@ -102,23 +102,23 @@ export default function HomePage() {
     <div className="flex flex-col gap-10 sm:gap-12 lg:gap-16">
       {/* Hero: warna madu rata, ilustrasi roti melayang tanpa latar atau bingkai */}
       <section
-        className="grid grid-cols-1 items-center gap-6 rounded-modal bg-honey p-6 sm:p-8 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:p-[clamp(28px,4vw,52px)]"
+        className="grid grid-cols-1 items-center gap-6 rounded-modal bg-honey p-5 sm:p-8 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:p-[clamp(28px,4vw,52px)]"
         aria-labelledby="hero-heading"
       >
         <div className="flex flex-col items-start justify-center gap-4">
-          <p className="text-[15px] font-bold text-brown-dark">
+          <p className="text-[14px] font-bold text-brown-dark sm:text-[15px]">
             Jempol Bakery, Samarinda
           </p>
           <h1
             id="hero-heading"
-            className="text-[clamp(34px,3.6vw,50px)] font-extrabold leading-[1.12] tracking-[-0.02em] text-brown-darker"
+            className="text-[clamp(28px,5.2vw,42px)] font-extrabold leading-[1.12] tracking-[-0.02em] text-brown-darker sm:text-[clamp(34px,3.6vw,50px)]"
           >
             Roti hangat, cerita manis setiap hari.
           </h1>
-          <p className="max-w-[460px] text-[19px] leading-[1.6] text-brown-dark">
+          <p className="max-w-[460px] text-[16px] leading-[1.6] text-brown-dark sm:text-[19px]">
             Roti lembut buatan rumahan, untuk momen sederhana yang terasa istimewa.
           </p>
-          <div className="mt-3 flex flex-wrap gap-3">
+          <div className="mt-2 flex flex-wrap gap-3 sm:mt-3">
             <Link to="/katalog">
               <Button variant="dark" size="lg">
                 Lihat Katalog
@@ -128,18 +128,18 @@ export default function HomePage() {
         </div>
 
         <div
-          className="relative flex min-h-[210px] items-center justify-center sm:min-h-[250px] lg:min-h-[320px]"
+          className="relative mx-auto flex aspect-[5/4] w-full max-w-[270px] items-end justify-end sm:max-w-[340px] lg:max-w-[430px]"
           aria-hidden="true"
         >
           <img
             src={ilustrasiRotiMelayangImg}
             alt=""
-            className="absolute left-0 top-[-8px] z-[1] h-auto w-[118px] animate-float-alt drop-shadow-[0_14px_18px_rgba(55,29,14,0.14)] motion-reduce:animate-none sm:w-[145px] lg:w-[clamp(135px,15vw,185px)]"
+            className="pointer-events-none absolute left-[2%] top-[2%] z-[1] h-auto w-[39%] animate-float-alt drop-shadow-[0_14px_18px_rgba(55,29,14,0.14)] motion-reduce:animate-none"
           />
           <img
             src={ilustrasiKeranjangRotiImg}
             alt=""
-            className="relative z-[2] h-auto w-[min(100%,240px)] translate-x-[10px] translate-y-[8px] animate-float-slow drop-shadow-[0_18px_24px_rgba(55,29,14,0.18)] motion-reduce:animate-none sm:w-[min(100%,290px)] lg:w-[min(100%,350px)] lg:translate-x-[16px] lg:translate-y-[14px]"
+            className="pointer-events-none relative z-[2] mb-[2%] mr-[2%] h-auto w-[78%] animate-float-slow drop-shadow-[0_18px_24px_rgba(55,29,14,0.18)] motion-reduce:animate-none"
           />
         </div>
       </section>
@@ -228,7 +228,7 @@ export default function HomePage() {
         )}
 
         {!isLoading && !error && displayedFavorites.length > 0 && (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {displayedFavorites.map((product, idx) => (
               <ProductCard key={product.id} product={product} index={idx} />
             ))}

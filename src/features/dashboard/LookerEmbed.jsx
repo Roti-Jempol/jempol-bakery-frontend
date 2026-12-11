@@ -64,7 +64,7 @@ export default function LookerEmbed({
   }
 
   return (
-    <div className="relative h-[calc(100vh-190px)] min-h-[560px] w-full overflow-hidden rounded-card border-[1.5px] border-cream-border bg-cream-card shadow-card md:h-[calc(100vh-165px)] md:min-h-[660px]">
+    <div className="relative h-[calc(100vh-190px)] min-h-[460px] w-full overflow-hidden rounded-card border-[1.5px] border-cream-border bg-cream-card shadow-card sm:min-h-[540px] md:h-[calc(100vh-165px)] md:min-h-[660px]">
       {!isLoaded && (
         <div
           className="absolute inset-0 flex flex-col justify-between bg-cream-card p-6"

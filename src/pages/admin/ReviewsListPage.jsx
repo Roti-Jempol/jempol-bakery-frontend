@@ -125,11 +125,11 @@ export default function ReviewsListPage() {
           {sortedReviews.map((review) => (
             <Card key={review.id} padding="md" className="flex flex-col gap-3">
               <div className="flex flex-col items-start justify-between gap-4 md:flex-row">
-                <div>
-                  <h2 className="text-[19px] font-extrabold">
+                <div className="min-w-0">
+                  <h2 className="break-words text-[19px] font-extrabold">
                     {review.name || 'Anonim'}
                   </h2>
-                  <p className="text-[15px] text-brown-medium">
+                  <p className="break-all text-[15px] text-brown-medium sm:break-normal">
                     {review.email || 'Email tidak diisi'}
                   </p>
                 </div>
@@ -142,7 +142,7 @@ export default function ReviewsListPage() {
                 </div>
               </div>
 
-              <p className="text-brown-dark">{review.comment}</p>
+              <p className="break-words text-brown-dark">{review.comment}</p>
             </Card>
           ))}
         </div>

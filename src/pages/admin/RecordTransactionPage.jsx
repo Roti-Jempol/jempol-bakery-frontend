@@ -222,7 +222,7 @@ export default function RecordTransactionPage() {
               )}
 
               {!productsLoading && productsError && (
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-[15px] font-bold text-status-error">
                     {productsError}
                   </p>
@@ -246,7 +246,7 @@ export default function RecordTransactionPage() {
                       style={{ animationDelay: `${Math.min(idx, 7) * 40}ms` }}
                       className="flex flex-col items-start justify-between gap-4 border-b border-cream-border py-3 last:border-b-0 animate-product-enter motion-reduce:animate-none min-[481px]:flex-row min-[481px]:items-center"
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex min-w-0 flex-1 items-center gap-3">
                         <div className="flex h-[56px] w-[56px] shrink-0 items-center justify-center overflow-hidden rounded-[9px] bg-gradient-to-br from-honey-light to-honey text-[13px] font-extrabold text-brown-dark">
                           {product.imageUrl ? (
                             <img
@@ -258,8 +258,8 @@ export default function RecordTransactionPage() {
                             <span>Foto</span>
                           )}
                         </div>
-                        <div>
-                          <div className="font-extrabold text-brown-dark">
+                        <div className="min-w-0">
+                          <div className="break-words font-extrabold text-brown-dark">
                             {product.name}
                           </div>
                           <div className="text-[15px] text-brown-medium">
@@ -302,10 +302,12 @@ export default function RecordTransactionPage() {
                   key={product.id}
                   className="flex items-center justify-between gap-3 text-[17px]"
                 >
-                  <span>
+                  <span className="min-w-0 break-words">
                     {jumlah} × {product.name}
                   </span>
-                  <strong>{formatRupiah(product.price * jumlah)}</strong>
+                  <strong className="shrink-0">
+                    {formatRupiah(product.price * jumlah)}
+                  </strong>
                 </div>
               ))
             )}

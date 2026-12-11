@@ -50,14 +50,14 @@ const MONTH_OPTIONS = MONTH_NAMES.map((name, index) => ({
 function MonthYearPicker({ label, value, onChange, yearOptions }) {
   const [year, month] = value.split('-');
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex w-full flex-col gap-1 sm:w-auto">
       {label && (
         <span className="text-[12px] font-bold text-brown-medium">
           {label}
         </span>
       )}
-      <div className="flex gap-2">
-        <div className="w-[132px]">
+      <div className="flex w-full gap-2 sm:w-auto">
+        <div className="min-w-0 flex-1 sm:w-[132px] sm:flex-none">
           <Select
             aria-label={`${label || 'Pilih'} bulan`}
             compact
@@ -66,7 +66,7 @@ function MonthYearPicker({ label, value, onChange, yearOptions }) {
             onChange={(e) => onChange(`${year}-${e.target.value}`)}
           />
         </div>
-        <div className="w-[90px]">
+        <div className="w-[88px] shrink-0">
           <Select
             aria-label={`${label || 'Pilih'} tahun`}
             compact

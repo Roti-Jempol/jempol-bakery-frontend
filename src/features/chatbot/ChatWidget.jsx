@@ -211,7 +211,7 @@ export default function ChatWidget() {
                 ref={inputRef}
                 id="chat-widget-input"
                 type="text"
-                className="min-h-[40px] flex-1 rounded-input border-[1.5px] border-brown-medium bg-cream-card px-3 py-2 text-[15px] text-brown-dark"
+                className="min-h-[40px] min-w-0 flex-1 rounded-input border-[1.5px] border-brown-medium bg-cream-card px-3 py-2 text-[15px] text-brown-dark"
                 placeholder="Tulis pesan..."
                 value={inputValue}
                 maxLength={MAX_MESSAGE_LENGTH}

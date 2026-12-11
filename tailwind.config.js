@@ -107,12 +107,12 @@ export default {
           to: { height: '0' },
         },
         'float-slow': {
-          '0%, 100%': { transform: 'translate(16px, 14px)' },
-          '50%': { transform: 'translate(16px, 4px)' },
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-8px)' },
         },
         'float-alt': {
           '0%, 100%': { transform: 'translateY(0) rotate(-3deg)' },
-          '50%': { transform: 'translateY(-10px) rotate(1deg)' },
+          '50%': { transform: 'translateY(-8px) rotate(1deg)' },
         },
         shimmer: {
           '0%': { backgroundPosition: '200% 0' },

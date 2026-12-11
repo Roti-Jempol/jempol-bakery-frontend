@@ -52,22 +52,22 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center border-t-[6px] border-t-honey bg-cream px-6 py-8">
+    <div className="flex min-h-screen items-center justify-center border-t-[6px] border-t-honey bg-cream px-4 py-6 sm:px-6 sm:py-8">
       <div className="grid w-full max-w-[420px] grid-cols-1 items-center gap-6 min-[861px]:max-w-[960px] min-[861px]:grid-cols-[1fr_400px] min-[861px]:gap-[clamp(32px,5vw,72px)]">
         <section
           className="hidden items-center justify-center min-[481px]:flex"
           aria-hidden="true"
         >
-          <div className="relative flex min-h-[220px] w-full max-w-[300px] items-center justify-center min-[861px]:min-h-[360px] min-[861px]:max-w-[440px]">
+          <div className="relative mx-auto flex aspect-[5/4] w-full max-w-[260px] items-end justify-end min-[861px]:max-w-[410px]">
             <img
               src={ilustrasiRotiMelayangImg}
               alt=""
-              className="absolute left-0 top-0 z-[1] h-auto w-[120px] animate-float-alt drop-shadow-[0_14px_18px_rgba(55,29,14,0.12)] motion-reduce:animate-none min-[861px]:w-[clamp(140px,16vw,190px)]"
+              className="pointer-events-none absolute left-[2%] top-[2%] z-[1] h-auto w-[39%] animate-float-alt drop-shadow-[0_14px_18px_rgba(55,29,14,0.12)] motion-reduce:animate-none"
             />
             <img
               src={ilustrasiKeranjangRotiImg}
               alt=""
-              className="relative z-[2] h-auto w-[240px] translate-x-[18px] translate-y-[16px] animate-float-slow drop-shadow-[0_18px_24px_rgba(55,29,14,0.14)] motion-reduce:animate-none min-[861px]:w-[min(100%,360px)]"
+              className="pointer-events-none relative z-[2] mb-[2%] mr-[2%] h-auto w-[78%] animate-float-slow drop-shadow-[0_18px_24px_rgba(55,29,14,0.14)] motion-reduce:animate-none"
             />
           </div>
         </section>

@@ -104,7 +104,7 @@ export default function RecapDetailPage() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-        <div className="flex flex-wrap items-center gap-4 md:flex-nowrap">
+        <div className="flex min-w-0 flex-wrap items-center gap-3 sm:gap-4 md:flex-nowrap">
           <Link to="/admin/rekap">
             <Button variant="outline" size="sm">
               Kembali
@@ -115,8 +115,8 @@ export default function RecapDetailPage() {
           </h1>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-3 md:flex-nowrap">
-          <div className="w-[162px]">
+        <div className="flex w-full flex-wrap items-center gap-3 md:w-auto md:flex-nowrap">
+          <div className="min-w-0 flex-1 max-w-[180px] sm:w-[162px] sm:flex-none">
             <Input
               aria-label="Pilih tanggal rekap"
               type="date"
