@@ -184,16 +184,16 @@ export default function ChatWidget() {
             </div>
           </div>
 
-          <div className="flex min-h-[280px] flex-1 flex-col overflow-y-auto bg-cream px-4 py-4 sm:px-5">
+          <div className="flex min-h-[260px] flex-1 flex-col overflow-y-auto bg-cream px-4 py-3.5 sm:px-5">
             {!hasConversation ? (
-              <div className="flex flex-1 flex-col justify-center gap-4 py-2">
-                <div className="flex flex-col items-center gap-3 text-center">
+              <div className="flex flex-1 flex-col justify-center gap-3 py-1">
+                <div className="flex flex-col items-center gap-2.5 text-center">
                   <img
                     src={logoJempol}
                     alt="Jempol Bakery"
-                    className="h-14 w-14 object-contain"
+                    className="h-12 w-12 object-contain"
                   />
-                  <h3 className="max-w-[280px] text-[20px] font-extrabold leading-[1.25] tracking-[-0.015em] text-brown-darker sm:text-[22px]">
+                  <h3 className="max-w-[280px] text-[19px] font-extrabold leading-[1.25] tracking-[-0.015em] text-brown-darker sm:text-[21px]">
                     Bagaimana saya bisa membantu Anda hari ini?
                   </h3>
                 </div>
@@ -201,7 +201,7 @@ export default function ChatWidget() {
                 <button
                   type="button"
                   onClick={() => submitPrompt(FEATURED_SUGGESTION.prompt)}
-                  className="flex w-full items-start gap-3 rounded-[14px] border border-honey-border/60 bg-honey p-3.5 text-left text-brown-darker shadow-card-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-honey-hover hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brown-dark cursor-pointer sm:p-4"
+                  className="flex w-full items-start gap-3 rounded-[14px] border border-honey-border/60 bg-honey p-3 text-left text-brown-darker shadow-card-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-honey-hover hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brown-dark cursor-pointer sm:p-3.5"
                 >
                   <ArrowUpRight
                     className="mt-0.5 h-4 w-4 shrink-0 stroke-[2.3]"
@@ -211,13 +211,13 @@ export default function ChatWidget() {
                     <div className="text-[14.5px] font-extrabold leading-[1.3]">
                       {FEATURED_SUGGESTION.title}
                     </div>
-                    <p className="mt-1 text-[13px] font-medium leading-[1.45] text-brown-dark">
+                    <p className="mt-0.5 text-[13px] font-medium leading-[1.4] text-brown-dark">
                       {FEATURED_SUGGESTION.subtitle}
                     </p>
                   </div>
                 </button>
 
-                <div className="overflow-hidden rounded-[14px] border border-cream-border bg-cream-card divide-y divide-cream-border shadow-card-sm">
+                <div className="divide-y divide-cream-border overflow-hidden rounded-[14px] border border-cream-border bg-cream-card shadow-card-sm">
                   {QUICK_SUGGESTIONS.map((item) => {
                     const Icon = item.icon;
                     return (
@@ -225,7 +225,7 @@ export default function ChatWidget() {
                         key={item.label}
                         type="button"
                         onClick={() => submitPrompt(item.prompt)}
-                        className="flex w-full items-center gap-3 px-3.5 py-3 text-left text-[13.5px] font-semibold leading-[1.4] text-brown-dark transition-colors hover:bg-honey-pale/70 focus-visible:bg-honey-pale focus-visible:outline-none cursor-pointer sm:px-4"
+                        className="flex w-full items-center gap-3 px-3.5 py-2.5 text-left text-[13.5px] font-semibold leading-[1.35] text-brown-dark transition-colors hover:bg-honey-pale/70 focus-visible:bg-honey-pale focus-visible:outline-none focus-visible:ring-0 cursor-pointer sm:px-4"
                       >
                         <Icon
                           className="h-4 w-4 shrink-0 stroke-[2] text-brown-medium"
@@ -336,7 +336,7 @@ export default function ChatWidget() {
                 ref={inputRef}
                 id="chat-widget-input"
                 type="text"
-                className="min-h-[36px] min-w-0 flex-1 border-0 bg-transparent text-[14.5px] text-brown-dark placeholder:text-brown-medium/80 focus:outline-none"
+                className="min-h-[36px] min-w-0 flex-1 border-0 bg-transparent text-[14.5px] text-brown-dark placeholder:text-brown-medium/80 focus:outline-none focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
                 placeholder="Tanyakan apa saja tentang roti..."
                 value={inputValue}
                 maxLength={MAX_MESSAGE_LENGTH}
