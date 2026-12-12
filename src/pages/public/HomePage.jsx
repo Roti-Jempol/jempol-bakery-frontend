@@ -549,9 +549,9 @@ export default function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.05fr_1fr]">
-          <div className="flex flex-col gap-3">
-            {STORE_LOCATIONS.map((loc) => {
+        <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-[1.05fr_1fr]">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:flex lg:flex-col lg:gap-3">
+            {STORE_LOCATIONS.map((loc, idx) => {
               const isSelected = loc.name === activeLocation.name;
               return (
                 <button
@@ -560,28 +560,29 @@ export default function HomePage() {
                   onClick={() => setSelectedLocationName(loc.name)}
                   aria-pressed={isSelected}
                   className={cn(
-                    'flex w-full flex-col gap-2.5 rounded-card border px-4 py-3.5 text-left transition-all duration-150 sm:px-5',
+                    'flex w-full flex-col justify-between gap-2 rounded-card border p-3 text-left transition-all duration-150 sm:p-3.5 lg:gap-2.5 lg:px-5 lg:py-3.5 cursor-pointer',
+                    idx === STORE_LOCATIONS.length - 1 && 'col-span-2 sm:col-span-3 lg:col-span-1',
                     isSelected
-                      ? 'border-brown-dark bg-honey-pale/55 shadow-card-sm'
+                      ? 'border-brown-dark bg-honey-pale/60 shadow-card-sm'
                       : 'border-cream-border bg-cream-card shadow-card-sm hover:border-honey-border hover:bg-honey-pale/25'
                   )}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-[17px] font-extrabold text-brown-darker sm:text-[18px]">
+                  <div className="flex flex-col gap-1.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5 lg:gap-2">
+                      <h3 className="text-[15px] font-extrabold leading-[1.25] text-brown-darker sm:text-[16px] lg:text-[18px]">
                         {loc.name}
                       </h3>
-                      <span className="rounded-xs border border-cream-border bg-cream px-2 py-0.5 text-[12px] font-bold text-brown-medium">
+                      <span className="rounded-xs border border-cream-border bg-cream px-1.5 py-0.5 text-[11px] font-bold text-brown-medium lg:px-2 lg:text-[12px]">
                         {loc.type}
                       </span>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xs bg-honey-pale px-2.5 py-1 text-[13px] font-bold text-brown-darker">
-                      <Clock className="h-[14px] w-[14px] stroke-[2.2]" aria-hidden="true" />
+                    <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-xs bg-honey-pale px-2 py-0.5 text-[11.5px] font-bold text-brown-darker lg:gap-1.5 lg:px-2.5 lg:py-1 lg:text-[13px]">
+                      <Clock className="h-3 w-3 shrink-0 stroke-[2.2] lg:h-[14px] lg:w-[14px]" aria-hidden="true" />
                       {loc.hours}
                     </span>
                   </div>
 
-                  <p className="flex items-start gap-2 text-[14.5px] leading-[1.5] text-brown-dark">
+                  <p className="hidden items-start gap-2 text-[14.5px] leading-[1.5] text-brown-dark lg:flex">
                     <MapPin
                       className="mt-[3px] h-4 w-4 shrink-0 stroke-[2.1] text-brown-medium"
                       aria-hidden="true"
@@ -604,15 +605,21 @@ export default function HomePage() {
                   {activeLocation.hours}
                 </span>
               </div>
-              <h3 className="text-[20px] font-extrabold text-brown-darker">
+              <h3 className="text-[19px] font-extrabold text-brown-darker sm:text-[20px]">
                 {activeLocation.name}
               </h3>
-              <p className="text-[14px] leading-[1.5] text-brown-medium">
-                {activeLocation.address}. {activeLocation.note}
+              <p className="flex items-start gap-2 text-[14px] leading-[1.5] text-brown-medium">
+                <MapPin
+                  className="mt-[3px] h-4 w-4 shrink-0 stroke-[2.1] text-brown-medium lg:hidden"
+                  aria-hidden="true"
+                />
+                <span>
+                  {activeLocation.address}. {activeLocation.note}
+                </span>
               </p>
             </div>
 
-            <div className="h-[260px] w-full bg-honey-pale sm:h-[310px]">
+            <div className="h-[220px] w-full bg-honey-pale sm:h-[280px] lg:h-[310px]">
               <iframe
                 key={activeLocation.name}
                 title={`Peta lokasi ${activeLocation.name} Jempol Bakery`}
@@ -625,9 +632,9 @@ export default function HomePage() {
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cream-border bg-cream px-4 py-3.5 sm:px-5">
-              <p className="text-[13px] text-brown-medium">
-                Klik lokasi di samping untuk mengganti tampilan peta.
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cream-border bg-cream px-4 py-3 sm:px-5 sm:py-3.5">
+              <p className="text-[12.5px] text-brown-medium sm:text-[13px]">
+                Pilih titik lokasi untuk melihat arah dan jam buka.
               </p>
               <Button asChild variant="primary" size="sm">
                 <a
