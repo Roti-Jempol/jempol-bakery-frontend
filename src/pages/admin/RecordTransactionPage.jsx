@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { X } from 'lucide-react';
+import { ChevronUp, Receipt, ShoppingBag, X } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Button,
@@ -37,8 +37,22 @@ export default function RecordTransactionPage() {
   const [quantities, setQuantities] = useState({});
   const [productSearch, setProductSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Semua');
+  const [mobileSheetTab, setMobileSheetTab] = useState(null);
   const [validationError, setValidationError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!mobileSheetTab) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setMobileSheetTab(null);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [mobileSheetTab]);
 
   const {
     products,
@@ -128,11 +142,13 @@ export default function RecordTransactionPage() {
 
     if (!tanggal) {
       setValidationError('Tanggal transaksi wajib dipilih.');
+      setMobileSheetTab('ringkasan');
       return;
     }
 
     if (!CHANNEL_OPTIONS.includes(jalur)) {
       setValidationError('Jalur penjualan wajib dipilih.');
+      setMobileSheetTab('ringkasan');
       return;
     }
 
@@ -141,7 +157,9 @@ export default function RecordTransactionPage() {
     );
 
     if (validItems.length === 0) {
-      setValidationError('Jumlah harus lebih dari 0 dan berupa angka.');
+      const msg = 'Pilih minimal 1 roti terlebih dahulu.';
+      setValidationError(msg);
+      toast.error(msg);
       return;
     }
 
@@ -157,12 +175,14 @@ export default function RecordTransactionPage() {
       });
 
       setQuantities({});
+      setMobileSheetTab(null);
       toast.success('Transaksi berhasil disimpan.');
       await loadTransactions(tanggal);
     } catch (err) {
       setValidationError(
         err?.friendlyMessage || 'Gagal menyimpan transaksi. Silakan coba lagi.'
       );
+      setMobileSheetTab('ringkasan');
     } finally {
       setIsSubmitting(false);
     }
@@ -173,8 +193,166 @@ export default function RecordTransactionPage() {
       ? `Hari ini, ${formatTanggal(tanggal)}`
       : formatTanggal(tanggal);
 
+  const summaryContent = (
+    <>
+      <div className="grid grid-cols-2 gap-2 rounded-input border border-cream-border bg-cream/90 px-3 py-2 text-[13px]">
+        <div>
+          <span className="text-brown-medium">Tanggal</span>
+          <p className="font-extrabold text-brown-darker">
+            {formatTanggal(tanggal, { shortMonth: true })}
+          </p>
+        </div>
+        <div>
+          <span className="text-brown-medium">Jalur</span>
+          <p className="font-extrabold text-brown-darker">{jalur}</p>
+        </div>
+      </div>
+
+      <div className="flex max-h-[220px] flex-col gap-2 overflow-y-auto border-b border-cream-border pb-4 pr-0.5">
+        {selectedItems.length === 0 ? (
+          <p className="py-1 text-[14px] leading-[1.5] text-brown-medium">
+            Belum ada roti dipilih. Gunakan tombol + pada daftar roti untuk menambahkan.
+          </p>
+        ) : (
+          selectedItems.map(({ product, jumlah }) => (
+            <div
+              key={product.id}
+              className="flex items-start justify-between gap-2 rounded-input border border-cream-border/80 bg-cream-card/90 px-3 py-2"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="break-words text-[14px] font-extrabold text-brown-darker">
+                  {product.name}
+                </p>
+                <p className="text-[12px] font-semibold text-brown-medium">
+                  {jumlah} × {formatRupiah(product.price)}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                <strong className="text-[14px] font-extrabold text-brown-darker">
+                  {formatRupiah(product.price * jumlah)}
+                </strong>
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  aria-label={`Hapus ${product.name} dari ringkasan`}
+                  onClick={() => handleQtyChange(product.id, 0)}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-xs text-brown-medium transition-colors hover:bg-honey-pale hover:text-status-error disabled:opacity-40 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5 stroke-[2.4]" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[16px] font-extrabold text-brown-dark sm:text-[17px]">
+          Total{totalUnits > 0 ? ` (${totalUnits} roti)` : ''}
+        </span>
+        <strong className="text-[22px] font-extrabold text-brown-darker sm:text-[24px]">
+          {formatRupiah(totalAmount)}
+        </strong>
+      </div>
+
+      {validationError && (
+        <p className="text-[14px] font-bold text-status-error" role="alert">
+          {validationError}
+        </p>
+      )}
+
+      <Button
+        type="submit"
+        variant="dark"
+        fullWidth
+        loading={isSubmitting}
+        disabled={productsLoading}
+      >
+        {isSubmitting ? 'Menyimpan...' : 'Simpan Transaksi'}
+      </Button>
+    </>
+  );
+
+  const todayTransactionsContent = (
+    <>
+      {trxLoading && (
+        <div className="flex flex-col gap-2.5" role="status" aria-busy="true">
+          <span className="sr-only">Memuat transaksi...</span>
+          {Array.from({ length: 3 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="flex flex-col gap-2 rounded-card border border-cream-border bg-cream px-3 py-2.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-16" />
+              </div>
+              <Skeleton className="h-3.5 w-4/5" />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {!trxLoading && trxError && (
+        <EmptyState
+          inCard={false}
+          badge="!"
+          title="Gagal memuat transaksi"
+          description={trxError}
+          action={
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => loadTransactions(tanggal)}
+            >
+              Coba Lagi
+            </Button>
+          }
+        />
+      )}
+
+      {!trxLoading && !trxError && (
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
+          {todayTransactions.length === 0 ? (
+            <p className="col-span-full py-3 text-center text-[13.5px] text-brown-medium">
+              Belum ada transaksi pada {formatTanggal(tanggal, { shortMonth: true })}.
+            </p>
+          ) : (
+            todayTransactions.map((row) => (
+              <div
+                key={row.id}
+                className="flex flex-col gap-1.5 rounded-card border border-cream-border bg-cream px-3.5 py-2.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-xs bg-honey-pale px-2 py-0.5 text-[11.5px] font-bold text-brown-darker">
+                      {row.jalur}
+                    </span>
+                    <span className="text-[12.5px] font-bold text-brown-medium">
+                      {row.jam}
+                    </span>
+                  </div>
+                  <strong className="text-[14.5px] font-extrabold text-brown-darker">
+                    {formatRupiah(row.total)}
+                  </strong>
+                </div>
+                <p className="break-words text-[13px] leading-[1.45] text-brown-dark">
+                  {row.itemSummary}
+                </p>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+    </>
+  );
+
   return (
-    <div className="flex flex-col gap-6">
+    <form
+      className="flex flex-col gap-6 pb-24 lg:pb-0"
+      onSubmit={handleSave}
+      noValidate
+    >
       <header className="flex flex-col gap-1">
         <h1 className="text-[26px] font-extrabold sm:text-[30px] md:text-[38px]">
           Catat Transaksi
@@ -184,14 +362,10 @@ export default function RecordTransactionPage() {
         </p>
       </header>
 
-      <form
-        className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_320px] xl:grid-cols-[1fr_350px]"
-        onSubmit={handleSave}
-        noValidate
-      >
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_320px] xl:grid-cols-[1fr_350px]">
         <Card
           padding="lg"
-          className="order-2 min-w-0 w-full p-3.5 sm:p-5 lg:order-1"
+          className="min-w-0 w-full p-3.5 sm:p-5"
         >
           <div className="flex flex-col gap-4 sm:gap-5">
             <div className="grid grid-cols-1 items-start gap-4 border-b border-cream-border pb-4 sm:grid-cols-[205px_1fr] sm:pb-5">
@@ -402,11 +576,11 @@ export default function RecordTransactionPage() {
           </div>
         </Card>
 
-        <div className="contents lg:order-2 lg:sticky lg:top-6 lg:flex lg:max-h-[calc(100vh-48px)] lg:flex-col lg:gap-5 lg:overflow-y-auto lg:pr-0.5">
+        <div className="hidden lg:sticky lg:top-6 lg:flex lg:max-h-[calc(100vh-48px)] lg:flex-col lg:gap-5 lg:overflow-y-auto lg:pr-0.5">
           <Card
             variant="highlight"
             padding="lg"
-            className="order-1 flex flex-col gap-4 p-4 sm:p-5 lg:order-none"
+            className="flex flex-col gap-4 p-4 sm:p-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-[18px] font-extrabold text-brown-darker sm:text-[20px]">
@@ -426,87 +600,12 @@ export default function RecordTransactionPage() {
                 </button>
               )}
             </div>
-
-            <div className="grid grid-cols-2 gap-2 rounded-input border border-cream-border bg-cream/90 px-3 py-2 text-[13px]">
-              <div>
-                <span className="text-brown-medium">Tanggal</span>
-                <p className="font-extrabold text-brown-darker">
-                  {formatTanggal(tanggal, { shortMonth: true })}
-                </p>
-              </div>
-              <div>
-                <span className="text-brown-medium">Jalur</span>
-                <p className="font-extrabold text-brown-darker">{jalur}</p>
-              </div>
-            </div>
-
-            <div className="flex max-h-[220px] flex-col gap-2 overflow-y-auto border-b border-cream-border pb-4 pr-0.5">
-              {selectedItems.length === 0 ? (
-                <p className="py-1 text-[14px] leading-[1.5] text-brown-medium">
-                  Belum ada roti dipilih. Gunakan tombol + pada daftar roti untuk menambahkan.
-                </p>
-              ) : (
-                selectedItems.map(({ product, jumlah }) => (
-                  <div
-                    key={product.id}
-                    className="flex items-start justify-between gap-2 rounded-input border border-cream-border/80 bg-cream-card/90 px-3 py-2"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p className="break-words text-[14px] font-extrabold text-brown-darker">
-                        {product.name}
-                      </p>
-                      <p className="text-[12px] font-semibold text-brown-medium">
-                        {jumlah} × {formatRupiah(product.price)}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-1">
-                      <strong className="text-[14px] font-extrabold text-brown-darker">
-                        {formatRupiah(product.price * jumlah)}
-                      </strong>
-                      <button
-                        type="button"
-                        disabled={isSubmitting}
-                        aria-label={`Hapus ${product.name} dari ringkasan`}
-                        onClick={() => handleQtyChange(product.id, 0)}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-xs text-brown-medium transition-colors hover:bg-honey-pale hover:text-status-error disabled:opacity-40 cursor-pointer"
-                      >
-                        <X className="h-3.5 w-3.5 stroke-[2.4]" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="text-[16px] font-extrabold text-brown-dark sm:text-[17px]">
-                Total{totalUnits > 0 ? ` (${totalUnits} roti)` : ''}
-              </span>
-              <strong className="text-[22px] font-extrabold text-brown-darker sm:text-[24px]">
-                {formatRupiah(totalAmount)}
-              </strong>
-            </div>
-
-            {validationError && (
-              <p className="text-[14px] font-bold text-status-error" role="alert">
-                {validationError}
-              </p>
-            )}
-
-            <Button
-              type="submit"
-              variant="dark"
-              fullWidth
-              loading={isSubmitting}
-              disabled={productsLoading}
-            >
-              {isSubmitting ? 'Menyimpan...' : 'Simpan Transaksi'}
-            </Button>
+            {summaryContent}
           </Card>
 
           <Card
             padding="lg"
-            className="order-3 flex flex-col gap-3.5 p-4 sm:p-5 lg:order-none"
+            className="flex flex-col gap-3.5 p-4 sm:p-5"
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
@@ -524,79 +623,177 @@ export default function RecordTransactionPage() {
                 </span>
               )}
             </div>
-
-            {trxLoading && (
-              <div className="flex flex-col gap-2.5" role="status" aria-busy="true">
-                <span className="sr-only">Memuat transaksi...</span>
-                {Array.from({ length: 3 }).map((_, idx) => (
-                  <div
-                    key={idx}
-                    className="flex flex-col gap-2 rounded-card border border-cream-border bg-cream px-3 py-2.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <Skeleton className="h-4 w-24" />
-                      <Skeleton className="h-4 w-16" />
-                    </div>
-                    <Skeleton className="h-3.5 w-4/5" />
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {!trxLoading && trxError && (
-              <EmptyState
-                inCard={false}
-                badge="!"
-                title="Gagal memuat transaksi"
-                description={trxError}
-                action={
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => loadTransactions(tanggal)}
-                  >
-                    Coba Lagi
-                  </Button>
-                }
-              />
-            )}
-
-            {!trxLoading && !trxError && (
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
-                {todayTransactions.length === 0 ? (
-                  <p className="col-span-full py-3 text-center text-[13.5px] text-brown-medium">
-                    Belum ada transaksi pada {formatTanggal(tanggal, { shortMonth: true })}.
-                  </p>
-                ) : (
-                  todayTransactions.map((row) => (
-                    <div
-                      key={row.id}
-                      className="flex flex-col gap-1.5 rounded-card border border-cream-border bg-cream px-3.5 py-2.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="rounded-xs bg-honey-pale px-2 py-0.5 text-[11.5px] font-bold text-brown-darker">
-                            {row.jalur}
-                          </span>
-                          <span className="text-[12.5px] font-bold text-brown-medium">
-                            {row.jam}
-                          </span>
-                        </div>
-                        <strong className="text-[14.5px] font-extrabold text-brown-darker">
-                          {formatRupiah(row.total)}
-                        </strong>
-                      </div>
-                      <p className="break-words text-[13px] leading-[1.45] text-brown-dark">
-                        {row.itemSummary}
-                      </p>
-                    </div>
-                  ))
-                )}
-              </div>
-            )}
+            {todayTransactionsContent}
           </Card>
         </div>
-      </form>
-    </div>
+      </div>
+
+      {/* Floating bottom checkout card ala e-commerce untuk HP & iPad (< lg) */}
+      <div className="fixed bottom-3 left-3 right-3 z-20 mx-auto max-w-[680px] md:left-[256px] md:right-4 lg:hidden">
+        <div className="flex items-center justify-between gap-2.5 rounded-card border-[1.5px] border-cream-border bg-cream-card/95 px-3 py-2.5 shadow-float backdrop-blur-sm sm:gap-3 sm:px-4 sm:py-3">
+          <button
+            type="button"
+            onClick={() => setMobileSheetTab('ringkasan')}
+            aria-label="Buka ringkasan transaksi"
+            className="flex min-w-0 flex-1 items-center gap-2.5 text-left cursor-pointer"
+          >
+            <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-input bg-honey-pale text-brown-darker">
+              <ShoppingBag className="h-5 w-5 stroke-[2.1]" aria-hidden="true" />
+              {totalUnits > 0 && (
+                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brown-darker px-1 text-[11px] font-extrabold text-cream-card">
+                  {totalUnits}
+                </span>
+              )}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-1">
+                <strong className="truncate text-[16px] font-extrabold text-brown-darker sm:text-[18px]">
+                  {formatRupiah(totalAmount)}
+                </strong>
+                <ChevronUp
+                  className="h-4 w-4 shrink-0 text-brown-medium"
+                  aria-hidden="true"
+                />
+              </span>
+              <span className="block truncate text-[12px] font-semibold text-brown-medium">
+                {totalUnits > 0
+                  ? `${totalUnits} roti · ${jalur}`
+                  : `Ringkasan · ${jalur}`}
+              </span>
+            </span>
+          </button>
+
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileSheetTab('riwayat')}
+              aria-label={`Lihat transaksi hari ini (${todayTransactions.length})`}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-btn border border-cream-border bg-cream px-2.5 py-1.5 text-[12.5px] font-bold text-brown-darker transition-colors hover:border-honey-border hover:bg-honey-pale cursor-pointer sm:px-3"
+            >
+              <Receipt className="h-3.5 w-3.5 text-brown-medium" aria-hidden="true" />
+              <span className="hidden min-[400px]:inline">Hari Ini</span>
+              <span className="rounded-xs bg-honey-pale px-1.5 py-0.5 text-[11px] font-extrabold text-brown-darker">
+                {todayTransactions.length}
+              </span>
+            </button>
+
+            <Button
+              type="submit"
+              variant="dark"
+              size="sm"
+              loading={isSubmitting}
+              disabled={productsLoading}
+              aria-label={isSubmitting ? 'Menyimpan transaksi' : 'Simpan transaksi'}
+            >
+              {isSubmitting ? null : 'Simpan'}
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Floating sheet untuk Ringkasan & Transaksi Hari Ini di HP / iPad */}
+      {mobileSheetTab && (
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-[rgba(55,29,14,0.45)] lg:hidden"
+            aria-hidden="true"
+            onClick={() => setMobileSheetTab(null)}
+          />
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={
+              mobileSheetTab === 'ringkasan'
+                ? 'Ringkasan Transaksi'
+                : 'Transaksi Hari Ini'
+            }
+            className="fixed bottom-3 left-3 right-3 z-50 mx-auto flex max-h-[82dvh] max-w-[680px] flex-col overflow-hidden rounded-modal border-[1.5px] border-cream-border bg-cream-card shadow-float md:left-[256px] md:right-4 lg:hidden"
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-cream-border bg-cream px-3 py-2.5 sm:px-4">
+              <div
+                className="inline-flex items-center gap-1 rounded-[10px] border border-[rgba(123,74,42,0.14)] bg-cream-card p-[3px]"
+                role="tablist"
+                aria-label="Panel detail transaksi"
+              >
+                <Chip
+                  role="tab"
+                  aria-selected={mobileSheetTab === 'ringkasan'}
+                  active={mobileSheetTab === 'ringkasan'}
+                  className="h-[32px] min-h-[32px] rounded-[7px] border-transparent px-3 text-[13px]"
+                  onClick={() => setMobileSheetTab('ringkasan')}
+                >
+                  Ringkasan{totalUnits > 0 ? ` (${totalUnits})` : ''}
+                </Chip>
+                <Chip
+                  role="tab"
+                  aria-selected={mobileSheetTab === 'riwayat'}
+                  active={mobileSheetTab === 'riwayat'}
+                  className="h-[32px] min-h-[32px] rounded-[7px] border-transparent px-3 text-[13px]"
+                  onClick={() => setMobileSheetTab('riwayat')}
+                >
+                  Hari Ini ({todayTransactions.length})
+                </Chip>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setMobileSheetTab(null)}
+                aria-label="Tutup panel"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-input border border-cream-border bg-cream-card text-brown-dark transition-colors hover:bg-honey-pale cursor-pointer"
+              >
+                <X className="h-4 w-4 stroke-[2.4]" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+              {mobileSheetTab === 'ringkasan' ? (
+                <div className="flex flex-col gap-4 rounded-card border border-cream-border bg-honey-pale p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-[18px] font-extrabold text-brown-darker">
+                      Ringkasan
+                    </h2>
+                    {selectedItems.length > 0 && (
+                      <button
+                        type="button"
+                        disabled={isSubmitting}
+                        onClick={() => {
+                          setQuantities({});
+                          if (validationError) setValidationError('');
+                        }}
+                        className="rounded-xs px-2 py-1 text-[13px] font-bold text-brown-medium transition-colors hover:bg-cream hover:text-brown-darker disabled:opacity-50 cursor-pointer"
+                      >
+                        Kosongkan
+                      </button>
+                    )}
+                  </div>
+                  {summaryContent}
+                </div>
+              ) : (
+                <div className="flex flex-col gap-3.5">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <h2 className="text-[18px] font-extrabold text-brown-darker">
+                        Transaksi Hari Ini
+                      </h2>
+                      <p className="text-[13px] text-brown-medium">
+                        {formatTanggal(tanggal)}
+                      </p>
+                    </div>
+                    {!trxLoading && !trxError && todayTransactions.length > 0 && (
+                      <span className="rounded-xs bg-honey-pale px-2.5 py-1 text-[12px] font-extrabold text-brown-darker">
+                        {todayTransactions.length} trx &middot;{' '}
+                        {formatRupiah(todayTotalRevenue)}
+                      </span>
+                    )}
+                  </div>
+                  {todayTransactionsContent}
+                </div>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </form>
   );
 }
