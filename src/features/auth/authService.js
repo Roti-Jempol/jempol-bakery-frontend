@@ -1,6 +1,6 @@
 import api from '../../services/api';
 
-const INVALID_CREDENTIALS_MESSAGE = 'Email atau kata sandi salah. Coba lagi.';
+const INVALID_CREDENTIALS_MESSAGE = 'Username atau kata sandi salah. Coba lagi.';
 
 /**
  * Mengirim kredensial login ke POST /api/v1/auth/login dengan body { identifier, password }.

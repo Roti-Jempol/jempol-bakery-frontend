@@ -28,7 +28,7 @@ export default function LoginPage() {
   const validate = () => {
     const nextErrors = {};
     if (!identifier.trim()) {
-      nextErrors.identifier = 'Email atau username wajib diisi.';
+      nextErrors.identifier = 'Username wajib diisi.';
     }
     if (!password) {
       nextErrors.password = 'Kata sandi wajib diisi.';
@@ -47,7 +47,7 @@ export default function LoginPage() {
       await login({ identifier: identifier.trim(), password });
       navigate(targetPath, { replace: true });
     } catch (err) {
-      setAuthError(err?.message || 'Email atau kata sandi salah. Coba lagi.');
+      setAuthError(err?.message || 'Username atau kata sandi salah. Coba lagi.');
     }
   };
 
@@ -78,16 +78,14 @@ export default function LoginPage() {
           </div>
 
           <div className="w-full rounded-card border border-cream-border bg-cream-card p-6 min-[481px]:p-8">
-            <h1 className="mb-5 text-[22px] font-extrabold text-brown-darker">
-              Login Admin
-            </h1>
+            <h1 className="sr-only">Masuk</h1>
 
             <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
               <Input
-                label="Email atau Username"
+                label="Username"
                 type="text"
                 autoComplete="username"
-                placeholder="admin atau admin@jempolbakery.id"
+                placeholder="Masukkan username"
                 value={identifier}
                 error={fieldErrors.identifier}
                 onChange={(e) => {
