@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   ExternalLink,
   Flame,
@@ -161,12 +163,25 @@ const STORE_LOCATIONS = [
 export default function HomePage() {
   const { openChat } = useChat();
   const { products, isLoading, error, refetch } = useProducts();
-  const [selectedLocationName, setSelectedLocationName] = useState(
-    STORE_LOCATIONS[0].name
-  );
+  const [selectedLocationIndex, setSelectedLocationIndex] = useState(0);
+  const locationTrackRef = useRef(null);
+  const locationCardRefs = useRef([]);
+
   const activeLocation =
-    STORE_LOCATIONS.find((loc) => loc.name === selectedLocationName) ||
-    STORE_LOCATIONS[0];
+    STORE_LOCATIONS[selectedLocationIndex] || STORE_LOCATIONS[0];
+
+  const selectLocationByIndex = (index) => {
+    const safeIndex = Math.max(0, Math.min(STORE_LOCATIONS.length - 1, index));
+    setSelectedLocationIndex(safeIndex);
+
+    const track = locationTrackRef.current;
+    const card = locationCardRefs.current[safeIndex];
+    if (track && card) {
+      const targetLeft =
+        card.offsetLeft - Math.max(0, (track.clientWidth - card.clientWidth) / 2);
+      track.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    }
+  };
 
   const favoriteProducts = products.filter((item) => item.isFavorite);
   const displayedFavorites = (
@@ -538,64 +553,128 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Lokasi & Jam Buka: kartu sejajar + peta Google Maps interaktif */}
-      <section className="flex flex-col gap-6" aria-labelledby="locations-heading">
-        <div className="flex flex-col gap-1">
-          <h2 id="locations-heading" className="text-[24px] font-extrabold text-brown-dark sm:text-[28px]">
-            Lokasi &amp; Jam Buka
-          </h2>
-          <p className="text-brown-medium">
-            Pilih cabang, outlet, lapak pagi, atau mobil keliling untuk melihat lokasi di peta.
-          </p>
+      {/* Lokasi & Jam Buka: slider kartu lokasi + peta Google Maps interaktif */}
+      <section className="flex flex-col gap-5" aria-labelledby="locations-heading">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 id="locations-heading" className="text-[24px] font-extrabold text-brown-dark sm:text-[28px]">
+              Lokasi &amp; Jam Buka
+            </h2>
+            <p className="text-brown-medium">
+              Geser atau pilih cabang, outlet, lapak pagi, dan mobil keliling untuk melihat lokasi di peta.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-[13px] font-bold text-brown-medium">
+              {selectedLocationIndex + 1} / {STORE_LOCATIONS.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => selectLocationByIndex(selectedLocationIndex - 1)}
+              disabled={selectedLocationIndex === 0}
+              aria-label="Lokasi sebelumnya"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-input border border-cream-border bg-cream-card text-brown-darker shadow-card-sm transition-colors hover:border-honey-border hover:bg-honey-pale disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+            >
+              <ChevronLeft className="h-4 w-4 stroke-[2.3]" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => selectLocationByIndex(selectedLocationIndex + 1)}
+              disabled={selectedLocationIndex === STORE_LOCATIONS.length - 1}
+              aria-label="Lokasi berikutnya"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-input border border-cream-border bg-cream-card text-brown-darker shadow-card-sm transition-colors hover:border-honey-border hover:bg-honey-pale disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+            >
+              <ChevronRight className="h-4 w-4 stroke-[2.3]" aria-hidden="true" />
+            </button>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-4 sm:gap-5 lg:grid-cols-[1.05fr_1fr]">
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:flex lg:flex-col lg:gap-3">
+        <div className="flex flex-col gap-3">
+          <div
+            ref={locationTrackRef}
+            className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            role="region"
+            aria-label="Daftar lokasi Jempol Bakery"
+          >
             {STORE_LOCATIONS.map((loc, idx) => {
-              const isSelected = loc.name === activeLocation.name;
+              const isSelected = idx === selectedLocationIndex;
               return (
                 <button
                   key={loc.name}
+                  ref={(el) => {
+                    locationCardRefs.current[idx] = el;
+                  }}
                   type="button"
-                  onClick={() => setSelectedLocationName(loc.name)}
+                  onClick={() => selectLocationByIndex(idx)}
                   aria-pressed={isSelected}
                   className={cn(
-                    'flex w-full flex-col justify-between gap-2 rounded-card border p-3 text-left transition-all duration-150 sm:p-3.5 lg:gap-2.5 lg:px-5 lg:py-3.5 cursor-pointer',
-                    idx === STORE_LOCATIONS.length - 1 && 'col-span-2 sm:col-span-3 lg:col-span-1',
+                    'flex w-[82%] shrink-0 snap-start flex-col justify-between gap-2.5 rounded-card border p-4 text-left transition-all duration-150 sm:w-[calc((100%-12px)/2)] lg:w-[calc((100%-24px)/3)] cursor-pointer',
                     isSelected
-                      ? 'border-brown-dark bg-honey-pale/60 shadow-card-sm'
+                      ? 'border-brown-dark bg-honey-pale/65 shadow-card-sm'
                       : 'border-cream-border bg-cream-card shadow-card-sm hover:border-honey-border hover:bg-honey-pale/25'
                   )}
                 >
-                  <div className="flex flex-col gap-1.5 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5 lg:gap-2">
-                      <h3 className="text-[15px] font-extrabold leading-[1.25] text-brown-darker sm:text-[16px] lg:text-[18px]">
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-[16px] font-extrabold text-brown-darker sm:text-[17px]">
                         {loc.name}
                       </h3>
-                      <span className="rounded-xs border border-cream-border bg-cream px-1.5 py-0.5 text-[11px] font-bold text-brown-medium lg:px-2 lg:text-[12px]">
+                      <span className="rounded-xs border border-cream-border bg-cream px-2 py-0.5 text-[11.5px] font-bold text-brown-medium">
                         {loc.type}
                       </span>
                     </div>
-                    <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-xs bg-honey-pale px-2 py-0.5 text-[11.5px] font-bold text-brown-darker lg:gap-1.5 lg:px-2.5 lg:py-1 lg:text-[13px]">
-                      <Clock className="h-3 w-3 shrink-0 stroke-[2.2] lg:h-[14px] lg:w-[14px]" aria-hidden="true" />
+                    <span className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-xs bg-honey-pale px-2.5 py-0.5 text-[12px] font-bold text-brown-darker">
+                      <Clock className="h-3.5 w-3.5 shrink-0 stroke-[2.2]" aria-hidden="true" />
                       {loc.hours}
                     </span>
                   </div>
 
-                  <p className="hidden items-start gap-2 text-[14.5px] leading-[1.5] text-brown-dark lg:flex">
+                  <p className="flex items-start gap-2 text-[13.5px] leading-[1.45] text-brown-dark">
                     <MapPin
-                      className="mt-[3px] h-4 w-4 shrink-0 stroke-[2.1] text-brown-medium"
+                      className="mt-[2px] h-4 w-4 shrink-0 stroke-[2.1] text-brown-medium"
                       aria-hidden="true"
                     />
-                    <span>{loc.address}</span>
+                    <span className="line-clamp-2">{loc.address}</span>
                   </p>
                 </button>
               );
             })}
           </div>
 
-          <Card padding="none" className="flex flex-col overflow-hidden lg:sticky lg:top-24">
-            <div className="flex flex-col gap-2 border-b border-cream-border bg-cream-card p-4 sm:p-5">
+          <div
+            className="flex items-center justify-center gap-1.5"
+            role="tablist"
+            aria-label="Pilih titik lokasi"
+          >
+            {STORE_LOCATIONS.map((loc, idx) => {
+              const isSelected = idx === selectedLocationIndex;
+              return (
+                <button
+                  key={loc.name}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  aria-label={`Pilih ${loc.name}`}
+                  onClick={() => selectLocationByIndex(idx)}
+                  className={cn(
+                    'h-2 rounded-full transition-all duration-200 cursor-pointer',
+                    isSelected
+                      ? 'w-7 bg-brown-dark'
+                      : 'w-2 bg-cream-border hover:bg-honey-border'
+                  )}
+                />
+              );
+            })}
+          </div>
+        </div>
+
+        <Card
+          padding="none"
+          className="grid grid-cols-1 overflow-hidden lg:grid-cols-[340px_1fr]"
+        >
+          <div className="flex flex-col justify-between gap-4 border-b border-cream-border bg-cream-card p-4 sm:p-5 lg:border-b-0 lg:border-r">
+            <div className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="rounded-xs bg-honey-pale px-2.5 py-0.5 text-[12px] font-bold text-brown-darker">
                   {activeLocation.type}
@@ -605,37 +684,22 @@ export default function HomePage() {
                   {activeLocation.hours}
                 </span>
               </div>
-              <h3 className="text-[19px] font-extrabold text-brown-darker sm:text-[20px]">
+              <h3 className="text-[19px] font-extrabold text-brown-darker sm:text-[21px]">
                 {activeLocation.name}
               </h3>
-              <p className="flex items-start gap-2 text-[14px] leading-[1.5] text-brown-medium">
+              <p className="flex items-start gap-2 text-[14px] leading-[1.55] text-brown-dark">
                 <MapPin
-                  className="mt-[3px] h-4 w-4 shrink-0 stroke-[2.1] text-brown-medium lg:hidden"
+                  className="mt-[3px] h-4 w-4 shrink-0 stroke-[2.1] text-brown-medium"
                   aria-hidden="true"
                 />
-                <span>
-                  {activeLocation.address}. {activeLocation.note}
-                </span>
+                <span>{activeLocation.address}</span>
+              </p>
+              <p className="text-[13.5px] leading-[1.5] text-brown-medium">
+                {activeLocation.note}
               </p>
             </div>
 
-            <div className="h-[220px] w-full bg-honey-pale sm:h-[280px] lg:h-[310px]">
-              <iframe
-                key={activeLocation.name}
-                title={`Peta lokasi ${activeLocation.name} Jempol Bakery`}
-                src={`https://maps.google.com/maps?q=${encodeURIComponent(
-                  activeLocation.mapQuery
-                )}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
-                className="h-full w-full border-0"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cream-border bg-cream px-4 py-3 sm:px-5 sm:py-3.5">
-              <p className="text-[12.5px] text-brown-medium sm:text-[13px]">
-                Pilih titik lokasi untuk melihat arah dan jam buka.
-              </p>
+            <div className="pt-1">
               <Button asChild variant="primary" size="sm">
                 <a
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
@@ -649,8 +713,21 @@ export default function HomePage() {
                 </a>
               </Button>
             </div>
-          </Card>
-        </div>
+          </div>
+
+          <div className="h-[230px] w-full bg-honey-pale sm:h-[270px] lg:h-[290px]">
+            <iframe
+              key={activeLocation.name}
+              title={`Peta lokasi ${activeLocation.name} Jempol Bakery`}
+              src={`https://maps.google.com/maps?q=${encodeURIComponent(
+                activeLocation.mapQuery
+              )}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+              className="h-full w-full border-0"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+        </Card>
       </section>
     </div>
   );
