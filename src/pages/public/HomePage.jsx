@@ -1,5 +1,17 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, Flame, MapPin, Store } from 'lucide-react';
+import {
+  ArrowRight,
+  Award,
+  ChefHat,
+  Clock,
+  ExternalLink,
+  Flame,
+  MapPin,
+  ShieldCheck,
+  Store,
+  Tag,
+} from 'lucide-react';
 import {
   berandaRoti1Img,
   berandaRoti2Img,
@@ -81,33 +93,74 @@ const MOBIL_STORY_PHOTO = {
   alt: 'Mobil roti keliling Jempol Bakery di Samarinda',
 };
 
+const TRUST_HIGHLIGHTS = [
+  {
+    icon: Award,
+    title: 'Since 2019',
+    subtitle: 'Dipercaya di Samarinda',
+  },
+  {
+    icon: ChefHat,
+    title: '100% Homemade',
+    subtitle: 'Adonan & isian buatan sendiri',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Halal Certified',
+    subtitle: 'Terjamin halal & higienis',
+  },
+  {
+    icon: Flame,
+    title: 'Fresh from the Oven',
+    subtitle: 'Dipanggang hangat setiap hari',
+  },
+  {
+    icon: Tag,
+    title: 'Harga Mulai Rp5.000',
+    subtitle: 'Lezat & ramah di kantong',
+  },
+];
+
 const STORE_LOCATIONS = [
   {
     name: 'Cabang 1',
+    type: 'Toko Utama',
     hours: '09.00 – 21.00 WITA',
     address: 'Jln. Gunung Lingai (dekat Kantor Kelurahan Gn. Lingai)',
-    featured: true,
+    mapQuery: 'Jalan Gunung Lingai Kelurahan Gunung Lingai Samarinda',
+    note: 'Buka penuh dari pagi sampai malam untuk belanja langsung.',
   },
   {
     name: 'Cabang 2',
+    type: 'Toko Utama',
     hours: '06.30 – 21.00 WITA',
     address: 'Jln. Mas Penghulu (arah ke Masjid Tua Samarinda, Mangkupalas)',
-    featured: true,
+    mapQuery: 'Jalan Mas Penghulu Mangkupalas Samarinda',
+    note: 'Buka lebih pagi mulai 06.30 WITA untuk sarapan & bekal.',
   },
   {
     name: 'Mobil Jempol',
+    type: 'Mobil Keliling',
     hours: '07.00 – 09.00 WITA',
     address: "Samping kiri Masjid Al Ma'ruf Vorvoo (depan Mall Lembuswana)",
+    mapQuery: "Masjid Al Ma'ruf Vorvoo Mall Lembuswana Samarinda",
+    note: 'Titik singgah mobil roti keliling khusus jam pagi.',
   },
   {
     name: 'Outlet Jempol',
+    type: 'Outlet Mitra',
     hours: '11.00 – 20.00 WITA',
     address: 'Jln. Wijaya Kusuma (Warkop Ngopiboss)',
+    mapQuery: 'Jalan Wijaya Kusuma Samarinda Kalimantan Timur',
+    note: 'Tersedia di area Warkop Ngopiboss dari siang hingga malam.',
   },
   {
     name: 'Lapak Jempol',
+    type: 'Lapak Pagi',
     hours: '06.30 – 08.30 WITA',
     address: 'Jln. Wijaya Kusuma (Warkop Ngopiboss)',
+    mapQuery: 'Jalan Wijaya Kusuma Samarinda Kalimantan Timur',
+    note: 'Lapak pagi cepat habis — cocok untuk beli roti hangat sebelum beraktivitas.',
   },
 ];
 
@@ -117,6 +170,12 @@ const STORE_LOCATIONS = [
 export default function HomePage() {
   const { openChat } = useChat();
   const { products, isLoading, error, refetch } = useProducts();
+  const [selectedLocationName, setSelectedLocationName] = useState(
+    STORE_LOCATIONS[0].name
+  );
+  const activeLocation =
+    STORE_LOCATIONS.find((loc) => loc.name === selectedLocationName) ||
+    STORE_LOCATIONS[0];
 
   const favoriteProducts = products.filter((item) => item.isFavorite);
   const displayedFavorites = (
@@ -152,7 +211,7 @@ export default function HomePage() {
       >
         <div className="flex flex-col items-start justify-center gap-4">
           <p className="text-[14px] font-bold text-brown-dark sm:text-[15px]">
-            Jempol Bakery, Samarinda
+            Jempol Bakery, Samarinda &middot; Since 2019
           </p>
           <h1
             id="hero-heading"
@@ -186,6 +245,39 @@ export default function HomePage() {
             alt=""
             className="pointer-events-none relative z-[2] mb-[2%] mr-[2%] h-auto w-[78%] animate-float-slow drop-shadow-[0_18px_24px_rgba(55,29,14,0.18)] motion-reduce:animate-none"
           />
+        </div>
+      </section>
+
+      {/* Keunggulan utama Jempol Bakery */}
+      <section aria-label="Keunggulan Jempol Bakery">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {TRUST_HIGHLIGHTS.map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className={cn(
+                  'flex items-start gap-3 rounded-card border border-cream-border bg-cream-card px-4 py-3.5 shadow-card-sm',
+                  idx === TRUST_HIGHLIGHTS.length - 1 && 'col-span-2 sm:col-span-1'
+                )}
+              >
+                <span
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-input bg-honey-pale text-brown-darker"
+                  aria-hidden="true"
+                >
+                  <Icon className="h-[18px] w-[18px] stroke-[2.1]" />
+                </span>
+                <div className="flex min-w-0 flex-col">
+                  <p className="text-[14px] font-extrabold leading-[1.25] text-brown-darker sm:text-[14.5px]">
+                    {item.title}
+                  </p>
+                  <p className="mt-0.5 text-[12.5px] leading-[1.35] text-brown-medium">
+                    {item.subtitle}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -466,46 +558,111 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Lokasi & Jam Buka */}
+      {/* Lokasi & Jam Buka: kartu sejajar + peta Google Maps interaktif */}
       <section className="flex flex-col gap-6" aria-labelledby="locations-heading">
         <div className="flex flex-col gap-1">
           <h2 id="locations-heading" className="text-[24px] font-extrabold text-brown-dark sm:text-[28px]">
             Lokasi &amp; Jam Buka
           </h2>
           <p className="text-brown-medium">
-            Kunjungi cabang, outlet, lapak pagi, atau mobil roti Jempol Bakery di Samarinda.
+            Pilih cabang, outlet, lapak pagi, atau mobil keliling untuk melihat lokasi di peta.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
-          {STORE_LOCATIONS.map((loc) => (
-            <Card
-              key={loc.name}
-              padding="md"
-              className={cn(
-                'col-span-1 flex flex-col justify-between gap-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-honey-border',
-                loc.featured ? 'lg:col-span-3' : 'lg:col-span-2'
-              )}
-            >
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.05fr_1fr]">
+          <div className="flex flex-col gap-3">
+            {STORE_LOCATIONS.map((loc) => {
+              const isSelected = loc.name === activeLocation.name;
+              return (
+                <button
+                  key={loc.name}
+                  type="button"
+                  onClick={() => setSelectedLocationName(loc.name)}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    'flex w-full flex-col gap-2.5 rounded-card border px-4 py-3.5 text-left transition-all duration-150 sm:px-5',
+                    isSelected
+                      ? 'border-brown-dark bg-honey-pale/55 shadow-card-sm'
+                      : 'border-cream-border bg-cream-card shadow-card-sm hover:border-honey-border hover:bg-honey-pale/25'
+                  )}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-[17px] font-extrabold text-brown-darker sm:text-[18px]">
+                        {loc.name}
+                      </h3>
+                      <span className="rounded-xs border border-cream-border bg-cream px-2 py-0.5 text-[12px] font-bold text-brown-medium">
+                        {loc.type}
+                      </span>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xs bg-honey-pale px-2.5 py-1 text-[13px] font-bold text-brown-darker">
+                      <Clock className="h-[14px] w-[14px] stroke-[2.2]" aria-hidden="true" />
+                      {loc.hours}
+                    </span>
+                  </div>
+
+                  <p className="flex items-start gap-2 text-[14.5px] leading-[1.5] text-brown-dark">
+                    <MapPin
+                      className="mt-[3px] h-4 w-4 shrink-0 stroke-[2.1] text-brown-medium"
+                      aria-hidden="true"
+                    />
+                    <span>{loc.address}</span>
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+
+          <Card padding="none" className="flex flex-col overflow-hidden lg:sticky lg:top-24">
+            <div className="flex flex-col gap-2 border-b border-cream-border bg-cream-card p-4 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-[19px] font-extrabold text-brown-darker">
-                  {loc.name}
-                </h3>
-                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-xs bg-honey-pale px-2.5 py-1 text-[13.5px] font-bold text-brown-darker">
-                  <Clock className="h-[14px] w-[14px] stroke-[2.2]" aria-hidden="true" />
-                  {loc.hours}
+                <span className="rounded-xs bg-honey-pale px-2.5 py-0.5 text-[12px] font-bold text-brown-darker">
+                  {activeLocation.type}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-brown-dark">
+                  <Clock className="h-3.5 w-3.5 stroke-[2.2]" aria-hidden="true" />
+                  {activeLocation.hours}
                 </span>
               </div>
-
-              <p className="flex items-start gap-2 text-[15px] leading-[1.55] text-brown-dark">
-                <MapPin
-                  className="mt-[3px] h-4 w-4 shrink-0 stroke-[2.1] text-brown-medium"
-                  aria-hidden="true"
-                />
-                <span>{loc.address}</span>
+              <h3 className="text-[20px] font-extrabold text-brown-darker">
+                {activeLocation.name}
+              </h3>
+              <p className="text-[14px] leading-[1.5] text-brown-medium">
+                {activeLocation.address}. {activeLocation.note}
               </p>
-            </Card>
-          ))}
+            </div>
+
+            <div className="h-[260px] w-full bg-honey-pale sm:h-[310px]">
+              <iframe
+                key={activeLocation.name}
+                title={`Peta lokasi ${activeLocation.name} Jempol Bakery`}
+                src={`https://maps.google.com/maps?q=${encodeURIComponent(
+                  activeLocation.mapQuery
+                )}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+                className="h-full w-full border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-cream-border bg-cream px-4 py-3.5 sm:px-5">
+              <p className="text-[13px] text-brown-medium">
+                Klik lokasi di samping untuk mengganti tampilan peta.
+              </p>
+              <Button asChild variant="primary" size="sm">
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                    activeLocation.mapQuery
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Buka Google Maps
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </Button>
+            </div>
+          </Card>
         </div>
       </section>
     </div>
