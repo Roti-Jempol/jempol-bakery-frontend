@@ -137,7 +137,7 @@ export default function ChatWidget() {
     <>
       {isOpen && (
         <aside
-          className="fixed bottom-[84px] left-4 right-4 z-30 flex max-h-[75vh] flex-col overflow-hidden rounded-modal border-[1.5px] border-cream-border bg-cream-card shadow-float sm:bottom-[92px] sm:left-auto sm:right-6 sm:max-h-[600px] sm:w-[400px] sm:max-w-[calc(100vw-32px)]"
+          className="fixed bottom-[84px] left-4 right-4 z-50 flex max-h-[min(78dvh,calc(100dvh-104px))] flex-col overflow-hidden rounded-modal border-[1.5px] border-cream-border bg-cream-card shadow-float sm:bottom-[92px] sm:left-auto sm:right-6 sm:max-h-[min(600px,calc(100dvh-116px))] sm:w-[400px] sm:max-w-[calc(100vw-32px)]"
           aria-label="Asisten Jempol"
         >
           <div className="flex items-center justify-between border-b border-cream-border bg-cream-card px-4 py-3 sm:px-5">
@@ -184,9 +184,9 @@ export default function ChatWidget() {
             </div>
           </div>
 
-          <div className="flex min-h-[260px] flex-1 flex-col overflow-y-auto bg-cream px-4 py-3.5 sm:px-5">
+          <div className="flex min-h-[200px] flex-1 flex-col overflow-y-auto bg-cream px-4 py-3.5 sm:min-h-[240px] sm:px-5">
             {!hasConversation ? (
-              <div className="flex flex-1 flex-col justify-center gap-3 py-1">
+              <div className="my-auto flex flex-col gap-3 py-1">
                 <div className="flex flex-col items-center gap-2.5 text-center">
                   <img
                     src={logoJempol}
@@ -369,7 +369,7 @@ export default function ChatWidget() {
       <button
         type="button"
         className={cn(
-          'fixed bottom-4 right-4 z-30 inline-flex h-[52px] items-center gap-[10px] whitespace-nowrap rounded-full border border-[rgba(55,29,14,0.9)] bg-gradient-to-b from-[#56311B] to-brown-dark pl-2 font-sans text-[15px] font-bold leading-none tracking-[-0.005em] text-cream-card shadow-[0_10px_24px_rgba(55,29,14,0.28),inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(55,29,14,0.34),inset_0_1px_0_rgba(255,255,255,0.14)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey focus-visible:ring-offset-2 sm:bottom-6 sm:right-6 cursor-pointer',
+          'fixed bottom-4 right-4 z-50 inline-flex h-[52px] items-center gap-[10px] whitespace-nowrap rounded-full border border-[rgba(55,29,14,0.9)] bg-gradient-to-b from-[#56311B] to-brown-dark pl-2 font-sans text-[15px] font-bold leading-none tracking-[-0.005em] text-cream-card shadow-[0_10px_24px_rgba(55,29,14,0.28),inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(55,29,14,0.34),inset_0_1px_0_rgba(255,255,255,0.14)] active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-honey focus-visible:ring-offset-2 sm:bottom-6 sm:right-6 cursor-pointer',
           isOpen ? 'pr-[18px]' : 'pr-5'
         )}
         onClick={toggleChat}
