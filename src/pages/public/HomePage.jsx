@@ -160,7 +160,7 @@ const STORE_LOCATIONS = [
     hours: '06.30 – 08.30 WITA',
     address: 'Jln. Wijaya Kusuma (Warkop Ngopiboss)',
     mapQuery: 'Jalan Wijaya Kusuma Samarinda Kalimantan Timur',
-    note: 'Lapak pagi cepat habis — cocok untuk beli roti hangat sebelum beraktivitas.',
+    note: 'Lapak sarapan pagi dengan stok hangat yang cepat habis.',
   },
 ];
 
@@ -442,8 +442,8 @@ export default function HomePage() {
             </h2>
             <p className="max-w-[500px] leading-[1.65] text-brown-dark">
               Dari adonan yang dipanggang hangat setiap pagi, Jempol Bakery menghadirkan
-              roti rumahan bertekstur lembut dengan isian melimpah — cocok untuk sarapan
-              keluarga, bekal kerja, hingga suguhan acara.
+              roti rumahan bertekstur lembut dengan isian melimpah. Pas untuk sarapan
+              keluarga, bekal kerja, maupun suguhan acara.
             </p>
           </div>
 

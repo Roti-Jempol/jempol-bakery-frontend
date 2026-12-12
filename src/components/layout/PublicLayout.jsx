@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { Logo } from '../ui';
 import ChatWidget from '../../features/chatbot/ChatWidget';
@@ -17,6 +17,24 @@ const PUBLIC_NAV_ITEMS = [
  */
 export default function PublicLayout({ children = null }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    setIsMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isMenuOpen]);
 
   return (
     <div className="flex min-h-screen flex-col bg-cream">
@@ -24,38 +42,45 @@ export default function PublicLayout({ children = null }) {
         Lewati ke konten utama
       </a>
 
-      <header className="border-b border-cream-border bg-cream">
-        <div className="mx-auto flex max-w-[1240px] flex-col items-stretch gap-4 px-4 py-3 sm:px-5 sm:py-4 md:flex-row md:items-center md:justify-between md:gap-6 md:px-8 md:py-5">
-          <div className="flex items-center justify-between">
-            <Link
-              to="/"
-              className="inline-flex items-center rounded-[14px]"
-              aria-label="Beranda Jempol Bakery"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              <Logo size="sm" variant="dashed" showText textTheme="dark" />
-            </Link>
+      {isMenuOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-[rgba(55,29,14,0.35)] md:hidden"
+          aria-hidden="true"
+          onClick={() => setIsMenuOpen(false)}
+        />
+      )}
 
-            <button
-              type="button"
-              className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-[9px] border-2 border-brown-dark bg-cream-card text-brown-dark md:hidden cursor-pointer"
-              aria-label={isMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-              aria-expanded={isMenuOpen}
-              aria-controls="public-nav"
-              onClick={() => setIsMenuOpen((prev) => !prev)}
-            >
-              {isMenuOpen ? (
-                <X className="h-5 w-5 stroke-[2.4]" aria-hidden="true" />
-              ) : (
-                <Menu className="h-5 w-5 stroke-[2.4]" aria-hidden="true" />
-              )}
-            </button>
-          </div>
+      <header className="sticky top-0 z-40 border-b border-cream-border bg-cream/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-4 py-3 sm:px-5 sm:py-4 md:gap-6 md:px-8 md:py-5">
+          <Link
+            to="/"
+            className="inline-flex items-center rounded-[14px]"
+            aria-label="Beranda Jempol Bakery"
+            onClick={() => setIsMenuOpen(false)}
+          >
+            <Logo size="sm" variant="dashed" showText textTheme="dark" />
+          </Link>
+
+          <button
+            type="button"
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-input border border-brown-medium/30 bg-cream-card text-brown-dark shadow-card-sm transition-colors hover:border-honey-border hover:bg-honey-pale md:hidden cursor-pointer"
+            aria-label={isMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+            aria-expanded={isMenuOpen}
+            aria-controls="public-nav"
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+          >
+            {isMenuOpen ? (
+              <X className="h-5 w-5 stroke-[2.2]" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5 stroke-[2.2]" aria-hidden="true" />
+            )}
+          </button>
 
           <nav
             id="public-nav"
             className={cn(
-              'flex-col items-stretch gap-2 border-t border-cream-border pt-3 md:flex md:flex-row md:items-center md:gap-6 md:border-t-0 md:pt-0',
+              'absolute inset-x-0 top-full z-40 flex-col items-stretch gap-1.5 border-b border-cream-border bg-cream px-4 pb-4 pt-3 shadow-[0_14px_30px_rgba(55,29,14,0.14)] sm:px-5',
+              'md:static md:inset-auto md:z-auto md:flex md:flex-row md:items-center md:gap-6 md:border-b-0 md:bg-transparent md:p-0 md:shadow-none',
               isMenuOpen ? 'flex' : 'hidden md:flex'
             )}
             aria-label="Navigasi utama"
@@ -68,7 +93,7 @@ export default function PublicLayout({ children = null }) {
                 onClick={() => setIsMenuOpen(false)}
                 className={({ isActive }) =>
                   cn(
-                    'inline-flex min-h-[40px] items-center rounded-[9px] px-3 py-2 text-[17px] transition-colors duration-150 md:rounded-btn',
+                    'inline-flex min-h-[44px] items-center rounded-input px-3.5 py-2.5 text-[16px] transition-colors duration-150 md:min-h-[40px] md:rounded-btn md:px-3 md:py-2 md:text-[17px]',
                     isActive
                       ? 'bg-honey-pale font-extrabold text-brown-dark'
                       : 'font-bold text-brown-medium hover:bg-cream-dark/70 hover:text-brown-dark'
