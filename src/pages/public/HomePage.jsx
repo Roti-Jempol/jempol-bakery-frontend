@@ -2,15 +2,11 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  Award,
-  ChefHat,
   Clock,
   ExternalLink,
   Flame,
   MapPin,
-  ShieldCheck,
   Store,
-  Tag,
 } from 'lucide-react';
 import {
   berandaRoti1Img,
@@ -95,29 +91,24 @@ const MOBIL_STORY_PHOTO = {
 
 const TRUST_HIGHLIGHTS = [
   {
-    icon: Award,
+    kicker: 'Samarinda',
     title: 'Since 2019',
-    subtitle: 'Dipercaya di Samarinda',
   },
   {
-    icon: ChefHat,
+    kicker: 'Resep Dapur',
     title: '100% Homemade',
-    subtitle: 'Adonan & isian buatan sendiri',
   },
   {
-    icon: ShieldCheck,
+    kicker: 'Sertifikasi',
     title: 'Halal Certified',
-    subtitle: 'Terjamin halal & higienis',
   },
   {
-    icon: Flame,
+    kicker: 'Panggang Harian',
     title: 'Fresh from the Oven',
-    subtitle: 'Dipanggang hangat setiap hari',
   },
   {
-    icon: Tag,
-    title: 'Harga Mulai Rp5.000',
-    subtitle: 'Lezat & ramah di kantong',
+    kicker: 'Harga Ramah',
+    title: 'Mulai Rp5.000',
   },
 ];
 
@@ -250,34 +241,23 @@ export default function HomePage() {
 
       {/* Keunggulan utama Jempol Bakery */}
       <section aria-label="Keunggulan Jempol Bakery">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {TRUST_HIGHLIGHTS.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.title}
-                className={cn(
-                  'flex items-start gap-3 rounded-card border border-cream-border bg-cream-card px-4 py-3.5 shadow-card-sm',
-                  idx === TRUST_HIGHLIGHTS.length - 1 && 'col-span-2 sm:col-span-1'
-                )}
-              >
-                <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-input bg-honey-pale text-brown-darker"
-                  aria-hidden="true"
-                >
-                  <Icon className="h-[18px] w-[18px] stroke-[2.1]" />
-                </span>
-                <div className="flex min-w-0 flex-col">
-                  <p className="text-[14px] font-extrabold leading-[1.25] text-brown-darker sm:text-[14.5px]">
-                    {item.title}
-                  </p>
-                  <p className="mt-0.5 text-[12.5px] leading-[1.35] text-brown-medium">
-                    {item.subtitle}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-cream-border bg-cream-border shadow-card-sm lg:grid-cols-5">
+          {TRUST_HIGHLIGHTS.map((item, idx) => (
+            <div
+              key={item.title}
+              className={cn(
+                'flex flex-col items-center justify-center gap-1 bg-cream-card px-4 py-4 text-center sm:px-5 sm:py-5',
+                idx === TRUST_HIGHLIGHTS.length - 1 && 'col-span-2 lg:col-span-1'
+              )}
+            >
+              <span className="text-[11px] font-extrabold uppercase tracking-[0.09em] text-brown-medium">
+                {item.kicker}
+              </span>
+              <p className="text-[15px] font-extrabold leading-[1.25] text-brown-darker sm:text-[16px] xl:text-[17px]">
+                {item.title}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
 
