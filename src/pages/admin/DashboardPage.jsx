@@ -12,13 +12,13 @@ export default function DashboardPage() {
   const embedUrl = getLookerEmbedUrl();
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[26px] font-extrabold sm:text-[30px] md:text-[34px]">
+          <h1 className="text-[26px] font-extrabold sm:text-[30px] md:text-[38px]">
             Dashboard
           </h1>
-          <p className="mt-0.5 text-[15px] text-brown-medium">
+          <p className="mt-1 text-brown-medium">
             Analitik pendapatan dan performa penjualan Jempol Bakery.
           </p>
         </div>
