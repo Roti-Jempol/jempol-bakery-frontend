@@ -10,8 +10,6 @@ import {
   SegmentedControl,
   Skeleton,
   Stepper,
-  Table,
-  TableSkeleton,
 } from '../../components/ui';
 import { PRODUCT_CATEGORIES } from '../../features/products/productService';
 import { useProducts } from '../../features/products/useProducts';
@@ -28,18 +26,6 @@ import {
 import { cn } from '@/lib/utils';
 
 const CHANNEL_OPTIONS = ['Toko', 'Mobil', 'Online'];
-
-const TODAY_COLUMNS = [
-  { key: 'jam', label: 'JAM' },
-  { key: 'jalur', label: 'JALUR' },
-  { key: 'itemSummary', label: 'ITEM' },
-  {
-    key: 'total',
-    label: 'TOTAL',
-    align: 'right',
-    render: (row) => formatRupiah(row.total),
-  },
-];
 
 /**
  * Halaman Catat Transaksi (/admin/transaksi).
@@ -199,16 +185,16 @@ export default function RecordTransactionPage() {
       </header>
 
       <form
-        className="grid grid-cols-1 items-start gap-5 sm:gap-6 min-[961px]:grid-cols-[1.5fr_1fr]"
+        className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1fr_320px] xl:grid-cols-[1fr_350px]"
         onSubmit={handleSave}
         noValidate
       >
         <Card
           padding="lg"
-          className="order-2 w-full p-4 sm:p-6 min-[961px]:order-1"
+          className="order-2 min-w-0 w-full p-3.5 sm:p-5 lg:order-1"
         >
-          <div className="flex flex-col gap-5">
-            <div className="grid grid-cols-1 items-start gap-4 border-b border-cream-border pb-5 sm:grid-cols-[210px_1fr]">
+          <div className="flex flex-col gap-4 sm:gap-5">
+            <div className="grid grid-cols-1 items-start gap-4 border-b border-cream-border pb-4 sm:grid-cols-[205px_1fr] sm:pb-5">
               <Input
                 label="Tanggal"
                 type="date"
@@ -230,31 +216,44 @@ export default function RecordTransactionPage() {
               />
             </div>
 
-            <div className="flex flex-col gap-3.5">
+            <div className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-[17px] font-extrabold text-brown-darker sm:text-[18px]">
                   Pilih roti
                 </h2>
                 <span className="text-[13px] font-bold text-brown-medium">
-                  {totalUnits > 0
-                    ? `${totalUnits} item dipilih`
-                    : `${products.length} menu tersedia`}
+                  {productSearch || selectedCategory !== 'Semua'
+                    ? `Menampilkan ${filteredProducts.length} dari ${products.length} roti`
+                    : totalUnits > 0
+                      ? `${totalUnits} item dipilih`
+                      : `${products.length} menu tersedia`}
                 </span>
               </div>
 
               {!productsLoading && !productsError && products.length > 0 && (
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0 flex-1">
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="relative min-w-0 flex-1">
                     <Input
                       id="transaksi-produk-search"
                       compact
                       aria-label="Cari roti untuk transaksi"
                       placeholder="Cari nama roti..."
+                      className={productSearch ? 'pr-9' : ''}
                       value={productSearch}
                       onChange={(e) =>
                         setProductSearch(stripDigits(e.target.value))
                       }
                     />
+                    {productSearch && (
+                      <button
+                        type="button"
+                        aria-label="Hapus pencarian roti"
+                        onClick={() => setProductSearch('')}
+                        className="absolute right-2.5 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-xs text-brown-medium transition-colors hover:bg-honey-pale hover:text-brown-darker cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5 stroke-[2.4]" aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
                   <div
                     className="flex flex-wrap gap-1.5"
@@ -276,26 +275,21 @@ export default function RecordTransactionPage() {
 
               {productsLoading && (
                 <div
-                  className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+                  className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4"
                   role="status"
                   aria-busy="true"
                 >
                   <span className="sr-only">Memuat daftar roti...</span>
-                  {Array.from({ length: 6 }).map((_, idx) => (
+                  {Array.from({ length: 8 }).map((_, idx) => (
                     <div
                       key={idx}
-                      className="flex flex-col gap-3 rounded-card border border-cream-border bg-cream p-3"
+                      className="flex flex-col gap-2.5 rounded-card border border-cream-border bg-cream p-2.5"
                     >
-                      <div className="flex items-center gap-3">
-                        <Skeleton className="h-[50px] w-[50px] shrink-0 rounded-[9px]" />
-                        <div className="flex flex-1 flex-col gap-2">
-                          <Skeleton className="h-4 w-3/4" />
-                          <Skeleton className="h-3.5 w-1/2" />
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between border-t border-cream-border/70 pt-2.5">
-                        <Skeleton className="h-3.5 w-16" />
-                        <Skeleton className="h-9 w-[112px] rounded-btn" />
+                      <Skeleton className="aspect-[4/3] w-full rounded-[10px]" />
+                      <Skeleton className="h-4 w-3/4" />
+                      <Skeleton className="h-3.5 w-1/2" />
+                      <div className="flex justify-center pt-1">
+                        <Skeleton className="h-7 w-[92px] rounded-[8px]" />
                       </div>
                     </div>
                   ))}
@@ -341,55 +335,58 @@ export default function RecordTransactionPage() {
                 )}
 
               {!productsLoading && !productsError && filteredProducts.length > 0 && (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4">
                   {filteredProducts.map((product, idx) => {
                     const qty = Number(quantities[product.id] || 0);
                     const isPicked = qty > 0;
                     return (
                       <div
                         key={product.id}
-                        style={{ animationDelay: `${Math.min(idx, 7) * 35}ms` }}
+                        style={{ animationDelay: `${Math.min(idx, 7) * 30}ms` }}
                         className={cn(
-                          'flex flex-col justify-between gap-3 rounded-card border p-3 transition-all duration-150 animate-product-enter motion-reduce:animate-none',
+                          'flex h-full flex-col justify-between gap-2 rounded-card border p-2 transition-all duration-150 sm:p-2.5 animate-product-enter motion-reduce:animate-none',
                           isPicked
-                            ? 'border-brown-dark bg-honey-pale/55 shadow-card-sm'
-                            : 'border-cream-border bg-cream hover:border-honey-border'
+                            ? 'border-brown-dark bg-honey-pale/60 shadow-card-sm'
+                            : 'border-cream-border bg-cream-card hover:border-honey-border'
                         )}
                       >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <div className="flex h-[52px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-[9px] bg-gradient-to-br from-honey-light to-honey text-[12px] font-extrabold text-brown-dark">
+                        <div className="flex flex-col gap-2">
+                          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[10px] bg-honey-pale">
                             {product.imageUrl ? (
                               <img
                                 src={product.imageUrl}
                                 alt={product.name}
+                                loading="lazy"
                                 className="h-full w-full object-cover"
                               />
                             ) : (
-                              <span>Foto</span>
+                              <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-honey-light to-honey p-2 text-center text-[12px] font-bold text-brown-dark">
+                                <span>Foto {product.name}</span>
+                              </div>
+                            )}
+                            {isPicked && (
+                              <span className="absolute right-1.5 top-1.5 rounded-xs bg-brown-darker px-1.5 py-0.5 text-[11px] font-extrabold text-cream-card shadow-sm">
+                                {qty}×
+                              </span>
                             )}
                           </div>
-                          <div className="min-w-0 flex-1">
-                            <div className="line-clamp-2 break-words text-[15px] font-extrabold leading-[1.3] text-brown-darker">
+
+                          <div className="flex flex-col gap-0.5 px-0.5">
+                            <h3 className="line-clamp-2 break-words text-[13.5px] font-extrabold leading-[1.28] text-brown-darker sm:text-[14.5px]">
                               {product.name}
-                            </div>
-                            <div className="mt-0.5 text-[14px] font-bold text-brown-medium">
+                            </h3>
+                            <p className="text-[11.5px] text-brown-medium sm:text-[12px]">
+                              {product.category}
+                            </p>
+                            <p className="text-[13px] font-extrabold text-brown-dark sm:text-[14px]">
                               {formatRupiah(product.price)}
-                            </div>
+                            </p>
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 border-t border-cream-border/80 pt-2.5">
-                          <span
-                            className={cn(
-                              'text-[12.5px] font-bold',
-                              isPicked ? 'text-brown-darker' : 'text-brown-medium'
-                            )}
-                          >
-                            {isPicked
-                              ? formatRupiah(product.price * qty)
-                              : product.category}
-                          </span>
+                        <div className="flex justify-center border-t border-cream-border/80 pt-2">
                           <Stepper
+                            size="sm"
                             value={qty}
                             onChange={(val) => handleQtyChange(product.id, val)}
                             itemLabel={product.name}
@@ -405,198 +402,201 @@ export default function RecordTransactionPage() {
           </div>
         </Card>
 
-        <Card
-          variant="highlight"
-          padding="lg"
-          className="order-1 flex flex-col gap-4 p-4 sm:p-6 min-[961px]:order-2 min-[961px]:sticky min-[961px]:top-6"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[18px] font-extrabold text-brown-darker sm:text-[20px]">
-              Ringkasan
-            </h2>
-            {selectedItems.length > 0 && (
-              <button
-                type="button"
-                disabled={isSubmitting}
-                onClick={() => {
-                  setQuantities({});
-                  if (validationError) setValidationError('');
-                }}
-                className="rounded-xs px-2 py-1 text-[13px] font-bold text-brown-medium transition-colors hover:bg-cream hover:text-brown-darker disabled:opacity-50 cursor-pointer"
-              >
-                Kosongkan
-              </button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 rounded-input border border-cream-border bg-cream/90 px-3 py-2 text-[13px]">
-            <div>
-              <span className="text-brown-medium">Tanggal</span>
-              <p className="font-extrabold text-brown-darker">
-                {formatTanggal(tanggal, { shortMonth: true })}
-              </p>
-            </div>
-            <div>
-              <span className="text-brown-medium">Jalur</span>
-              <p className="font-extrabold text-brown-darker">{jalur}</p>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2.5 border-b border-cream-border pb-4">
-            {selectedItems.length === 0 ? (
-              <p className="py-1 text-[14.5px] leading-[1.5] text-brown-medium">
-                Belum ada roti dipilih. Gunakan tombol + pada daftar roti untuk menambahkan.
-              </p>
-            ) : (
-              selectedItems.map(({ product, jumlah }) => (
-                <div
-                  key={product.id}
-                  className="flex items-start justify-between gap-2.5 rounded-input border border-cream-border/80 bg-cream-card/85 px-3 py-2"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="break-words text-[14.5px] font-extrabold text-brown-darker">
-                      {product.name}
-                    </p>
-                    <p className="text-[12.5px] font-semibold text-brown-medium">
-                      {jumlah} × {formatRupiah(product.price)}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <strong className="text-[14.5px] font-extrabold text-brown-darker">
-                      {formatRupiah(product.price * jumlah)}
-                    </strong>
-                    <button
-                      type="button"
-                      disabled={isSubmitting}
-                      aria-label={`Hapus ${product.name} dari ringkasan`}
-                      onClick={() => handleQtyChange(product.id, 0)}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-xs text-brown-medium transition-colors hover:bg-honey-pale hover:text-status-error disabled:opacity-40 cursor-pointer"
-                    >
-                      <X className="h-3.5 w-3.5 stroke-[2.4]" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="text-[16px] font-extrabold text-brown-dark sm:text-[18px]">
-              Total{totalUnits > 0 ? ` (${totalUnits} roti)` : ''}
-            </span>
-            <strong className="text-[22px] font-extrabold text-brown-darker sm:text-[26px]">
-              {formatRupiah(totalAmount)}
-            </strong>
-          </div>
-
-          {validationError && (
-            <p className="text-[14.5px] font-bold text-status-error" role="alert">
-              {validationError}
-            </p>
-          )}
-
-          <Button
-            type="submit"
-            variant="dark"
-            fullWidth
-            loading={isSubmitting}
-            disabled={productsLoading}
+        <div className="contents lg:order-2 lg:sticky lg:top-6 lg:flex lg:max-h-[calc(100vh-48px)] lg:flex-col lg:gap-5 lg:overflow-y-auto lg:pr-0.5">
+          <Card
+            variant="highlight"
+            padding="lg"
+            className="order-1 flex flex-col gap-4 p-4 sm:p-5 lg:order-none"
           >
-            {isSubmitting ? 'Menyimpan...' : 'Simpan Transaksi'}
-          </Button>
-        </Card>
-      </form>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[18px] font-extrabold text-brown-darker sm:text-[20px]">
+                Ringkasan
+              </h2>
+              {selectedItems.length > 0 && (
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => {
+                    setQuantities({});
+                    if (validationError) setValidationError('');
+                  }}
+                  className="rounded-xs px-2 py-1 text-[13px] font-bold text-brown-medium transition-colors hover:bg-cream hover:text-brown-darker disabled:opacity-50 cursor-pointer"
+                >
+                  Kosongkan
+                </button>
+              )}
+            </div>
 
-      <Card padding="lg" className="flex flex-col gap-4 p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-[18px] font-extrabold text-brown-darker sm:text-[20px]">
-              Transaksi Hari Ini
-            </h2>
-            <p className="text-[13.5px] text-brown-medium">
-              {formatTanggal(tanggal)}
-            </p>
-          </div>
-          {!trxLoading && !trxError && todayTransactions.length > 0 && (
-            <span className="rounded-xs bg-honey-pale px-3 py-1 text-[13px] font-extrabold text-brown-darker">
-              {todayTransactions.length} transaksi &middot;{' '}
-              {formatRupiah(todayTotalRevenue)}
-            </span>
-          )}
-        </div>
+            <div className="grid grid-cols-2 gap-2 rounded-input border border-cream-border bg-cream/90 px-3 py-2 text-[13px]">
+              <div>
+                <span className="text-brown-medium">Tanggal</span>
+                <p className="font-extrabold text-brown-darker">
+                  {formatTanggal(tanggal, { shortMonth: true })}
+                </p>
+              </div>
+              <div>
+                <span className="text-brown-medium">Jalur</span>
+                <p className="font-extrabold text-brown-darker">{jalur}</p>
+              </div>
+            </div>
 
-        {trxLoading && (
-          <TableSkeleton
-            rows={4}
-            columns={4}
-            inCard={false}
-            label="Memuat transaksi..."
-          />
-        )}
-
-        {!trxLoading && trxError && (
-          <EmptyState
-            inCard={false}
-            badge="!"
-            title="Gagal memuat transaksi"
-            description={trxError}
-            action={
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => loadTransactions(tanggal)}
-              >
-                Coba Lagi
-              </Button>
-            }
-          />
-        )}
-
-        {!trxLoading && !trxError && (
-          <>
-            <div className="flex flex-col gap-3 sm:hidden">
-              {todayTransactions.length === 0 ? (
-                <p className="py-4 text-center text-[14.5px] text-brown-medium">
-                  Belum ada transaksi pada {formatTanggal(tanggal)}.
+            <div className="flex max-h-[220px] flex-col gap-2 overflow-y-auto border-b border-cream-border pb-4 pr-0.5">
+              {selectedItems.length === 0 ? (
+                <p className="py-1 text-[14px] leading-[1.5] text-brown-medium">
+                  Belum ada roti dipilih. Gunakan tombol + pada daftar roti untuk menambahkan.
                 </p>
               ) : (
-                todayTransactions.map((row) => (
+                selectedItems.map(({ product, jumlah }) => (
                   <div
-                    key={row.id}
-                    className="flex flex-col gap-1.5 rounded-card border border-cream-border bg-cream px-3.5 py-3"
+                    key={product.id}
+                    className="flex items-start justify-between gap-2 rounded-input border border-cream-border/80 bg-cream-card/90 px-3 py-2"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="rounded-xs bg-honey-pale px-2 py-0.5 text-[12px] font-bold text-brown-darker">
-                          {row.jalur}
-                        </span>
-                        <span className="text-[13px] font-bold text-brown-medium">
-                          {row.jam}
-                        </span>
-                      </div>
-                      <strong className="text-[15.5px] font-extrabold text-brown-darker">
-                        {formatRupiah(row.total)}
-                      </strong>
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-[14px] font-extrabold text-brown-darker">
+                        {product.name}
+                      </p>
+                      <p className="text-[12px] font-semibold text-brown-medium">
+                        {jumlah} × {formatRupiah(product.price)}
+                      </p>
                     </div>
-                    <p className="break-words text-[14px] text-brown-dark">
-                      {row.itemSummary}
-                    </p>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <strong className="text-[14px] font-extrabold text-brown-darker">
+                        {formatRupiah(product.price * jumlah)}
+                      </strong>
+                      <button
+                        type="button"
+                        disabled={isSubmitting}
+                        aria-label={`Hapus ${product.name} dari ringkasan`}
+                        onClick={() => handleQtyChange(product.id, 0)}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-xs text-brown-medium transition-colors hover:bg-honey-pale hover:text-status-error disabled:opacity-40 cursor-pointer"
+                      >
+                        <X className="h-3.5 w-3.5 stroke-[2.4]" aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
                 ))
               )}
             </div>
 
-            <div className="hidden sm:block">
-              <Table
-                columns={TODAY_COLUMNS}
-                data={todayTransactions}
-                rowKey="id"
-                emptyMessage={`Belum ada transaksi pada ${formatTanggal(tanggal)}.`}
-              />
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-[16px] font-extrabold text-brown-dark sm:text-[17px]">
+                Total{totalUnits > 0 ? ` (${totalUnits} roti)` : ''}
+              </span>
+              <strong className="text-[22px] font-extrabold text-brown-darker sm:text-[24px]">
+                {formatRupiah(totalAmount)}
+              </strong>
             </div>
-          </>
-        )}
-      </Card>
+
+            {validationError && (
+              <p className="text-[14px] font-bold text-status-error" role="alert">
+                {validationError}
+              </p>
+            )}
+
+            <Button
+              type="submit"
+              variant="dark"
+              fullWidth
+              loading={isSubmitting}
+              disabled={productsLoading}
+            >
+              {isSubmitting ? 'Menyimpan...' : 'Simpan Transaksi'}
+            </Button>
+          </Card>
+
+          <Card
+            padding="lg"
+            className="order-3 flex flex-col gap-3.5 p-4 sm:p-5 lg:order-none"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 className="text-[17px] font-extrabold text-brown-darker sm:text-[18px]">
+                  Transaksi Hari Ini
+                </h2>
+                <p className="text-[13px] text-brown-medium">
+                  {formatTanggal(tanggal, { shortMonth: true })}
+                </p>
+              </div>
+              {!trxLoading && !trxError && todayTransactions.length > 0 && (
+                <span className="rounded-xs bg-honey-pale px-2.5 py-1 text-[12px] font-extrabold text-brown-darker">
+                  {todayTransactions.length} trx &middot;{' '}
+                  {formatRupiah(todayTotalRevenue)}
+                </span>
+              )}
+            </div>
+
+            {trxLoading && (
+              <div className="flex flex-col gap-2.5" role="status" aria-busy="true">
+                <span className="sr-only">Memuat transaksi...</span>
+                {Array.from({ length: 3 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="flex flex-col gap-2 rounded-card border border-cream-border bg-cream px-3 py-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <Skeleton className="h-4 w-24" />
+                      <Skeleton className="h-4 w-16" />
+                    </div>
+                    <Skeleton className="h-3.5 w-4/5" />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {!trxLoading && trxError && (
+              <EmptyState
+                inCard={false}
+                badge="!"
+                title="Gagal memuat transaksi"
+                description={trxError}
+                action={
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => loadTransactions(tanggal)}
+                  >
+                    Coba Lagi
+                  </Button>
+                }
+              />
+            )}
+
+            {!trxLoading && !trxError && (
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
+                {todayTransactions.length === 0 ? (
+                  <p className="col-span-full py-3 text-center text-[13.5px] text-brown-medium">
+                    Belum ada transaksi pada {formatTanggal(tanggal, { shortMonth: true })}.
+                  </p>
+                ) : (
+                  todayTransactions.map((row) => (
+                    <div
+                      key={row.id}
+                      className="flex flex-col gap-1.5 rounded-card border border-cream-border bg-cream px-3.5 py-2.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="rounded-xs bg-honey-pale px-2 py-0.5 text-[11.5px] font-bold text-brown-darker">
+                            {row.jalur}
+                          </span>
+                          <span className="text-[12.5px] font-bold text-brown-medium">
+                            {row.jam}
+                          </span>
+                        </div>
+                        <strong className="text-[14.5px] font-extrabold text-brown-darker">
+                          {formatRupiah(row.total)}
+                        </strong>
+                      </div>
+                      <p className="break-words text-[13px] leading-[1.45] text-brown-dark">
+                        {row.itemSummary}
+                      </p>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </Card>
+        </div>
+      </form>
     </div>
   );
 }

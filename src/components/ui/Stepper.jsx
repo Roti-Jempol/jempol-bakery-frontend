@@ -1,7 +1,9 @@
 import { Minus, Plus } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 /**
- * Pengatur jumlah (- 0 +) dengan tombol kotak membulat 36px persis seperti acuan original.
+ * Pengatur jumlah (- 0 +) dengan tombol kotak membulat.
+ * Mendukung ukuran 'md' (default) dan 'sm' (kompak untuk grid kartu).
  */
 export default function Stepper({
   value = 0,
@@ -10,8 +12,10 @@ export default function Stepper({
   max = 999,
   itemLabel = 'jumlah',
   disabled = false,
+  size = 'md',
 }) {
   const numericValue = Number(value) || 0;
+  const isSmall = size === 'sm';
 
   const handleDecrement = () => {
     if (disabled || numericValue <= min) return;
@@ -23,35 +27,49 @@ export default function Stepper({
     onChange?.(numericValue + 1);
   };
 
+  const buttonClass = cn(
+    'inline-flex items-center justify-center rounded-[8px] border border-[rgba(123,74,42,0.24)] bg-honey-pale text-brown-dark transition-all duration-150 hover:border-brown-dark hover:bg-honey active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer',
+    isSmall ? 'h-7 w-7' : 'h-9 w-9 rounded-[9px]'
+  );
+
   return (
     <div
-      className="inline-flex items-center gap-3"
+      className={cn('inline-flex items-center', isSmall ? 'gap-1.5' : 'gap-3')}
       role="group"
       aria-label={`Atur ${itemLabel}`}
     >
       <button
         type="button"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-[9px] border border-[rgba(123,74,42,0.24)] bg-honey-pale text-brown-dark transition-all duration-150 hover:border-brown-dark hover:bg-honey active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+        className={buttonClass}
         onClick={handleDecrement}
         disabled={disabled || numericValue <= min}
         aria-label={`Kurangi ${itemLabel}`}
       >
-        <Minus className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+        <Minus
+          className={cn('stroke-[2.5]', isSmall ? 'h-3.5 w-3.5' : 'h-4 w-4')}
+          aria-hidden="true"
+        />
       </button>
       <span
-        className="min-w-[28px] text-center text-[19px] font-extrabold text-brown-dark"
+        className={cn(
+          'text-center font-extrabold text-brown-dark',
+          isSmall ? 'min-w-[22px] text-[15px]' : 'min-w-[28px] text-[19px]'
+        )}
         aria-live="polite"
       >
         {numericValue}
       </span>
       <button
         type="button"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-[9px] border border-[rgba(123,74,42,0.24)] bg-honey-pale text-brown-dark transition-all duration-150 hover:border-brown-dark hover:bg-honey active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+        className={buttonClass}
         onClick={handleIncrement}
         disabled={disabled || numericValue >= max}
         aria-label={`Tambah ${itemLabel}`}
       >
-        <Plus className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />
+        <Plus
+          className={cn('stroke-[2.5]', isSmall ? 'h-3.5 w-3.5' : 'h-4 w-4')}
+          aria-hidden="true"
+        />
       </button>
     </div>
   );
