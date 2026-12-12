@@ -116,7 +116,7 @@ export default function RecapDetailPage() {
         </div>
 
         <div className="flex w-full flex-wrap items-center gap-3 md:w-auto md:flex-nowrap">
-          <div className="min-w-0 flex-1 max-w-[180px] sm:w-[162px] sm:flex-none">
+          <div className="min-w-0 flex-1 sm:w-[162px] sm:flex-none">
             <Input
               aria-label="Pilih tanggal rekap"
               type="date"
@@ -143,7 +143,7 @@ export default function RecapDetailPage() {
       </header>
 
       <div
-        className="inline-flex w-fit flex-wrap items-center gap-2 rounded-[11px] border border-[rgba(123,74,42,0.16)] bg-cream-card py-1 pl-3 pr-1.5 shadow-card-sm"
+        className="flex w-full flex-wrap items-center gap-2 rounded-[11px] border border-[rgba(123,74,42,0.16)] bg-cream-card p-2 shadow-card-sm sm:inline-flex sm:w-fit sm:py-1 sm:pl-3 sm:pr-1.5"
         role="group"
         aria-label="Filter jalur penjualan"
       >
@@ -267,32 +267,95 @@ export default function RecapDetailPage() {
             </div>
           </section>
 
-          <Card padding="lg" className="flex flex-col gap-4">
+          <Card padding="lg" className="flex flex-col gap-4 p-4 sm:p-6 md:p-8">
             <h2 className="text-[18px] font-extrabold sm:text-[19px] md:text-[21px]">
               Roti Terjual
             </h2>
-            <Table
-              columns={PRODUCT_COLUMNS}
-              data={recap.rotiTerjual}
-              rowKey="produk_id"
-              emptyMessage={
-                selectedChannel === 'Semua'
-                  ? 'Belum ada data roti terjual.'
-                  : `Belum ada roti terjual pada jalur ${selectedChannel}.`
-              }
-            />
+            <div className="flex flex-col gap-2.5 sm:hidden">
+              {recap.rotiTerjual.length === 0 ? (
+                <p className="py-3 text-center text-[14.5px] text-brown-medium">
+                  {selectedChannel === 'Semua'
+                    ? 'Belum ada data roti terjual.'
+                    : `Belum ada roti terjual pada jalur ${selectedChannel}.`}
+                </p>
+              ) : (
+                recap.rotiTerjual.map((row) => (
+                  <div
+                    key={row.produk_id}
+                    className="flex items-center justify-between gap-3 rounded-card border border-cream-border bg-cream px-3.5 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="break-words text-[15px] font-extrabold text-brown-darker">
+                        {row.nama}
+                      </p>
+                      <p className="text-[13px] text-brown-medium">
+                        {row.kategori} &middot; {row.jumlah} terjual
+                      </p>
+                    </div>
+                    <strong className="shrink-0 text-[15px] font-extrabold text-brown-darker">
+                      {formatRupiah(row.pendapatan)}
+                    </strong>
+                  </div>
+                ))
+              )}
+            </div>
+            <div className="hidden sm:block">
+              <Table
+                columns={PRODUCT_COLUMNS}
+                data={recap.rotiTerjual}
+                rowKey="produk_id"
+                emptyMessage={
+                  selectedChannel === 'Semua'
+                    ? 'Belum ada data roti terjual.'
+                    : `Belum ada roti terjual pada jalur ${selectedChannel}.`
+                }
+              />
+            </div>
           </Card>
 
-          <Card padding="lg" className="flex flex-col gap-4">
+          <Card padding="lg" className="flex flex-col gap-4 p-4 sm:p-6 md:p-8">
             <h2 className="text-[18px] font-extrabold sm:text-[19px] md:text-[21px]">
               Detail Transaksi
             </h2>
-            <Table
-              columns={TRANSACTION_COLUMNS}
-              data={displayedTransactions}
-              rowKey="id"
-              emptyMessage={`Belum ada transaksi pada jalur ${selectedChannel}.`}
-            />
+            <div className="flex flex-col gap-2.5 sm:hidden">
+              {displayedTransactions.length === 0 ? (
+                <p className="py-3 text-center text-[14.5px] text-brown-medium">
+                  {`Belum ada transaksi pada jalur ${selectedChannel}.`}
+                </p>
+              ) : (
+                displayedTransactions.map((row) => (
+                  <div
+                    key={row.id}
+                    className="flex flex-col gap-1.5 rounded-card border border-cream-border bg-cream px-3.5 py-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-xs bg-honey-pale px-2 py-0.5 text-[12px] font-bold text-brown-darker">
+                          {row.jalur}
+                        </span>
+                        <span className="text-[13px] font-bold text-brown-medium">
+                          {row.jam}
+                        </span>
+                      </div>
+                      <strong className="text-[15px] font-extrabold text-brown-darker">
+                        {formatRupiah(row.total)}
+                      </strong>
+                    </div>
+                    <p className="break-words text-[14px] text-brown-dark">
+                      {row.itemSummary}
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
+            <div className="hidden sm:block">
+              <Table
+                columns={TRANSACTION_COLUMNS}
+                data={displayedTransactions}
+                rowKey="id"
+                emptyMessage={`Belum ada transaksi pada jalur ${selectedChannel}.`}
+              />
+            </div>
           </Card>
         </>
       )}

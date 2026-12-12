@@ -25,7 +25,7 @@ export default function LookerEmbed({
   if (!embedUrl) {
     return (
       <div
-        className="flex min-h-[280px] flex-col items-center justify-center gap-2 rounded-card border-[1.5px] border-cream-border bg-gradient-to-br from-honey-light to-honey p-8 text-center"
+        className="flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-card border-[1.5px] border-cream-border bg-gradient-to-br from-honey-light to-honey p-5 text-center sm:min-h-[280px] sm:p-8"
         role="region"
         aria-label={title}
       >
@@ -64,7 +64,7 @@ export default function LookerEmbed({
   }
 
   return (
-    <div className="relative h-[calc(100vh-190px)] min-h-[460px] w-full overflow-hidden rounded-card border-[1.5px] border-cream-border bg-cream-card shadow-card sm:min-h-[540px] md:h-[calc(100vh-165px)] md:min-h-[660px]">
+    <div className="relative h-[64vh] min-h-[400px] w-full overflow-hidden rounded-card border-[1.5px] border-cream-border bg-cream-card shadow-card sm:h-[calc(100vh-185px)] sm:min-h-[520px] md:h-[calc(100vh-165px)] md:min-h-[660px]">
       {!isLoaded && (
         <div
           className="absolute inset-0 flex flex-col justify-between bg-cream-card p-6"

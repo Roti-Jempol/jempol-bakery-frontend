@@ -20,6 +20,7 @@ import {
   formatRupiah,
   formatTanggal,
   getTodayISO,
+  stripDigits,
 } from '../../utils/format';
 
 const CHANNEL_OPTIONS = ['Toko', 'Mobil', 'Online'];
@@ -44,6 +45,7 @@ export default function RecordTransactionPage() {
   const [tanggal, setTanggal] = useState(todayISO);
   const [jalur, setJalur] = useState('Toko');
   const [quantities, setQuantities] = useState({});
+  const [productSearch, setProductSearch] = useState('');
   const [validationError, setValidationError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -92,6 +94,21 @@ export default function RecordTransactionPage() {
       0
     );
   }, [selectedItems]);
+
+  const totalUnits = useMemo(
+    () => selectedItems.reduce((sum, entry) => sum + entry.jumlah, 0),
+    [selectedItems]
+  );
+
+  const filteredProducts = useMemo(() => {
+    const q = productSearch.trim().toLowerCase();
+    if (!q) return products;
+    return products.filter(
+      (item) =>
+        item.name.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q)
+    );
+  }, [products, productSearch]);
 
   const handleQtyChange = (productId, nextValue) => {
     const safeValue = Math.max(0, Math.floor(Number(nextValue) || 0));
@@ -165,17 +182,17 @@ export default function RecordTransactionPage() {
       </header>
 
       <form
-        className="grid grid-cols-1 items-start gap-6 min-[961px]:grid-cols-[1.45fr_1fr]"
+        className="grid grid-cols-1 items-start gap-5 sm:gap-6 min-[961px]:grid-cols-[1.45fr_1fr]"
         onSubmit={handleSave}
         noValidate
       >
-        <Card padding="lg" className="w-full">
+        <Card padding="lg" className="w-full p-4 sm:p-6 md:p-8">
           <div className="flex flex-col gap-5">
             <Input
               label="Tanggal"
               type="date"
               compact
-              className="max-w-[210px]"
+              className="w-full max-w-[220px]"
               value={tanggal}
               helper={dateHelperText}
               onChange={(e) => setTanggal(e.target.value)}
@@ -192,9 +209,27 @@ export default function RecordTransactionPage() {
             />
 
             <div className="flex flex-col gap-3">
-              <h2 className="text-[17px] font-extrabold">
-                Pilih roti dan jumlahnya
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-[17px] font-extrabold">
+                  Pilih roti dan jumlahnya
+                </h2>
+                {totalUnits > 0 && (
+                  <span className="rounded-xs bg-honey-pale px-2.5 py-0.5 text-[12.5px] font-bold text-brown-darker">
+                    {totalUnits} item dipilih
+                  </span>
+                )}
+              </div>
+
+              {!productsLoading && !productsError && products.length > 0 && (
+                <Input
+                  id="transaksi-produk-search"
+                  compact
+                  aria-label="Cari roti untuk transaksi"
+                  placeholder="Cari nama roti..."
+                  value={productSearch}
+                  onChange={(e) => setProductSearch(stripDigits(e.target.value))}
+                />
+              )}
 
               {productsLoading && (
                 <div
@@ -238,16 +273,22 @@ export default function RecordTransactionPage() {
                 </p>
               )}
 
-              {!productsLoading && !productsError && products.length > 0 && (
-                <div className="flex flex-col gap-3">
-                  {products.map((product, idx) => (
+              {!productsLoading && !productsError && products.length > 0 && filteredProducts.length === 0 && (
+                <p className="py-2 text-[14.5px] text-brown-medium">
+                  Roti &ldquo;{productSearch}&rdquo; tidak ditemukan.
+                </p>
+              )}
+
+              {!productsLoading && !productsError && filteredProducts.length > 0 && (
+                <div className="flex flex-col">
+                  {filteredProducts.map((product, idx) => (
                     <div
                       key={product.id}
                       style={{ animationDelay: `${Math.min(idx, 7) * 40}ms` }}
-                      className="flex flex-col items-start justify-between gap-4 border-b border-cream-border py-3 last:border-b-0 animate-product-enter motion-reduce:animate-none min-[481px]:flex-row min-[481px]:items-center"
+                      className="flex flex-wrap items-center justify-between gap-3 border-b border-cream-border py-3 last:border-b-0 animate-product-enter motion-reduce:animate-none"
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-3">
-                        <div className="flex h-[56px] w-[56px] shrink-0 items-center justify-center overflow-hidden rounded-[9px] bg-gradient-to-br from-honey-light to-honey text-[13px] font-extrabold text-brown-dark">
+                        <div className="flex h-[50px] w-[50px] shrink-0 items-center justify-center overflow-hidden rounded-[9px] bg-gradient-to-br from-honey-light to-honey text-[12px] font-extrabold text-brown-dark sm:h-[56px] sm:w-[56px] sm:text-[13px]">
                           {product.imageUrl ? (
                             <img
                               src={product.imageUrl}
@@ -259,21 +300,23 @@ export default function RecordTransactionPage() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <div className="break-words font-extrabold text-brown-dark">
+                          <div className="break-words text-[15px] font-extrabold text-brown-dark sm:text-[16px]">
                             {product.name}
                           </div>
-                          <div className="text-[15px] text-brown-medium">
+                          <div className="text-[13.5px] text-brown-medium sm:text-[15px]">
                             {formatRupiah(product.price)}
                           </div>
                         </div>
                       </div>
 
-                      <Stepper
-                        value={quantities[product.id] || 0}
-                        onChange={(val) => handleQtyChange(product.id, val)}
-                        itemLabel={product.name}
-                        disabled={isSubmitting}
-                      />
+                      <div className="shrink-0">
+                        <Stepper
+                          value={quantities[product.id] || 0}
+                          onChange={(val) => handleQtyChange(product.id, val)}
+                          itemLabel={product.name}
+                          disabled={isSubmitting}
+                        />
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -285,7 +328,7 @@ export default function RecordTransactionPage() {
         <Card
           variant="highlight"
           padding="lg"
-          className="flex flex-col gap-4 min-[961px]:sticky min-[961px]:top-6"
+          className="flex flex-col gap-4 p-4 sm:p-6 md:p-8 min-[961px]:sticky min-[961px]:top-6"
         >
           <h2 className="text-[18px] font-extrabold sm:text-[19px] md:text-[21px]">
             Ringkasan
@@ -300,7 +343,7 @@ export default function RecordTransactionPage() {
               selectedItems.map(({ product, jumlah }) => (
                 <div
                   key={product.id}
-                  className="flex items-center justify-between gap-3 text-[17px]"
+                  className="flex items-center justify-between gap-3 text-[15.5px] sm:text-[17px]"
                 >
                   <span className="min-w-0 break-words">
                     {jumlah} × {product.name}
@@ -338,7 +381,7 @@ export default function RecordTransactionPage() {
         </Card>
       </form>
 
-      <Card padding="lg" className="flex flex-col gap-4">
+      <Card padding="lg" className="flex flex-col gap-4 p-4 sm:p-6 md:p-8">
         <h2 className="text-[18px] font-extrabold sm:text-[19px] md:text-[21px]">
           Transaksi Hari Ini
         </h2>
@@ -371,12 +414,48 @@ export default function RecordTransactionPage() {
         )}
 
         {!trxLoading && !trxError && (
-          <Table
-            columns={TODAY_COLUMNS}
-            data={todayTransactions}
-            rowKey="id"
-            emptyMessage={`Belum ada transaksi pada ${formatTanggal(tanggal)}.`}
-          />
+          <>
+            <div className="flex flex-col gap-3 sm:hidden">
+              {todayTransactions.length === 0 ? (
+                <p className="py-4 text-center text-[14.5px] text-brown-medium">
+                  Belum ada transaksi pada {formatTanggal(tanggal)}.
+                </p>
+              ) : (
+                todayTransactions.map((row) => (
+                  <div
+                    key={row.id}
+                    className="flex flex-col gap-1.5 rounded-card border border-cream-border bg-cream px-3.5 py-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-xs bg-honey-pale px-2 py-0.5 text-[12px] font-bold text-brown-darker">
+                          {row.jalur}
+                        </span>
+                        <span className="text-[13px] font-bold text-brown-medium">
+                          {row.jam}
+                        </span>
+                      </div>
+                      <strong className="text-[15.5px] font-extrabold text-brown-darker">
+                        {formatRupiah(row.total)}
+                      </strong>
+                    </div>
+                    <p className="break-words text-[14px] text-brown-dark">
+                      {row.itemSummary}
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="hidden sm:block">
+              <Table
+                columns={TODAY_COLUMNS}
+                data={todayTransactions}
+                rowKey="id"
+                emptyMessage={`Belum ada transaksi pada ${formatTanggal(tanggal)}.`}
+              />
+            </div>
+          </>
         )}
       </Card>
     </div>

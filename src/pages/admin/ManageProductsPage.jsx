@@ -238,9 +238,62 @@ export default function ManageProductsPage() {
       )}
 
       {!isLoading && !error && filteredProducts.length > 0 && (
-        <Card padding="sm">
-          <Table columns={columns} data={filteredProducts} rowKey="id" />
-        </Card>
+        <>
+          <div className="flex flex-col gap-3 sm:hidden">
+            {filteredProducts.map((row) => (
+              <Card key={row.id} padding="sm" className="flex flex-col gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-[56px] w-[56px] shrink-0 items-center justify-center overflow-hidden rounded-[9px] bg-gradient-to-br from-honey-light to-honey text-[12px] font-extrabold text-brown-dark">
+                    {row.imageUrl ? (
+                      <img
+                        src={row.imageUrl}
+                        alt={row.name}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <span>Foto</span>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="break-words text-[16px] font-extrabold text-brown-darker">
+                      {row.name}
+                    </h2>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[13.5px]">
+                      <span className="rounded-xs bg-honey-pale px-2 py-0.5 text-[12px] font-bold text-brown-darker">
+                        {row.category}
+                      </span>
+                      <strong className="font-extrabold text-brown-dark">
+                        {formatRupiah(row.price)}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2 border-t border-cream-border pt-2.5">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    fullWidth
+                    onClick={() => handleOpenEdit(row)}
+                  >
+                    Ubah
+                  </Button>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    fullWidth
+                    onClick={() => setDeleteTarget(row)}
+                  >
+                    Hapus
+                  </Button>
+                </div>
+              </Card>
+            ))}
+          </div>
+
+          <Card padding="sm" className="hidden sm:block">
+            <Table columns={columns} data={filteredProducts} rowKey="id" />
+          </Card>
+        </>
       )}
 
       <ProductFormModal

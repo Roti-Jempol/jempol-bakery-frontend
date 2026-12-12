@@ -191,7 +191,7 @@ export default function RecapPage() {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col items-stretch gap-4">
-        <div className="flex flex-col items-start justify-between gap-4 md:flex-row">
+        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h1 className="text-[26px] font-extrabold sm:text-[30px] md:text-[38px]">
               Rekap Transaksi
@@ -212,7 +212,7 @@ export default function RecapPage() {
           </Button>
         </div>
 
-        <div className="flex w-full max-w-full flex-wrap items-stretch gap-4 rounded-[12px] border border-[rgba(123,74,42,0.16)] bg-cream-card px-4 py-3 shadow-card-sm md:w-fit md:items-end">
+        <div className="flex w-full max-w-full flex-wrap items-stretch gap-3 rounded-[12px] border border-[rgba(123,74,42,0.16)] bg-cream-card p-3 shadow-card-sm sm:gap-4 sm:px-4 sm:py-3 md:w-fit md:items-end">
           <div
             className="inline-flex items-center gap-1 rounded-[10px] border border-[rgba(123,74,42,0.14)] bg-cream p-[3px]"
             role="group"
@@ -324,7 +324,32 @@ export default function RecapPage() {
             />
           </div>
 
-          <Card padding="sm">
+          <div className="flex flex-col gap-3 sm:hidden">
+            {recap.days.map((row) => (
+              <Card key={row.tanggal} padding="sm" className="flex flex-col gap-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-[16px] font-extrabold text-brown-darker">
+                      {formatTanggal(row.tanggal, { shortMonth: true })}
+                    </p>
+                    <p className="mt-0.5 text-[13.5px] text-brown-medium">
+                      {row.jumlahTransaksi} transaksi &middot; {row.rotiTerjual} roti terjual
+                    </p>
+                  </div>
+                  <strong className="text-[16px] font-extrabold text-brown-darker">
+                    {formatRupiah(row.pendapatan)}
+                  </strong>
+                </div>
+                <Link to={`/admin/rekap/${row.tanggal}`} className="w-full">
+                  <Button variant="outline" size="sm" fullWidth>
+                    Lihat Detail
+                  </Button>
+                </Link>
+              </Card>
+            ))}
+          </div>
+
+          <Card padding="sm" className="hidden sm:block">
             <Table columns={columns} data={recap.days} rowKey="tanggal" />
           </Card>
 

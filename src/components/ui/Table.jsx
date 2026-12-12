@@ -26,7 +26,7 @@ export default function Table({
               <th
                 key={col.key}
                 className={cn(
-                  'whitespace-nowrap border-b border-cream-border px-4 py-3 text-[13px] font-extrabold uppercase tracking-[0.04em] text-brown-medium',
+                  'whitespace-nowrap border-b border-cream-border px-3 py-2.5 text-[12px] font-extrabold uppercase tracking-[0.04em] text-brown-medium sm:px-4 sm:py-3 sm:text-[13px]',
                   ALIGN_CLASSES[col.align] || 'text-left'
                 )}
               >
@@ -40,7 +40,7 @@ export default function Table({
             <tr>
               <td
                 colSpan={columns.length}
-                className="px-4 py-8 text-center text-brown-medium"
+                className="px-4 py-8 text-center text-[15px] text-brown-medium sm:text-[16px]"
               >
                 {emptyMessage}
               </td>
@@ -55,7 +55,7 @@ export default function Table({
                     <td
                       key={col.key}
                       className={cn(
-                        'p-4 align-middle text-[17px] font-medium text-brown-dark',
+                        'px-3 py-3 align-middle text-[15px] font-medium text-brown-dark sm:p-4 sm:text-[17px]',
                         !isLast && 'border-b border-cream-border',
                         ALIGN_CLASSES[col.align] || 'text-left'
                       )}
