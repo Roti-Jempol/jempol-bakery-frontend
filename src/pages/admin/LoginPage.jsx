@@ -31,7 +31,7 @@ export default function LoginPage() {
       nextErrors.identifier = 'Username wajib diisi.';
     }
     if (!password) {
-      nextErrors.password = 'Kata sandi wajib diisi.';
+      nextErrors.password = 'Password wajib diisi.';
     }
     setFieldErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -47,7 +47,7 @@ export default function LoginPage() {
       await login({ identifier: identifier.trim(), password });
       navigate(targetPath, { replace: true });
     } catch (err) {
-      setAuthError(err?.message || 'Username atau kata sandi salah. Coba lagi.');
+      setAuthError(err?.message || 'Username atau password salah. Coba lagi.');
     }
   };
 
@@ -98,10 +98,10 @@ export default function LoginPage() {
               />
 
               <Input
-                label="Kata sandi"
+                label="Password"
                 type="password"
                 autoComplete="current-password"
-                placeholder="Masukkan kata sandi"
+                placeholder="Masukkan password"
                 value={password}
                 error={fieldErrors.password}
                 onChange={(e) => {
@@ -122,8 +122,14 @@ export default function LoginPage() {
                 </p>
               )}
 
-              <Button type="submit" variant="dark" fullWidth loading={isLoading}>
-                {isLoading ? 'Memproses...' : 'Masuk'}
+              <Button
+                type="submit"
+                variant="dark"
+                fullWidth
+                loading={isLoading}
+                aria-label={isLoading ? 'Sedang masuk' : undefined}
+              >
+                {isLoading ? null : 'Masuk'}
               </Button>
             </form>
           </div>

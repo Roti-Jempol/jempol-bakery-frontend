@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
-import { ConfirmDialog, Logo } from '../ui';
+import { ConfirmDialog, Logo, Skeleton } from '../ui';
 import { useAuth } from '../../features/auth/useAuth';
 import { cn } from '@/lib/utils';
 
@@ -135,7 +135,24 @@ export default function AdminLayout() {
 
       <main id="admin-main-content" tabIndex={-1} className="min-w-0 flex-1">
         <div className="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-5 sm:py-6 md:p-6 lg:px-[clamp(24px,3.2vw,44px)] lg:py-8">
-          <Outlet />
+          <Suspense
+            fallback={
+              <div className="flex flex-col gap-6" role="status" aria-busy="true">
+                <div className="flex flex-col gap-2">
+                  <Skeleton className="h-9 w-56" />
+                  <Skeleton className="h-4 w-72 max-w-full" />
+                </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <Skeleton className="h-24 w-full rounded-card" />
+                  <Skeleton className="h-24 w-full rounded-card" />
+                  <Skeleton className="h-24 w-full rounded-card" />
+                </div>
+                <Skeleton className="h-64 w-full rounded-card" />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </div>
       </main>
 

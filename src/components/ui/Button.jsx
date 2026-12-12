@@ -83,7 +83,9 @@ const Button = React.forwardRef(
         ) : (
           <>
             {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-            <span>{children}</span>
+            {children !== null && children !== undefined && children !== false && children !== '' && (
+              <span>{children}</span>
+            )}
           </>
         )}
       </Comp>

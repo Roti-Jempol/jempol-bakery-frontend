@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import PublicLayout from '../components/layout/PublicLayout';
+import { Skeleton } from '../components/ui';
 import ProtectedRoute from './ProtectedRoute';
 import HomePage from '../pages/public/HomePage';
 import CatalogPage from '../pages/public/CatalogPage';
@@ -24,11 +25,20 @@ const ReviewsListPage = lazy(() => import('../pages/admin/ReviewsListPage'));
 function RouteLoadingFallback() {
   return (
     <div
-      className="flex min-h-[60vh] items-center justify-center bg-cream text-[16px] font-bold text-brown-medium"
+      className="min-h-screen bg-cream px-4 py-8 sm:px-8"
       role="status"
-      aria-live="polite"
+      aria-busy="true"
     >
-      Memuat halaman...
+      <div className="mx-auto flex max-w-[1240px] flex-col gap-6">
+        <Skeleton className="h-9 w-56" />
+        <Skeleton className="h-5 w-80 max-w-full" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <Skeleton className="h-28 w-full rounded-card" />
+          <Skeleton className="h-28 w-full rounded-card" />
+          <Skeleton className="h-28 w-full rounded-card" />
+        </div>
+        <Skeleton className="h-64 w-full rounded-card" />
+      </div>
     </div>
   );
 }
