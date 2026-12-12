@@ -186,7 +186,10 @@ export default function RecordTransactionPage() {
         onSubmit={handleSave}
         noValidate
       >
-        <Card padding="lg" className="w-full p-4 sm:p-6 md:p-8">
+        <Card
+          padding="lg"
+          className="order-2 w-full p-4 sm:p-6 md:p-8 min-[961px]:order-1"
+        >
           <div className="flex flex-col gap-5">
             <Input
               label="Tanggal"
@@ -328,11 +331,16 @@ export default function RecordTransactionPage() {
         <Card
           variant="highlight"
           padding="lg"
-          className="flex flex-col gap-4 p-4 sm:p-6 md:p-8 min-[961px]:sticky min-[961px]:top-6"
+          className="order-1 flex flex-col gap-4 p-4 sm:p-6 md:p-8 min-[961px]:order-2 min-[961px]:sticky min-[961px]:top-6"
         >
-          <h2 className="text-[18px] font-extrabold sm:text-[19px] md:text-[21px]">
-            Ringkasan
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[18px] font-extrabold sm:text-[19px] md:text-[21px]">
+              Ringkasan
+            </h2>
+            <span className="rounded-xs border border-cream-border bg-cream px-2.5 py-0.5 text-[12.5px] font-bold text-brown-dark">
+              Jalur: {jalur}
+            </span>
+          </div>
 
           <div className="flex flex-col gap-2 border-b border-cream-border pb-4">
             {selectedItems.length === 0 ? (
