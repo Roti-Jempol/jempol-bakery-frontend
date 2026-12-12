@@ -1,10 +1,15 @@
 import { Link } from 'react-router-dom';
-import { Clock, MapPin } from 'lucide-react';
+import { ArrowRight, Clock, MapPin } from 'lucide-react';
 import {
+  berandaRoti1Img,
   berandaRoti2Img,
   berandaRoti3Img,
   ilustrasiKeranjangRotiImg,
   ilustrasiRotiMelayangImg,
+  rotiAbonImg,
+  rotiCokelatImg,
+  rotiKejuImg,
+  rotiSosisImg,
 } from '../../assets';
 import { Button, Card, EmptyState, Skeleton } from '../../components/ui';
 import ProductCard from '../../features/products/ProductCard';
@@ -14,9 +19,28 @@ import { useProducts } from '../../features/products/useProducts';
 import { cn } from '@/lib/utils';
 
 const CATEGORY_TILES = [
-  { label: 'Semua Roti', category: 'Semua' },
-  { label: 'Manis', category: 'Manis' },
-  { label: 'Asin', category: 'Asin' },
+  {
+    label: 'Semua Roti',
+    category: 'Semua',
+    description: 'Cokelat, keju, abon, sosis, kelapa, kopi, hingga donat gula.',
+    cta: 'Lihat semua varian',
+    mosaic: [rotiCokelatImg, rotiSosisImg, rotiKejuImg],
+    fallbackImage: berandaRoti1Img,
+  },
+  {
+    label: 'Roti Manis',
+    category: 'Manis',
+    description: 'Isian cokelat lumer, keju parut, susu, kelapa manis, pisang & kopi.',
+    cta: 'Intip pilihan manis',
+    fallbackImage: rotiCokelatImg,
+  },
+  {
+    label: 'Roti Asin',
+    category: 'Asin',
+    description: 'Gurih mengenyangkan dengan abon sapi melimpah dan sosis panggang.',
+    cta: 'Intip pilihan asin',
+    fallbackImage: rotiAbonImg,
+  },
 ];
 
 function pickCategoryImages(products, preferredExcludeIds = new Set()) {
@@ -36,10 +60,19 @@ function pickCategoryImages(products, preferredExcludeIds = new Set()) {
     return chosen.imageUrl;
   };
 
+  const semuaPool = [];
+  for (const item of withPhoto) {
+    if (!semuaPool.includes(item.imageUrl)) {
+      semuaPool.push(item.imageUrl);
+      if (semuaPool.length === 3) break;
+    }
+  }
+
   return {
     Manis: pickFrom(withPhoto.filter((item) => item.category === 'Manis')),
     Asin: pickFrom(withPhoto.filter((item) => item.category === 'Asin')),
     Semua: pickFrom(withPhoto),
+    SemuaMosaic: semuaPool,
   };
 }
 
@@ -144,13 +177,22 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Kategori: foto + label, tanpa kartu */}
+      {/* Kategori: preview foto roti & bocoran varian */}
       <section className="flex flex-col gap-6" aria-labelledby="menu-heading">
-        <div className="flex flex-col gap-1">
-          <h2 id="menu-heading" className="text-[24px] font-extrabold text-brown-dark sm:text-[28px]">
-            Menu Kami
-          </h2>
-          <p className="text-brown-medium">Mau roti apa hari ini?</p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 id="menu-heading" className="text-[24px] font-extrabold text-brown-dark sm:text-[28px]">
+              Menu Kami
+            </h2>
+            <p className="text-brown-medium">
+              Mau roti apa hari ini? Intip dulu varian yang paling sering dicari.
+            </p>
+          </div>
+          <Link to="/katalog">
+            <Button variant="outline" size="sm">
+              Buka Katalog
+            </Button>
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
@@ -159,30 +201,75 @@ export default function HomePage() {
               tile.category === 'Semua'
                 ? '/katalog'
                 : `/katalog?kategori=${encodeURIComponent(tile.category)}`;
-            const tileImage = categoryImages[tile.category];
+            const tileImage = categoryImages[tile.category] || tile.fallbackImage;
+            const mosaicImages =
+              tile.mosaic &&
+              tile.mosaic.map(
+                (fallbackSrc, idx) =>
+                  categoryImages.SemuaMosaic?.[idx] || fallbackSrc
+              );
             return (
               <Link
                 key={tile.label}
                 to={target}
-                className="group flex flex-col gap-3"
+                className="group flex flex-col overflow-hidden rounded-card border border-cream-border bg-cream-card shadow-card-sm transition-all duration-200 hover:-translate-y-1 hover:border-honey-border hover:shadow-card"
               >
                 {isLoading ? (
-                  <Skeleton className="aspect-[4/3] w-full rounded-card" />
-                ) : tileImage ? (
-                  <img
-                    src={tileImage}
-                    alt=""
-                    loading="lazy"
-                    className="aspect-[4/3] w-full rounded-card bg-honey-pale object-cover"
-                  />
+                  <Skeleton className="aspect-[4/3] w-full rounded-none" />
+                ) : mosaicImages ? (
+                  <div className="grid aspect-[4/3] w-full grid-cols-[1.35fr_1fr] gap-[3px] overflow-hidden bg-cream">
+                    <img
+                      src={mosaicImages[0]}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                    <div className="grid grid-rows-2 gap-[3px] overflow-hidden">
+                      <img
+                        src={mosaicImages[1]}
+                        alt=""
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                      <img
+                        src={mosaicImages[2]}
+                        alt=""
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    </div>
+                  </div>
                 ) : (
-                  <div className="flex aspect-[4/3] w-full items-center justify-center rounded-card bg-gradient-to-br from-honey-light to-honey p-4 text-center text-[15px] font-bold text-brown-dark">
-                    <span>{tile.label}</span>
+                  <div className="aspect-[4/3] w-full overflow-hidden bg-honey-pale">
+                    <img
+                      src={tileImage}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                    />
                   </div>
                 )}
-                <span className="text-[17px] font-bold text-brown-dark group-hover:underline group-hover:underline-offset-4">
-                  {tile.label}
-                </span>
+
+                <div className="flex flex-1 flex-col justify-between gap-3 p-4 sm:p-5">
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-[18px] font-extrabold text-brown-darker">
+                        {tile.label}
+                      </h3>
+                      <ArrowRight
+                        className="h-4 w-4 shrink-0 text-brown-medium transition-transform duration-150 group-hover:translate-x-1 group-hover:text-brown-darker"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p className="text-[14px] leading-[1.5] text-brown-medium">
+                      {tile.description}
+                    </p>
+                  </div>
+
+                  <span className="text-[13.5px] font-bold text-brown-dark group-hover:underline group-hover:underline-offset-4">
+                    {tile.cta}
+                  </span>
+                </div>
               </Link>
             );
           })}
