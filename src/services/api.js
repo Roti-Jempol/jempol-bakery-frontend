@@ -21,7 +21,14 @@ export function setUnauthorizedHandler(handler) {
  */
 function normalizeBaseUrl(rawUrl) {
   const fallback = 'http://localhost:5000';
-  const cleaned = String(rawUrl || fallback).trim().replace(/\/+$/, '');
+  let cleaned = String(rawUrl || fallback).trim().replace(/\/+$/, '');
+  if (!cleaned) return fallback;
+  if (!/^https?:\/\//i.test(cleaned)) {
+    const scheme = /^(localhost|127\.0\.0\.1)(:|\/|$)/i.test(cleaned)
+      ? 'http://'
+      : 'https://';
+    cleaned = `${scheme}${cleaned}`;
+  }
   return cleaned.replace(/\/api\/v1$/i, '') || fallback;
 }
 

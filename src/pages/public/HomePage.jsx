@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, MapPin } from 'lucide-react';
+import { ArrowRight, Clock, Flame, MapPin, Store } from 'lucide-react';
 import {
   berandaRoti1Img,
   berandaRoti2Img,
@@ -76,16 +76,10 @@ function pickCategoryImages(products, preferredExcludeIds = new Set()) {
   };
 }
 
-const ABOUT_PHOTOS = [
-  {
-    src: berandaRoti2Img,
-    alt: 'Mobil roti keliling Jempol Bakery di Samarinda',
-  },
-  {
-    src: berandaRoti3Img,
-    alt: 'Roti Jempol Bakery yang sudah dikemas dalam nampan',
-  },
-];
+const MOBIL_STORY_PHOTO = {
+  src: berandaRoti2Img,
+  alt: 'Mobil roti keliling Jempol Bakery di Samarinda',
+};
 
 const STORE_LOCATIONS = [
   {
@@ -130,6 +124,24 @@ export default function HomePage() {
   ).slice(0, 4);
   const favoriteIds = new Set(displayedFavorites.map((item) => item.id));
   const categoryImages = pickCategoryImages(products, favoriteIds);
+
+  const showcaseProduct =
+    products.find((item) => item.imageUrl && !favoriteIds.has(item.id)) ||
+    products.find((item) => item.imageUrl) ||
+    null;
+
+  const aboutHighlights = [
+    {
+      icon: Flame,
+      title: 'Panggang segar setiap hari',
+      detail: 'Adonan empuk dengan isian manis & gurih melimpah langsung dari dapur rumahan.',
+    },
+    {
+      icon: Store,
+      title: 'Mudah dijangkau di 5 titik',
+      detail: 'Tersedia di cabang toko, lapak pagi, outlet warkop, hingga mobil roti keliling.',
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-10 sm:gap-12 lg:gap-16">
@@ -325,39 +337,132 @@ export default function HomePage() {
 
       {/* Tentang */}
       <section
-        className="grid grid-cols-1 items-center gap-8 border-t border-cream-border pt-10 lg:grid-cols-[1fr_1.1fr] lg:gap-10"
+        className="grid grid-cols-1 items-start gap-8 border-t border-cream-border pt-10 lg:grid-cols-[1.05fr_1.15fr] lg:items-center lg:gap-10"
         aria-labelledby="about-heading"
       >
-        <div className="flex flex-col items-start gap-4">
-          <h2 id="about-heading" className="text-[24px] font-extrabold text-brown-dark sm:text-[28px]">
-            Tentang Jempol Bakery
-          </h2>
-          <p className="max-w-[480px] leading-[1.65] text-brown-dark">
-            Jempol Bakery adalah usaha roti rumahan dari Samarinda. Roti kami
-            dibuat sendiri dan bisa dibeli langsung di toko, lewat mobil roti
-            keliling, atau dipesan secara online.
-          </p>
-          <p className="max-w-[480px] leading-[1.65] text-brown-dark">
-            Bingung memilih roti? Tanyakan saja ke asisten kami, nanti dibantu
-            sesuai selera dan budget.
-          </p>
-          <div className="mt-2">
+        <div className="flex flex-col items-start gap-5">
+          <div className="flex flex-col items-start gap-2.5">
+            <span className="inline-flex items-center rounded-xs bg-honey-pale px-2.5 py-1 text-[12.5px] font-bold text-brown-darker">
+              Dapur Rumahan Samarinda
+            </span>
+            <h2 id="about-heading" className="text-[24px] font-extrabold text-brown-dark sm:text-[28px]">
+              Tentang Jempol Bakery
+            </h2>
+            <p className="max-w-[500px] leading-[1.65] text-brown-dark">
+              Dari adonan yang dipanggang hangat setiap pagi, Jempol Bakery menghadirkan
+              roti rumahan bertekstur lembut dengan isian melimpah — cocok untuk sarapan
+              keluarga, bekal kerja, hingga suguhan acara.
+            </p>
+          </div>
+
+          <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+            {aboutHighlights.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="flex items-start gap-3 rounded-card border border-cream-border bg-cream-card p-4 shadow-card-sm"
+                >
+                  <span
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-input bg-honey-pale text-brown-darker"
+                    aria-hidden="true"
+                  >
+                    <Icon className="h-[18px] w-[18px] stroke-[2.1]" />
+                  </span>
+                  <div className="flex flex-col gap-1">
+                    <h3 className="text-[15px] font-extrabold text-brown-darker">
+                      {item.title}
+                    </h3>
+                    <p className="text-[13.5px] leading-[1.5] text-brown-medium">
+                      {item.detail}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <Button variant="primary" onClick={openChat}>
               Tanya Asisten
             </Button>
+            <Link to="/faq">
+              <Button variant="outline">Pertanyaan Umum</Button>
+            </Link>
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {ABOUT_PHOTOS.map((photo) => (
-            <img
-              key={photo.alt}
-              src={photo.src}
-              alt={photo.alt}
-              className="aspect-[4/3] w-full rounded-card object-cover sm:aspect-[3/4]"
-              loading="lazy"
-            />
-          ))}
+          <a
+            href="#locations-heading"
+            className="group flex flex-col overflow-hidden rounded-card border border-cream-border bg-cream-card shadow-card-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-honey-border"
+          >
+            <div className="aspect-[4/3] w-full overflow-hidden bg-honey-pale">
+              <img
+                src={MOBIL_STORY_PHOTO.src}
+                alt={MOBIL_STORY_PHOTO.alt}
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                loading="lazy"
+              />
+            </div>
+            <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+              <div className="flex flex-col gap-1.5">
+                <span className="w-fit rounded-xs bg-honey-pale px-2 py-0.5 text-[12px] font-bold text-brown-darker">
+                  Cabang &amp; Mobil Keliling
+                </span>
+                <h3 className="text-[17px] font-extrabold text-brown-darker">
+                  Hadir Sejak 06.30 WITA
+                </h3>
+                <p className="line-clamp-2 text-[13.5px] leading-[1.5] text-brown-medium">
+                  Temui mobil keliling, lapak pagi, dan 2 cabang toko kami di Samarinda.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-[13.5px] font-bold text-brown-dark group-hover:underline group-hover:underline-offset-4">
+                Lihat 5 titik lokasi
+                <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </div>
+          </a>
+
+          <Link
+            to="/katalog"
+            className="group flex flex-col overflow-hidden rounded-card border border-cream-border bg-cream-card shadow-card-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-honey-border"
+          >
+            <div className="aspect-[4/3] w-full overflow-hidden bg-honey-pale">
+              {isLoading && !showcaseProduct ? (
+                <Skeleton className="h-full w-full rounded-none" />
+              ) : (
+                <img
+                  src={showcaseProduct?.imageUrl || berandaRoti3Img}
+                  alt={
+                    showcaseProduct?.name
+                      ? `Varian ${showcaseProduct.name} dari Jempol Bakery`
+                      : 'Roti Jempol Bakery yang sudah dikemas dalam nampan'
+                  }
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  loading="lazy"
+                />
+              )}
+            </div>
+            <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+              <div className="flex flex-col gap-1.5">
+                <span className="w-fit rounded-xs bg-honey-pale px-2 py-0.5 text-[12px] font-bold text-brown-darker">
+                  {showcaseProduct ? `Varian ${showcaseProduct.category}` : 'Pilihan Katalog'}
+                </span>
+                <h3 className="line-clamp-1 text-[17px] font-extrabold text-brown-darker">
+                  {showcaseProduct ? showcaseProduct.name : 'Ragam Rasa Manis & Gurih'}
+                </h3>
+                <p className="line-clamp-2 text-[13.5px] leading-[1.5] text-brown-medium">
+                  {showcaseProduct?.description ||
+                    'Penasaran varian apa saja yang tersedia hari ini? Cek semua daftar roti dan harganya.'}
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-[13.5px] font-bold text-brown-dark group-hover:underline group-hover:underline-offset-4">
+                Jelajahi semua roti
+                <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+              </span>
+            </div>
+          </Link>
         </div>
       </section>
 
