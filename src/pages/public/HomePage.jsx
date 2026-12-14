@@ -424,62 +424,77 @@ export default function HomePage() {
 
       {/* Tentang */}
       <section
-        className="grid grid-cols-1 items-start gap-8 border-t border-cream-border pt-10 lg:grid-cols-[1.05fr_1.15fr] lg:items-center lg:gap-10"
+        className="grid grid-cols-1 items-start gap-6 border-t border-cream-border pt-10 lg:grid-cols-[1.05fr_1.15fr] lg:items-center lg:gap-10"
         aria-labelledby="about-heading"
       >
-        <div className="flex flex-col items-start gap-5">
-          <div className="flex flex-col items-start gap-2.5">
-            <span className="inline-flex items-center rounded-xs bg-honey-pale px-2.5 py-1 text-[12.5px] font-bold text-brown-darker">
-              Dapur Rumahan Samarinda
-            </span>
-            <h2 id="about-heading" className="text-[24px] font-extrabold text-brown-dark sm:text-[28px]">
-              Tentang Jempol Bakery
-            </h2>
-            <p className="max-w-[500px] leading-[1.65] text-brown-dark">
-              Dari adonan yang dipanggang hangat setiap pagi, Jempol Bakery menghadirkan
-              roti rumahan bertekstur lembut dengan isian melimpah. Pas untuk sarapan
-              keluarga, bekal kerja, maupun suguhan acara.
-            </p>
-          </div>
+        <div className="contents lg:flex lg:flex-col lg:items-start lg:gap-5">
+          <div className="order-1 flex flex-col items-start gap-4 lg:order-none">
+            <div className="flex flex-col items-start gap-2.5">
+              <span className="inline-flex items-center rounded-xs bg-honey-pale px-2.5 py-1 text-[12.5px] font-bold text-brown-darker">
+                Dapur Rumahan Samarinda
+              </span>
+              <h2 id="about-heading" className="text-[24px] font-extrabold text-brown-dark sm:text-[28px]">
+                Tentang Jempol Bakery
+              </h2>
+              <p className="max-w-[500px] leading-[1.65] text-brown-dark">
+                Dari adonan yang dipanggang hangat setiap pagi, Jempol Bakery menghadirkan
+                roti rumahan bertekstur lembut dengan isian melimpah. Pas untuk sarapan
+                keluarga, bekal kerja, maupun suguhan acara.
+              </p>
+            </div>
 
-          <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
-            {aboutHighlights.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.title}
-                  className="flex items-start gap-3 rounded-card border border-cream-border bg-cream-card p-4 shadow-card-sm"
-                >
-                  <span
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-input bg-honey-pale text-brown-darker"
-                    aria-hidden="true"
+            <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+              {aboutHighlights.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="flex flex-col gap-1.5 rounded-card border border-cream-border bg-cream-card p-4 shadow-card-sm"
                   >
-                    <Icon className="h-[18px] w-[18px] stroke-[2.1]" />
-                  </span>
-                  <div className="flex flex-col gap-1">
-                    <h3 className="text-[15px] font-extrabold text-brown-darker">
-                      {item.title}
+                    <h3 className="flex items-center gap-2 text-[15px] font-extrabold text-brown-darker">
+                      <Icon className="h-4 w-4 shrink-0 stroke-[2.2] text-brown-medium" aria-hidden="true" />
+                      <span>{item.title}</span>
                     </h3>
                     <p className="text-[13.5px] leading-[1.5] text-brown-medium">
                       {item.detail}
                     </p>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Button variant="primary" onClick={openChat}>
-              Tanya Asisten
-            </Button>
-            <Link to="/faq">
-              <Button variant="outline">Pertanyaan Umum</Button>
-            </Link>
+          <div className="order-3 flex w-full flex-col gap-3 rounded-card border border-cream-border bg-cream-card p-4 shadow-card-sm sm:flex-row sm:items-center sm:justify-between lg:order-none lg:flex-col lg:items-start xl:flex-row xl:items-center">
+            <div className="min-w-0">
+              <p className="text-[14.5px] font-extrabold text-brown-darker">
+                Bingung pilih roti atau ingin pesan?
+              </p>
+              <p className="text-[13px] text-brown-medium">
+                Tanya asisten kami atau cek daftar pertanyaan umum.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 sm:flex sm:shrink-0 sm:items-center">
+              <Button
+                variant="primary"
+                size="sm"
+                className="w-full sm:w-auto"
+                onClick={openChat}
+              >
+                Tanya Asisten
+              </Button>
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="w-full sm:w-auto"
+              >
+                <Link to="/faq">Pertanyaan Umum</Link>
+              </Button>
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="order-2 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:order-none">
           <a
             href="#locations-heading"
             className="group flex flex-col overflow-hidden rounded-card border border-cream-border bg-cream-card shadow-card-sm transition-all duration-150 hover:-translate-y-0.5 hover:border-honey-border"
