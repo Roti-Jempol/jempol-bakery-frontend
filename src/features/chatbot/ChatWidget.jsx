@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { logoJempol } from '../../assets';
+import ChatMessageContent from './ChatMessageContent';
 import { useChat } from './useChat';
 import { sendChatMessage } from './chatService';
 import { formatRupiah } from '../../utils/format';
@@ -253,15 +254,21 @@ export default function ChatWidget() {
                   >
                     <div
                       className={cn(
-                        'max-w-[86%] rounded-[14px] px-4 py-3 text-[15px] leading-[1.45]',
+                        'max-w-[88%] rounded-[14px] px-4 py-3 text-[15px] leading-[1.5]',
                         msg.sender === 'user'
                           ? 'bg-honey font-bold text-brown-dark'
                           : msg.isError
                             ? 'border-2 border-status-error bg-status-error-bg text-brown-dark'
-                            : 'bg-cream-dark text-brown-dark'
+                            : 'border border-cream-border/80 bg-cream-card text-brown-dark shadow-card-sm'
                       )}
                     >
-                      <p className="whitespace-pre-line break-words">{msg.text}</p>
+                      {msg.sender === 'user' || msg.isError ? (
+                        <p className="whitespace-pre-line break-words">
+                          {msg.text}
+                        </p>
+                      ) : (
+                        <ChatMessageContent text={msg.text} />
+                      )}
 
                       {msg.isError && (
                         <div className="mt-2 flex flex-col gap-0.5 border-t border-[rgba(180,60,50,0.25)] pt-2 font-extrabold text-status-error">
