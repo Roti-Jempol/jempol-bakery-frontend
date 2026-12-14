@@ -87,6 +87,7 @@ function renderInline(text) {
 
 function parseBlocks(rawText) {
   const normalized = String(rawText || '')
+    .replace(/\\n/g, '\n')
     .replace(/\r\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
@@ -152,6 +153,10 @@ function parseBlocks(rawText) {
     }
 
     if (currentList) {
+      if (/^\s{2,}\S/.test(rawLine) && currentList.items.length > 0) {
+        currentList.items[currentList.items.length - 1] += ` ${trimmed}`;
+        continue;
+      }
       flushList();
     }
     currentParagraph.push(trimmed);
