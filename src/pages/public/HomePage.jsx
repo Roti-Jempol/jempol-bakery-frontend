@@ -2,8 +2,6 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   ExternalLink,
   Flame,
@@ -570,39 +568,13 @@ export default function HomePage() {
 
       {/* Lokasi & Jam Buka: slider kartu lokasi + peta Google Maps interaktif */}
       <section className="flex flex-col gap-5" aria-labelledby="locations-heading">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="flex flex-col gap-1">
-            <h2 id="locations-heading" className="text-[24px] font-extrabold text-brown-dark sm:text-[28px]">
-              Lokasi &amp; Jam Buka
-            </h2>
-            <p className="text-brown-medium">
-              Geser atau pilih cabang, outlet, lapak pagi, dan mobil keliling untuk melihat lokasi di peta.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-[13px] font-bold text-brown-medium">
-              {selectedLocationIndex + 1} / {STORE_LOCATIONS.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => selectLocationByIndex(selectedLocationIndex - 1)}
-              disabled={selectedLocationIndex === 0}
-              aria-label="Lokasi sebelumnya"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-input border border-cream-border bg-cream-card text-brown-darker shadow-card-sm transition-colors hover:border-honey-border hover:bg-honey-pale disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-            >
-              <ChevronLeft className="h-4 w-4 stroke-[2.3]" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => selectLocationByIndex(selectedLocationIndex + 1)}
-              disabled={selectedLocationIndex === STORE_LOCATIONS.length - 1}
-              aria-label="Lokasi berikutnya"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-input border border-cream-border bg-cream-card text-brown-darker shadow-card-sm transition-colors hover:border-honey-border hover:bg-honey-pale disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-            >
-              <ChevronRight className="h-4 w-4 stroke-[2.3]" aria-hidden="true" />
-            </button>
-          </div>
+        <div className="flex flex-col gap-1">
+          <h2 id="locations-heading" className="text-[24px] font-extrabold text-brown-dark sm:text-[28px]">
+            Lokasi &amp; Jam Buka
+          </h2>
+          <p className="text-brown-medium">
+            Geser atau pilih cabang, outlet, lapak pagi, dan mobil keliling untuk melihat lokasi di peta.
+          </p>
         </div>
 
         <div className="flex flex-col gap-3">
