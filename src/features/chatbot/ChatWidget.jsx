@@ -316,10 +316,16 @@ export default function ChatWidget() {
                 ))}
 
                 {isTyping && (
-                  <div className="flex w-full justify-start">
-                    <div className="inline-flex max-w-[86%] items-center gap-2 rounded-[14px] bg-cream-dark px-4 py-3 text-[15px] font-bold leading-[1.45] text-brown-medium">
-                      <span className="tracking-[2px] text-brown-dark" aria-hidden="true">
-                        •••
+                  <div className="flex w-full justify-start" role="status" aria-live="polite">
+                    <div className="inline-flex max-w-[86%] items-center gap-2.5 rounded-[14px] bg-cream-dark px-4 py-3 text-[15px] font-bold leading-[1.45] text-brown-medium">
+                      <span className="inline-flex items-center gap-1" aria-hidden="true">
+                        {[-320, -160, 0].map((delay) => (
+                          <span
+                            key={delay}
+                            style={{ animationDelay: `${delay}ms` }}
+                            className="jb-typing-dot inline-block h-1.5 w-1.5 rounded-full bg-brown-dark"
+                          />
+                        ))}
                       </span>
                       <span>Asisten sedang mengetik</span>
                     </div>
