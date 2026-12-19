@@ -20,7 +20,14 @@ export async function getFaqs() {
     : Array.isArray(body?.faqs)
       ? body.faqs
       : [];
+  const seenQuestions = new Set();
   return rawList
     .map((item, idx) => normalizeFaq(item, idx))
-    .sort((a, b) => a.order - b.order);
+    .sort((a, b) => a.order - b.order)
+    .filter((item) => {
+      const key = item.question.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!key || seenQuestions.has(key)) return false;
+      seenQuestions.add(key);
+      return true;
+    });
 }
