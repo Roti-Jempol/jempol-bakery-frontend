@@ -1,5 +1,6 @@
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import { Minus, Plus } from 'lucide-react';
+import ChatMessageContent from '../../features/chatbot/ChatMessageContent';
 import { cn } from '@/lib/utils';
 
 /**
@@ -48,8 +49,14 @@ export default function Accordion({ items = [], defaultOpenIndex = 0, className 
                 />
               </AccordionPrimitive.Trigger>
             </AccordionPrimitive.Header>
-            <AccordionPrimitive.Content className="overflow-hidden text-[17px] text-brown-medium data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
-              <div className="px-6 pb-5 pt-0">{item.answer}</div>
+            <AccordionPrimitive.Content className="overflow-hidden text-[15.5px] text-brown-medium data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down sm:text-[16.5px]">
+              <div className="px-6 pb-5 pt-0">
+                {typeof item.answer === 'string' ? (
+                  <ChatMessageContent text={item.answer} />
+                ) : (
+                  item.answer
+                )}
+              </div>
             </AccordionPrimitive.Content>
           </AccordionPrimitive.Item>
         );
